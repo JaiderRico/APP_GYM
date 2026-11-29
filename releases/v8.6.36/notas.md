@@ -1,0 +1,1 @@
+- Pregúntale a la IA en Comida: resuelve dudas de comida sabiendo tus metas, lo que llevas hoy, el menú y tus cenas.

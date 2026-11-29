@@ -216,6 +216,11 @@ vale solo cuando Jaider las vuelva a activar.
   «👨‍🍳 Cómo hacerlo» en Pesar; si Pesar se abrió desde una cena de la semana (`v8633St.cena`, que pasa `v8633Open(...,{cena})`)
   y están sus alimentos, muestra la receta completa `V8635_REC[idCena](G)` (G = gramos por alimento). En la ventana de cenas,
   cada día trae «👨‍🍳 Receta». Envuelve `v8633Html` y `v8633WeekHtml`. Si agregas una cena a `V8633_CENAS`, agrégale receta.
+- `fuente/v8636_ia_comida.js` (8.6.36, **solo app de Jaider**; justo antes de `initV7();`, al final, después de v8635; necesita
+  v8633): chat de dudas de comida con la IA (`aiAsk`, una pregunta por llamada con el historial reciente pegado). Tarjeta
+  «✦ Pregúntale a la IA» en Comida y botón «✦ Preguntarle a la IA…» en Pesar (manda también lo que está pesando o eligiendo).
+  Ventana `#v8636`; contexto en `v8636Ctx()` (metas y su cálculo, comidas de hoy, menú del día, cenas de la semana, horario,
+  presupuesto); instrucciones `V8636_SYS`. Historial en `data.settings.v8636.chat [{q,a,at}]` (máx. 30; manda 6).
 - `fuente/v8622_pesar_comida.js` (8.6.22, ya no va en el index desde 8.6.26; reemplazado por v8633, **solo app de Jaider**; la libre lo trae apagado por `MP_PUBLICA`/`V88_APP`; justo
   antes de `initV7();`, después de v8619): Comida → «⚖️ Pesar comida» (ventana `#v8622`, role=dialog para que v88 la cierre con
   volver). La primera vez fija `data.settings.nutritionGoals` en 2400 kcal / 140 g (copia anterior en `settings.v8622.prev`).
