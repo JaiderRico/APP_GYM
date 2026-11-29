@@ -211,6 +211,11 @@ vale solo cuando Jaider las vuelva a activar.
 - `fuente/v8634_sin_aviso_respaldo.js` (8.6.34, **solo app de Jaider**; justo antes de `initV7();`, al final, después de v8633):
   quita el aviso «Hace N días que no exportas un respaldo» (`renderBackupNag` vacío; esconde `#backupTop` y `#backupNag`)
   porque el progreso ya se guarda en la nube. Exportar a mano sigue en Ajustes → Datos.
+- `fuente/v8635_recetas.js` (8.6.35, **solo app de Jaider**; justo antes de `initV7();`, al final, después de v8634; necesita
+  v8633): recetas. `V8635_PREP[id]=[orden, g=>texto]` (cuánto medir crudo/comprar, tiempos; orden 1 = lo que más demora) arma
+  «👨‍🍳 Cómo hacerlo» en Pesar; si Pesar se abrió desde una cena de la semana (`v8633St.cena`, que pasa `v8633Open(...,{cena})`)
+  y están sus alimentos, muestra la receta completa `V8635_REC[idCena](G)` (G = gramos por alimento). En la ventana de cenas,
+  cada día trae «👨‍🍳 Receta». Envuelve `v8633Html` y `v8633WeekHtml`. Si agregas una cena a `V8633_CENAS`, agrégale receta.
 - `fuente/v8622_pesar_comida.js` (8.6.22, ya no va en el index desde 8.6.26; reemplazado por v8633, **solo app de Jaider**; la libre lo trae apagado por `MP_PUBLICA`/`V88_APP`; justo
   antes de `initV7();`, después de v8619): Comida → «⚖️ Pesar comida» (ventana `#v8622`, role=dialog para que v88 la cierre con
   volver). La primera vez fija `data.settings.nutritionGoals` en 2400 kcal / 140 g (copia anterior en `settings.v8622.prev`).

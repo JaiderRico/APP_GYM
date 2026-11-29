@@ -385,7 +385,7 @@
     if(editMeal?.pesada)rows=editMeal.pesada.filter(x=>v8633Food(x.id)).map(x=>({id:x.id,g:x.g,manual:true}));
     else if(opt.foods)rows=opt.foods.filter(id=>v8633Food(id)).map(id=>({id,g:0}));
     else rows=(v8633Cfg().last[type]||[]).filter(id=>v8633Food(id)).map(id=>({id,g:0}));
-    v8633St={type,date,rows,q:'',editId:editMeal?.id||null,rs:editMeal?.rest?.keys?[...editMeal.rest.keys]:[],scale:editMeal?.rest?.scale||1,restOff:!!editMeal?.pesada&&type==='almuerzo',ow:{}};
+    v8633St={type,date,rows,q:'',editId:editMeal?.id||null,rs:editMeal?.rest?.keys?[...editMeal.rest.keys]:[],scale:editMeal?.rest?.scale||1,restOff:!!editMeal?.pesada&&type==='almuerzo',ow:{},cena:opt.cena||null};
     document.getElementById('v8633')?.remove();
     document.body.insertAdjacentHTML('beforeend','<div id="v8633" role="dialog" aria-modal="true"></div>');
     if(editMeal?.pesada){v8633St.B=v8633Budget(type,date,v8633St.editId);v8633Plan();v8633Render()}else v8633Recalc();
@@ -547,7 +547,7 @@
       if(wk){
         const W=v8633WeekPlan();
         if(wk.dataset.v8633Wswap){v8633WeekSwap(Number(wk.dataset.v8633Wswap))}
-        else if(wk.dataset.v8633Wpesar){const day=Number(wk.dataset.v8633Wpesar),dt=addDaysStr(W.ws,day-1);$('#v8633w')?.remove();v8633Week=null;v8633Open('cena',null,{date:dt,foods:v8633Cena(W.d[day]).foods});return}
+        else if(wk.dataset.v8633Wpesar){const day=Number(wk.dataset.v8633Wpesar),dt=addDaysStr(W.ws,day-1);$('#v8633w')?.remove();v8633Week=null;v8633Open('cena',null,{date:dt,foods:v8633Cena(W.d[day]).foods,cena:W.d[day]});return}
         else if(wk.hasAttribute('data-v8633-wnew')){v8633WeekNew()}
         else if(wk.hasAttribute('data-v8633-wshop')){if(!w){v8633OpenWeek('shop');return}v8633Week.view='shop'}
         else if(wk.hasAttribute('data-v8633-wback')){v8633Week.view='plan'}
