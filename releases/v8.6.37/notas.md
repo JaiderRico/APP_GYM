@@ -1,0 +1,3 @@
+- ⏱ Tiempos del entreno: «▶ Empiezo la serie» (opcional) mide ejecución y descanso; promedios en Historial, Revisar y Logros → Estadísticas.
+- 🔥 Las calorías se adaptan a tu gasto del día: día normal + caminatas fijas + caminatas registradas + gimnasio con tiempos reales.
+- 🚶 Caminatas fijas (casa ⇄ trabajo) en Cuerpo → Caminar, con cronómetro para medirlas y «Hoy ✓» para quitarlas un día.

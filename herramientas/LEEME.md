@@ -221,6 +221,21 @@ vale solo cuando Jaider las vuelva a activar.
   «✦ Pregúntale a la IA» en Comida y botón «✦ Preguntarle a la IA…» en Pesar (manda también lo que está pesando o eligiendo).
   Ventana `#v8636`; contexto en `v8636Ctx()` (metas y su cálculo, comidas de hoy, menú del día, cenas de la semana, horario,
   presupuesto); instrucciones `V8636_SYS`. Historial en `data.settings.v8636.chat [{q,a,at}]` (máx. 30; manda 6).
+- `fuente/v8637_tiempos_gasto.js` (8.6.37, **solo app de Jaider**; justo antes de `initV7();`, al final, después de v8636;
+  necesita v8615 y v8633): (1) **Tiempos**: «▶ Empiezo la serie» (opcional, antes de «Terminé esta serie») guarda
+  `st.startedAt` y `st.startMark` (mismo número; `draftWorkout` envuelto para copiar `startMark`). Con marca, ejecución =
+  completedAt − startedAt y descanso = `actualRestSeconds`; sin marca, ejecución ≈ 5 s + 3,2 s × reps y descanso =
+  actualRestSeconds − eso. El descanso de la 1.ª serie de cada ejercicio va aparte (`transS`, cambio de máquina).
+  `w.timing {v:1,sets,execS,restS,restN,transS,measured,avgExecS,avgRestS,perEx,kcal}` se recalcula en cada `persist`.
+  Se ve en Historial (`.v8637-hl`), Revisar (`.v8637-rev`) y Logros → Estadísticas (`#v8637Stats`, por ejercicio).
+  (2) **Gasto del día** (solo en recomp/limpio; manual igual que antes): `v8633Calc(d)` = Mifflin × base
+  (`settings.v8637.base` 1,2/1,3/1,45, sin gimnasio ni caminatas) + caminatas fijas + `data.walks` del día (ACSM neto, sin
+  el 3,5 de reposo) + gimnasio (MET 6 en ejecución y 2,5 el resto, neto = MET−1; hoy sin entreno y día de entreno en el plan →
+  promedio de los últimos 6). `goals(d)` da la meta de ese día (renderFood/v8633Budget pasan su fecha por `v8637Ctx`);
+  `nutritionGoals` guarda la de hoy. `v8633GoalWhyHtml` reemplazado con el desglose y los botones de base.
+  (3) **Caminatas fijas** en Cuerpo → Caminar (`#v8637Fixed`): `settings.v8637.routes [{id,name,min,km?,days,since,samples}]`
+  (sin km = 5 km/h), `skips {fecha:[ids]}` («Hoy ✓/no», se guardan 60 días), `meas {id,at}` (cronómetro Salgo/Llegué; min =
+  promedio de las últimas 6 medidas). `noStart:true` en `settings.v8637` esconde el botón ▶ (sin interfaz por ahora).
 - `fuente/v8622_pesar_comida.js` (8.6.22, ya no va en el index desde 8.6.26; reemplazado por v8633, **solo app de Jaider**; la libre lo trae apagado por `MP_PUBLICA`/`V88_APP`; justo
   antes de `initV7();`, después de v8619): Comida → «⚖️ Pesar comida» (ventana `#v8622`, role=dialog para que v88 la cierre con
   volver). La primera vez fija `data.settings.nutritionGoals` en 2400 kcal / 140 g (copia anterior en `settings.v8622.prev`).
