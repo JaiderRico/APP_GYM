@@ -206,6 +206,11 @@ vale solo cuando Jaider las vuelva a activar.
   vez por semana: `weekSeen`, salvo entrenando o con otra ventana abierta), 🔄 cambia un día, ⚖️ abre Pesar con esa cena y
   esa fecha, 🛒 lista de compras de las cenas que faltan (crudo ≈ cocido × `V8633_RAW`). ⚖️/🍽 junto al 🗑 reabre comidas
   pesadas (también las de v8622) o del restaurante.
+  8.6.34: Comida arranca el **lunes 2026-11-30** (`V8634_FOOD_DESDE` en v8626): antes de esa fecha `foodOff=true` (escondida, sin
+  ventana de cenas); desde ese día pone `foodOff=false` una sola vez (`settings.v8634food`). La ventana de cenas no sale con `foodOff`.
+- `fuente/v8634_sin_aviso_respaldo.js` (8.6.34, **solo app de Jaider**; justo antes de `initV7();`, al final, después de v8633):
+  quita el aviso «Hace N días que no exportas un respaldo» (`renderBackupNag` vacío; esconde `#backupTop` y `#backupNag`)
+  porque el progreso ya se guarda en la nube. Exportar a mano sigue en Ajustes → Datos.
 - `fuente/v8622_pesar_comida.js` (8.6.22, ya no va en el index desde 8.6.26; reemplazado por v8633, **solo app de Jaider**; la libre lo trae apagado por `MP_PUBLICA`/`V88_APP`; justo
   antes de `initV7();`, después de v8619): Comida → «⚖️ Pesar comida» (ventana `#v8622`, role=dialog para que v88 la cierre con
   volver). La primera vez fija `data.settings.nutritionGoals` en 2400 kcal / 140 g (copia anterior en `settings.v8622.prev`).

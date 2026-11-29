@@ -1,0 +1,2 @@
+- Comida arranca el lunes 30 de noviembre: hasta ese día no pide nada.
+- Ya no sale el aviso de exportar el respaldo (el progreso se guarda solo en la nube).

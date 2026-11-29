@@ -584,7 +584,7 @@
     });
     // Al empezar la semana (la primera vez que abre la app desde el lunes) le muestra las cenas, si no está entrenando.
     setTimeout(()=>{try{
-      const c=v8633Cfg(),ws=weekStartStr(today());if(c.weekSeen===ws)return;
+      const c=v8633Cfg(),ws=weekStartStr(today());if(c.weekSeen===ws||data.settings.foodOff)return;
       if(document.body.classList.contains('workout-mode')||document.querySelector('.modal:not(.hidden)'))return;
       c.weekSeen=ws;persist(true);v8633OpenWeek('plan');
     }catch(e){console.error(e)}},2500);
