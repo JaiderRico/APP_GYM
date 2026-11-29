@@ -236,6 +236,11 @@ vale solo cuando Jaider las vuelva a activar.
   (3) **Caminatas fijas** en Cuerpo → Caminar (`#v8637Fixed`): `settings.v8637.routes [{id,name,min,km?,days,since,samples}]`
   (sin km = 5 km/h), `skips {fecha:[ids]}` («Hoy ✓/no», se guardan 60 días), `meas {id,at}` (cronómetro Salgo/Llegué; min =
   promedio de las últimas 6 medidas). `noStart:true` en `settings.v8637` esconde el botón ▶ (sin interfaz por ahora).
+- `fuente/v8638_desayuno_fijo.js` (8.6.38, **solo app de Jaider**; justo antes de `initV7();`, al final, después de v8637;
+  necesita v8633): desayuno fijo en `settings.v8638.fixed {rows:[{id,g}]}` (por defecto pan 54 g, huevofrito 150 g, leche 250 ml).
+  En «Por registrar» la fila Desayuno muestra «✓ Desayuno fijo» (`data-v8638-use`, quita el «✓ Confirmar» de ese tipo) y lo
+  guarda como comida pesada (`pesada`, kcal, proteína, `fijo:true`) en `foodDate`. Pesar de desayuno sin comida/alimentos arranca
+  con esas cantidades (`manual:true`) y trae «📌 Guardar como desayuno fijo» (`data-v8638-pin`).
 - `fuente/v8622_pesar_comida.js` (8.6.22, ya no va en el index desde 8.6.26; reemplazado por v8633, **solo app de Jaider**; la libre lo trae apagado por `MP_PUBLICA`/`V88_APP`; justo
   antes de `initV7();`, después de v8619): Comida → «⚖️ Pesar comida» (ventana `#v8622`, role=dialog para que v88 la cierre con
   volver). La primera vez fija `data.settings.nutritionGoals` en 2400 kcal / 140 g (copia anterior en `settings.v8622.prev`).

@@ -1,0 +1,1 @@
+- 🍳 Desayuno fijo (2 tajadas de pan, 3 huevos, 1 vaso de leche semidescremada): se registra con un toque en Comida y se puede cambiar desde «Pesar».
