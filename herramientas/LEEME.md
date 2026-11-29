@@ -189,7 +189,24 @@ vale solo cuando Jaider las vuelva a activar.
   8.6.32: progreso protegido. En pleno entreno `v8630Remove` nunca borra series hechas: terminado → no se quita (la lista
   muestra «✓ Hecho · guardado»), a medias → «Quitar lo que falta» (solo pendientes). `removeExerciseDuringWorkout`
   («Quitar próximo ejercicio» de las opciones) ahora pasa por `v8630Remove`. Antes de empezar (setup) se quita normal.
-- `fuente/v8622_pesar_comida.js` (8.6.22, **solo app de Jaider**; la libre lo trae apagado por `MP_PUBLICA`/`V88_APP`; justo
+- `fuente/v8633_comidas.js` (8.6.33, **solo app de Jaider**; justo antes de `initV7();`, al final, después de v8630): **Comida
+  vuelve**. v8626 tiene una migración de una vez (`data.settings.v8633food`) que pone `foodOff=false`; el bloqueo de v940 sigue
+  apagado (`v94LockDay=()=>null` aquí) y los recordatorios de comidas siguen como estaban. Reemplaza a v8622 (mismo algoritmo
+  de reparto, ahora `v8633PlanRows(rows,B)`, que además deja `why` en cada fila: «¿Por qué N g?»; arriba «¿por qué N kcal?»
+  con `v8633BudgetWhy`). Config en `data.settings.v8633 {mode:'recomp'|'limpio'|'manual', mine, last, lunchRest, week, weekSeen,
+  ow, prevGoals, init}` (al iniciar copia `mine`/`last` de `settings.v8622`). Metas (`v8633Calc`): último `bodyWeights` (70 kg si
+  no hay), Mifflin-St Jeor con 1,70 m / 20 años × 1,55; recomp = −10 % y 2,2 g/kg, limpio = +5 % y 1,8 g/kg; en esos modos
+  `nutritionGoals` se recalcula solo (`v8633ApplyGoals`); si la meta era 2400/140 o vacía arranca en recomp, si no en manual;
+  guardar «🎯 Metas diarias» pasa a manual. Tarjeta «🧮 Por qué N kcal» con la cuenta y la tendencia del peso (avisa si sube
+  > 0,5 %/sem en limpio o baja > 0,75 %/sem). **Almuerzo del restaurante** (`lunchRest`, por defecto sí; «⚖️ Hoy lo peso» para
+  pesarlo): chips del menú del día (`menuDay`, se reconocen con `V8633_REST.kw`) o la lista típica `V8633_REST` (porción de
+  restaurante en g), «Poquito/Normal/Bien servido» (0,8/1/1,25), consejos (`v8633RestTips`) y lo que le queda a la cena; se
+  guarda como comida con `rest:{keys,scale}` (claves `g:<id>` o `m:<texto del menú>`). **Cenas de la semana**: `V8633_CENAS`
+  (económicas), plan `week {ws, d:{1..7:id}}` con semilla de la semana (jueves = caldo), ventana `#v8633w` (se abre sola una
+  vez por semana: `weekSeen`, salvo entrenando o con otra ventana abierta), 🔄 cambia un día, ⚖️ abre Pesar con esa cena y
+  esa fecha, 🛒 lista de compras de las cenas que faltan (crudo ≈ cocido × `V8633_RAW`). ⚖️/🍽 junto al 🗑 reabre comidas
+  pesadas (también las de v8622) o del restaurante.
+- `fuente/v8622_pesar_comida.js` (8.6.22, ya no va en el index desde 8.6.26; reemplazado por v8633, **solo app de Jaider**; la libre lo trae apagado por `MP_PUBLICA`/`V88_APP`; justo
   antes de `initV7();`, después de v8619): Comida → «⚖️ Pesar comida» (ventana `#v8622`, role=dialog para que v88 la cierre con
   volver). La primera vez fija `data.settings.nutritionGoals` en 2400 kcal / 140 g (copia anterior en `settings.v8622.prev`).
   Presupuesto = lo que queda del día × `V8622_SPLIT` (des 25 · alm 35 · snack 10 · cena 30) entre esta comida y las que faltan;

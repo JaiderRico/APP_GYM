@@ -15,6 +15,9 @@
       try{persist(true)}catch{}
     }
   }
+  // 8.6.33: Jaider pidió volver a tener Comida (v8633: pesar con el porqué, almuerzo del restaurante, cenas de la semana).
+  // Se vuelve a mostrar una sola vez; el bloqueo de v940 y los recordatorios de comidas siguen apagados.
+  if(V8626_ON&&!data.settings.v8633food){data.settings.v8633food=Date.now();data.settings.foodOff=false;try{persist(true)}catch{}}
   if(V8626_ON&&data.settings.foodOff){
     document.head.insertAdjacentHTML('beforeend',`<style id="v8626css">
       [data-screen="food"]{display:none!important}

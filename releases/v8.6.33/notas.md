@@ -1,0 +1,1 @@
+- Volvió Comida: pesar desayuno y cena con el porqué de cada cantidad, almuerzo del restaurante (eliges qué comes y la cena se ajusta), metas para ganar músculo con grasa baja y cenas económicas de la semana con lista de compras.
