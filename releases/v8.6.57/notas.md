@@ -1,0 +1,2 @@
+- Snacks: uvas o gelatina cero, y escoges en Hoy.
+- Cambiar el plato del día desde Hoy; los gramos se recalculan.

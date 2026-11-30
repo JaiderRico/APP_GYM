@@ -297,6 +297,9 @@ vale solo cuando Jaider las vuelva a activar.
   (`v8641LogOpen`; también se abre con «Otra cosa»). Ácido: `limon`/`ajo` en `V8633_DB` (condimentos, no van en platos);
   `v8641Rec` agrega limón a la papa criolla y a la carne solo si hay limón en «Lo que tengo»; si no, grupo 🧂 en la lista
   (`v8641CondNeed`), ½ limón por comida ácida se descuenta. Carbohidrato < 40 g se quita del plato (y del nombre/receta).
+  8.6.57: snacks del plan solo de `settings.v8641.snkFav` (por defecto uvas, gelatina cero, gelatina+uvas; migración `snk57`).
+  En Hoy: botones `data-v8641-pick="snack:id"` y `<select data-v8641-sel=tipo>` para cambiar el plato de ese día
+  (`v8641SetToday`: cambia el plan de la semana, borra el `adj` de ese día, re-ajusta).
 - `fuente/v8642_peso_chequeo.js` (8.6.42, **solo app de Jaider**; justo antes de `initV7();`, al final, después de v8641):
   mini lista de chequeo del peso (`#v8642`, debajo de `.weight-entry`): «🌅 En ayunas» y «🚽 Ya fui al baño». Escucha en captura
   el clic de `#saveWeight`: si falta alguna, avisa y pide «Guardar igual» (`data-v8642-force`). Guarda `cond {ayunas,bano}` en

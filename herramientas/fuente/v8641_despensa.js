@@ -77,15 +77,17 @@
     // snack no usa del 10 % pasa a la cena en el plan. fixed = {id: gramos}.
     const V8641_SNACKS=[
       {id:'s_uvas',n:'Uvas (un puñado)',foods:['uvas'],fixed:{uvas:100},why:'Algo dulce y pequeño.'},
-      {id:'s_gelatina',n:'Gelatina',foods:['gelatina'],fixed:{gelatina:120},why:'Casi no suma calorías.'},
-      {id:'s_gelauvas',n:'Gelatina con unas uvas',foods:['gelatina','uvas'],fixed:{gelatina:120,uvas:50},why:'Dulce y liviano.'},
+      {id:'s_gelatina',n:'Gelatina cero',foods:['gelatina'],fixed:{gelatina:120},why:'Casi no suma calorías.'},
+      {id:'s_gelauvas',n:'Gelatina cero con unas uvas',foods:['gelatina','uvas'],fixed:{gelatina:120,uvas:50},why:'Dulce y liviano.'},
       {id:'s_banano',n:'Medio banano',foods:['banano'],fixed:{banano:60},why:'Energía rápida antes del gym.'},
       {id:'s_manzana',n:'Manzana pequeña',foods:['manzana'],fixed:{manzana:100},why:'Crocante y llena.'},
       {id:'s_mandarina',n:'Una mandarina',foods:['mandarina'],fixed:{mandarina:90},why:'Fruta de temporada, barata.'},
       {id:'s_huevos',n:'Un huevo cocido',foods:['huevo'],fixed:{huevo:50},why:'Un poquito de proteína y te llena.'}];
     const v8641Dish=id=>V8641_SNACKS.find(x=>x.id===id)||(String(id).startsWith('s_')?V8641_SNACKS[0]:v8633Cena(id));
     function v8641Fixed(id){const C=v8641Dish(id);let k=0,p=0;const rows=Object.entries(C.fixed||{}).filter(([f])=>v8633Food(f)).map(([f,g])=>{const o=v8633Of(v8633Food(f),g);k+=o.k;p+=o.p;return {id:f,g,manual:true}});return {rows,k:Math.round(k),p:Math.round(p)}}
-    const v8641Pool=type=>type==='snack'?V8641_SNACKS.map(x=>x.id):V8633_CENAS.map(x=>x.id).filter(x=>x!=='caldo');
+    // 8.6.57: sus snacks de siempre son uvas o gelatina cero (settings.v8641.snkFav); el plan solo usa esos.
+    const V8641_SNK_FAV=['s_uvas','s_gelatina','s_gelauvas'];
+    const v8641Pool=type=>type==='snack'?((data.settings?.v8641?.snkFav)||V8641_SNK_FAV).filter(id=>V8641_SNACKS.some(x=>x.id===id)):V8633_CENAS.map(x=>x.id).filter(x=>x!=='caldo');
     const V8641_TL={almuerzo:['☀️','Almuerzo','a'],snack:['🍎','Snack','s'],cena:['🌙','Cena','c']};
     const V8641_GRP=[
       ['carnes','🥩 Carnes',['pollopierna','pollo','pollomolido','molida','res','cerdo','piernacerdo','espinazo','pescado','costilla','chorizo']],
@@ -99,6 +101,7 @@
       data.settings=data.settings||{};const c=data.settings.v8641=data.settings.v8641||{};
       if(!c.home){c.home={};V8641_DAYS.forEach(d=>c.home[d]={a:[3,6,7].includes(d),c:true,s:true})}
       if(!c.snk47){c.snk47=1;V8641_DAYS.forEach(d=>{if(c.home[d]&&c.home[d].s===undefined)c.home[d].s=true})}
+      if(!c.snk57){c.snk57=1;if(c.sw?.d){const fav=V8641_SNK_FAV;let i=0;for(const d in c.sw.d)if(!fav.includes(c.sw.d[d]))c.sw.d[d]=fav[i++%2]}}
       c.pan=c.pan||{at:today(),items:[]};c.pan.items=c.pan.items||[];
       // 8.6.47: lo que antes no reconocía se vuelve a intentar
       for(const x of c.pan.items)if(!x.id&&x.t&&!x.tried47){x.tried47=1;try{const id=v8641Match(x.t);if(id){const k=v8641C(id),o=c.pan.items.find(y=>y!==x&&y.id===k);if(o){o.g+=x.g;x.g=0}else x.id=k}}catch{}}
@@ -482,6 +485,11 @@
         row.querySelector(`[data-quick-confirm="${type}"]`)?.remove();
         tab.textContent='Otra cosa';tab.classList.remove('primary');tab.classList.add('secondary');
         tab.insertAdjacentHTML('beforebegin',`<button class="primary" data-v8641-pz="${type}">⚖️ Pesar</button><button class="secondary" data-v8641-ate="${type}">✓ Lo comí así</button>`);
+        // cambiar lo de hoy: snack con botones (uvas / gelatina), comida con una lista; los gramos se recalculan solos
+        const pool=v8641Pool(type);if(type==='cena'&&s.id==='caldo')pool.unshift('caldo');
+        const pick=type==='snack'?`<div class="v8641-pk">${pool.map(id=>`<button type="button" class="${id===s.id?'on':''}" data-v8641-pick="${type}:${id}">${id==='s_uvas'?'🍇 Uvas':id==='s_gelatina'?'🍮 Gelatina':id==='s_gelauvas'?'🍮+🍇':esc(v8641Dish(id).n)}</button>`).join('')}</div>`
+          :`<label class="v8641-pkl">Cambiar plato: <select data-v8641-sel="${type}">${pool.map(id=>`<option value="${esc(id)}"${id===s.id?' selected':''}>${esc(v8641Dish(id).n)}</option>`).join('')}</select></label>`;
+        sm?.insertAdjacentHTML('afterend',pick);
         // debajo: si ya tiene todo o qué comprar, y cómo prepararlo
         const G={};R.rows.forEach(r=>G[r.id]=r.g||0);const rec=type==='snack'?[]:v8641Rec(s.id,G);
         row.insertAdjacentHTML('afterend',`<div class="v8641-hx">${v8641Status(d,type)}${rec.length?`<details class="v8633-why v8635"${type==='cena'||type==='almuerzo'?' open':''}><summary>👨‍🍳 Cómo prepararlo</summary><div><ol>${rec.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div></details>`:''}</div>`);
@@ -491,7 +499,15 @@
       if(fl&&host.querySelector('[data-v8641-pz]')){fl.classList.toggle('v8641-hide',!v8641LogOpen);
         if(!host.querySelector('#v8641LogBtn'))fl.insertAdjacentHTML('beforebegin',`<button type="button" class="secondary" id="v8641LogBtn" data-v8641-log style="width:100%;margin:0 0 12px">${v8641LogOpen?'Ocultar «Registrar comida»':'✏️ Comí algo que no está en el plan'}</button>`)}
     }
+    function v8641SetToday(type,id){
+      const d=typeof foodDate!=='undefined'?foodDate:today(),W=v8633WeekPlan(),c=v8641Cfg(),day=dayOf(d);if(weekStartStr(d)!==W.ws)return;
+      (type==='cena'?W.d:type==='snack'?v8641Snack(W.ws).d:v8641Lunch(W.ws).d)[day]=id;v8633Cfg().week=W;
+      if(c.adj?.m)delete c.adj.m[d+type];try{v8641Ajuste()}catch(e){console.error(e)}persist(true);try{renderFood()}catch{}
+      toast(`${MEAL_TYPES[type]}: ${v8641Dish(id).n} ✓`);
+    }
+    document.addEventListener('change',e=>{const b=e.target.closest?.('[data-v8641-sel]');if(b)v8641SetToday(b.dataset.v8641Sel,b.value)});
     document.addEventListener('click',e=>{let b;
+      if((b=e.target.closest?.('[data-v8641-pick]'))){e.preventDefault();e.stopPropagation();const [tp,id]=b.dataset.v8641Pick.split(':');v8641SetToday(tp,id);return}
       if(e.target.closest?.('[data-v8641-log]')){e.preventDefault();e.stopPropagation();v8641LogOpen=!v8641LogOpen;try{renderFood()}catch{}if(v8641LogOpen)setTimeout(()=>$('#foodBody .food-log')?.scrollIntoView({behavior:'smooth',block:'start'}),60);return}
       if(e.target.closest?.('.pend-card [data-meal-tab]')){v8641LogOpen=true;$('#foodBody .food-log')?.classList.remove('v8641-hide')}
       if((b=e.target.closest?.('[data-v8641-ate]'))){e.preventDefault();e.stopPropagation();v8641Ate(b.dataset.v8641Ate);return}
@@ -508,7 +524,7 @@
       .v8641-tp.a{color:#f5b942}.v8641-tp.s{color:#ff9db5}.v8641-tp.c{color:#8fb3ff}
       .v8633-wd.v8641-cont{border-top:0;padding-top:2px}
       .v8641-st{font-style:normal!important;font-weight:600}.v8641-st.ok{color:var(--green)!important}.v8641-st.half{color:#f5b942!important}.v8641-st.buy{color:#ff8a7a!important}
-      .v8641-gh{margin:14px 0 4px;font-size:14px}.v8641-hide{display:none!important}.v8641-hx{padding:0 0 10px}.v8641-hs{font-size:13px;padding:8px 10px;border-radius:10px;margin:2px 0 6px;background:rgba(127,127,127,.1)}.v8641-hs.ok{color:var(--green)}.v8641-hs.buy{color:#f5b942}.v8641-hs.q{color:var(--muted)}.v8641-when{margin:4px 0 10px;font-weight:700;font-size:14px}.v8641-mix span:first-child{padding-left:14px}.v8641-mix span:first-child::before{content:'• ';color:var(--muted)}
+      .v8641-gh{margin:14px 0 4px;font-size:14px}.v8641-hide{display:none!important}.v8641-pk{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.v8641-pk button{margin:0;padding:6px 10px;font-size:12.5px;opacity:.6}.v8641-pk button.on{opacity:1;border-color:var(--green);color:var(--green)}.v8641-pkl{display:block;margin-top:8px;font-size:12px;color:var(--muted)}.v8641-pkl select{margin-top:4px;width:100%;font-size:13px}.v8641-hx{padding:0 0 10px}.v8641-hs{font-size:13px;padding:8px 10px;border-radius:10px;margin:2px 0 6px;background:rgba(127,127,127,.1)}.v8641-hs.ok{color:var(--green)}.v8641-hs.buy{color:#f5b942}.v8641-hs.q{color:var(--muted)}.v8641-when{margin:4px 0 10px;font-weight:700;font-size:14px}.v8641-mix span:first-child{padding-left:14px}.v8641-mix span:first-child::before{content:'• ';color:var(--muted)}
       .v8641-nr{display:block;font-size:11px;color:#f5b942}.v8641-sob{color:var(--muted)!important}.v8641-add{display:grid;grid-template-columns:1fr 44px;gap:6px;margin-top:10px}.v8641-add select,.v8641-add input{margin:0;min-width:0}.v8641-add button{margin:0;padding:0}
       .v8641-pan .v8633-rr span:last-child{white-space:nowrap}.v8641-pan .v8633-rr button.mini{margin:0 0 0 6px;padding:2px 8px;min-width:0}
       .v8641-cov{margin-top:12px;font-size:13.5px}.v8641-ci{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--line,rgba(127,127,127,.18))}
