@@ -1,0 +1,2 @@
+- Snacks en el plan de la semana, en Lo que tengo y en la lista de compras.
+- Reconoce frutas y cualquier alimento de la app; gelatina por sobres.

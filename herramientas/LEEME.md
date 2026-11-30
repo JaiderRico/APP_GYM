@@ -266,6 +266,10 @@ vale solo cuando Jaider las vuelva a activar.
   8.6.42: «Lo que tengo» se escribe libre (`#v8641T`, `v8641Parse`: cantidad en g/kg/lb/unidades/cubeta/lata + nombre,
   reconocido con `V8641_KW`); items `{t,id|null,g}` (sin id = no lo reconoce, no cuenta). Todo en crudo. Ids equivalentes
   (`V8641_CANON`: papaaire→papa, huevofrito→huevo, frijolant→frijol, atunac→atun) se suman como uno.
+  8.6.47: **snacks** (`V8641_SNACKS`, ids `s_*`, 10 % del día; plan `settings.v8641.sw {ws,d}`, `home[d].s` por defecto sí en
+  todos los días, migración `snk47`); `v8641Dish(id)` busca en snacks y cenas, `v8641Pool(tipo)`; 🔄/⚖️ de almuerzo y snack
+  usan `data-v8641-aswap|apesar="día:tipo"`. Grupo 🍎 Frutas. `v8641Match` además busca por nombre en todos los alimentos
+  (`v8633Foods`) y reintenta una vez lo no reconocido (`tried47`). Gelatina por sobres (1 sobre = 3 porciones de 120 g).
 - `fuente/v8642_peso_chequeo.js` (8.6.42, **solo app de Jaider**; justo antes de `initV7();`, al final, después de v8641):
   mini lista de chequeo del peso (`#v8642`, debajo de `.weight-entry`): «🌅 En ayunas» y «🚽 Ya fui al baño». Escucha en captura
   el clic de `#saveWeight`: si falta alguna, avisa y pide «Guardar igual» (`data-v8642-force`). Guarda `cond {ayunas,bano}` en

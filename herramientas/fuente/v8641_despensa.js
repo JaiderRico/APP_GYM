@@ -24,18 +24,26 @@
       ['pollomolido',/pollo molido|molido de pollo/],['pollopierna',/pierna|pernil|contramuslo|muslo/],['pollo',/pechuga|pollo/],['molida',/molida/],['res',/\bres\b|carne|bistec|posta|sobrebarriga|murillo/],
       ['pescado',/pescado|tilapia|bagre|mojarra|merluza/],['atun',/atun/],['sardina',/sardina/],['huevo',/huevo/],['queso',/queso/],['arepa',/arepa/],['arroz',/arroz/],['lentejas',/lenteja/],
       ['frijol',/frijol/],['pasta',/pasta|espagueti|spaguetti|macarron|fideo/],['papacriolla',/criolla/],['papa',/papa/],['yuca',/yuca/],['platano',/platano/],
-      ['verduras',/zanahoria|habichuela|brocoli|verdura|ahuyama|calabac/],['ensalada',/tomate|lechuga|repollo|pepino|ensalada|cebolla/],['avena',/avena/],['pan',/\bpan\b/],['leche',/leche/]];
+      ['verduras',/zanahoria|habichuela|brocoli|verdura|ahuyama|calabac/],['ensalada',/tomate|lechuga|repollo|pepino|ensalada|cebolla/],['avena',/avena/],['pan',/\bpan\b/],['leche',/leche/],
+      ['uvas',/\buvas?\b/],['banano',/banano|guineo/],['manzana',/manzana/],['mandarina',/mandarina/],['papaya',/papaya|pina\b/],['yogur',/yogur/],['aguacate',/aguacate/],
+      ['clara',/clara/],['mozzarella',/mozzarella|mozarela/],['chorizo',/chorizo/],['whey',/whey|proteina en polvo/],['mani',/mani\b|mantequilla de mani/],['croissant',/croissant|croasan/],['gelatina',/gelatina/],['chocolate',/chocolate/]];
     const v8641Norm=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
-    const v8641Match=t=>{const n=v8641Norm(t);const k=V8641_KW.find(([id,rx])=>rx.test(n)&&v8633Food(id));return k?k[0]:null};
+    // 8.6.47: si no está en V8641_KW, busca en todos los alimentos de la app (y en «✏️ Mis alimentos») por su nombre.
+    const v8641Stem=w=>w.replace(/(es|s)$/,'');
+    const v8641Match=t=>{const n=v8641Norm(t);const k=V8641_KW.find(([id,rx])=>rx.test(n)&&v8633Food(id));if(k)return k[0];
+      const ws=n.split(/[^a-z0-9ñ]+/).filter(w=>w.length>2&&!['de','del','con','sin','los','las','para'].includes(w)).map(v8641Stem);if(!ws.length)return null;
+      let best=null,bs=0;for(const f of v8633Foods()){const fw=v8641Norm(f.n.replace(/\s*\(.*?\)/g,'')).split(/[^a-z0-9ñ]+/).filter(w=>w.length>2).map(v8641Stem);
+        const hit=ws.filter(w=>fw.includes(w)).length;if(!hit)continue;const sc=hit/ws.length+(fw[0]===ws[0]?.5:0);if(sc>bs){bs=sc;best=f.id}}
+      return bs>=.5?best:null};
     function v8641Parse(txt){
-      const s=v8641Norm(txt).replace(/\bmedi[oa]\b/,'0.5').replace(/\b1\/2\b/,'0.5').replace(/\b1\/4\b/,'0.25').replace(/\b3\/4\b/,'0.75').replace(/\bun[oa]?\b/,'1');txt=s;const m=s.match(/(\d+(?:[.,]\d+)?)\s*(kilos?|kg|k\b|gramos?|gr|g\b|libras?|lbs?|unidades?|und|u\b|cubetas?|latas?)?/);
+      const s=v8641Norm(txt).replace(/\bmedi[oa]\b/,'0.5').replace(/\b1\/2\b/,'0.5').replace(/\b1\/4\b/,'0.25').replace(/\b3\/4\b/,'0.75').replace(/\bun[oa]?\b/,'1');txt=s;const m=s.match(/(\d+(?:[.,]\d+)?)\s*(kilos?|kg|k\b|gramos?|gr|g\b|libras?|lbs?|unidades?|und|u\b|cubetas?|latas?|sobres?|paquetes?|cajas?)?/);
       if(!m)return {err:'Escribe también cuánto, por ejemplo: 500 g de pierna de cerdo, 1 kg de espinazo o 6 huevos.'};
       const n=Number(m[1].replace(',','.')),u=m[2]||'';
       let name=(String(txt).slice(0,m.index)+' '+String(txt).slice(m.index+m[0].length)).replace(/\s+/g,' ').trim().replace(/^(de|del)\s+/i,'').trim();
       if(!name)return {err:'¿Qué es? Escribe el nombre, por ejemplo: 500 g de pierna de cerdo.'};
       const id=v8641Match(name),f=id?v8633Food(id):null;let g;
       if(/^k/.test(u))g=n*1000;else if(/^g/.test(u))g=n;else if(/^l(i|b)/.test(u))g=n*500;
-      else if(/^cubeta/.test(u))g=n*30*(f?.ug||50);else if(/^lata/.test(u))g=n*(id==='sardina'?425:f?.ug||120);
+      else if(/^(sobre|paquete|caja)/.test(u)&&id==='gelatina')g=n*3*(f?.ug||120);else if(/^cubeta/.test(u))g=n*30*(f?.ug||50);else if(/^lata/.test(u))g=n*(id==='sardina'?425:f?.ug||120);
       else if(f&&f.ug&&n<=60)g=n*f.ug;else if(/tomate|cebolla|pepino/.test(v8641Norm(name))&&n<=30)g=n*120;else if(/zanahoria/.test(v8641Norm(name))&&n<=30)g=n*80;else if(/^u/.test(u)||n<=20)return {err:`¿Cuántos gramos de ${name.toLowerCase()}? Escríbelo así: 500 g, 1 kg o 1 lb.`};else g=n;
       return {t:name.charAt(0).toUpperCase()+name.slice(1),id,g:Math.round(g)};
     }
@@ -53,17 +61,34 @@
       V8635_REC.cerdoarroz=G=>[`Haz el arroz (${v8635g((G.arroz||0)/2.8)} g crudo).`,`Corta ≈ ${v8635g((G.piernacerdo||0)*1.4)} g de pierna de cerdo en cubos, sazona y dóralos en la sartén 8–10 min con cebolla y ajo.`,`Agrega ${Math.round(G.verduras||0)} g de verduras picadas (zanahoria, habichuela) y cocina 6 min más.`,`Sirve ${Math.round(G.arroz||0)} g de arroz con el cerdo y las verduras.`];
     }catch(e){console.error(e)}
 
+    // 8.6.47: snacks (10 % del día). Platos aparte de las cenas; v8641Dish busca en los dos.
+    const V8641_SNACKS=[
+      {id:'s_uvas',n:'Uvas con yogur griego',foods:['yogur','uvas'],why:'Fruta + proteína: dulce y llena sin pasarte.'},
+      {id:'s_gelatina',n:'Gelatina con yogur griego',foods:['gelatina','yogur'],why:'La gelatina casi no suma; el yogur pone la proteína.'},
+      {id:'s_banano',n:'Banano con mantequilla de maní',foods:['banano','mani'],why:'Energía rápida antes del gym.'},
+      {id:'s_manzana',n:'Manzana con queso campesino',foods:['queso','manzana'],why:'Crocante, barato y con proteína.'},
+      {id:'s_huevos',n:'Huevos cocidos con pan',foods:['huevo','pan'],why:'Proteína barata que se lleva fácil.'},
+      {id:'s_avena',n:'Avena con leche y banano',foods:['avena','leche','banano'],why:'Caliente y llenadora para la noche.'},
+      {id:'s_mandarina',n:'Mandarinas con yogur griego',foods:['yogur','mandarina'],why:'Fruta de temporada + proteína.'}];
+    const v8641Dish=id=>V8641_SNACKS.find(x=>x.id===id)||v8633Cena(id);
+    const v8641Pool=type=>type==='snack'?V8641_SNACKS.map(x=>x.id):V8633_CENAS.map(x=>x.id).filter(x=>x!=='caldo');
+    const V8641_TL={almuerzo:['☀️','Almuerzo','a'],snack:['🍎','Snack','s'],cena:['🌙','Cena','c']};
     const V8641_GRP=[
       ['carnes','🥩 Carnes',['pollopierna','pollo','pollomolido','molida','res','cerdo','piernacerdo','espinazo','pescado','costilla','chorizo']],
       ['granos','🌾 Granos y harinas',['arroz','lentejas','frijol','frijolant','pasta','arepa','avena','pan','panint','fideos']],
       ['verduras','🥬 Verduras y tubérculos',['ensalada','verduras','papa','papaaire','papacriolla','yuca','platano','aguacate','caldo']],
+      ['frutas','🍎 Frutas',['uvas','banano','manzana','mandarina','papaya']],
     ];
     const v8641Grp=id=>(V8641_GRP.find(g=>g[2].includes(id))||['otros'])[0];
     const V8641_DAYS=[1,2,3,4,5,6,7];
     function v8641Cfg(){
       data.settings=data.settings||{};const c=data.settings.v8641=data.settings.v8641||{};
-      if(!c.home){c.home={};V8641_DAYS.forEach(d=>c.home[d]={a:[3,6,7].includes(d),c:true})}
+      if(!c.home){c.home={};V8641_DAYS.forEach(d=>c.home[d]={a:[3,6,7].includes(d),c:true,s:true})}
+      if(!c.snk47){c.snk47=1;V8641_DAYS.forEach(d=>{if(c.home[d]&&c.home[d].s===undefined)c.home[d].s=true})}
       c.pan=c.pan||{at:today(),items:[]};c.pan.items=c.pan.items||[];
+      // 8.6.47: lo que antes no reconocía se vuelve a intentar
+      for(const x of c.pan.items)if(!x.id&&x.t&&!x.tried47){x.tried47=1;try{const id=v8641Match(x.t);if(id){const k=v8641C(id),o=c.pan.items.find(y=>y!==x&&y.id===k);if(o){o.g+=x.g;x.g=0}else x.id=k}}catch{}}
+      c.pan.items=c.pan.items.filter(x=>x.id||x.g>0||!x.tried47);
       return c;
     }
     const v8641Name=id=>{const f=v8633Food(id);return f?f.n.replace(/\s*\(.*\)/,'').replace(/\s+cocid[oa]s?$/i,''):id};
@@ -77,19 +102,27 @@
       c.lw={ws,d};try{persist(true)}catch{}
       return c.lw;
     }
+    function v8641Snack(ws){
+      const c=v8641Cfg();ws=ws||v8633WeekPlan().ws;
+      if(c.sw?.ws===ws&&c.sw.d)return c.sw;
+      let seed=(Number(ws.replace(/-/g,''))*11+5)%2147483647;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+      const pool=v8641Pool('snack').sort(()=>rnd()-.5),d={};V8641_DAYS.forEach((day,i)=>d[day]=pool[i%pool.length]);
+      c.sw={ws,d};try{persist(true)}catch{}return c.sw;
+    }
     // Comidas en casa de esta semana: [{day,date,type,id}]
     function v8641Slots(){
       const c=v8641Cfg(),W=v8633WeekPlan(),L=v8641Lunch(W.ws),out=[];
       for(const day of V8641_DAYS){const date=addDaysStr(W.ws,day-1),h=c.home[day]||{};
         if(h.a)out.push({day,date,type:'almuerzo',id:L.d[day]});
+        if(h.s)out.push({day,date,type:'snack',id:v8641Snack(W.ws).d[day]});
         if(h.c!==false)out.push({day,date,type:'cena',id:W.d[day]});
       }
       return out;
     }
     function v8641Plan(s){
       if(s.type==='cena')return v8633CenaPlan(s.id,s.date);
-      const C=v8633Cena(s.id),G=goals(),K=G.kcal||v8633Calc().kcal,P=G.protein||v8633Calc().protein;
-      const B=s.date<=today()?v8633Budget('almuerzo',s.date):{k:Math.round(K*.35),p:Math.round(P*.35)};
+      const C=v8641Dish(s.id),G=goals(),K=G.kcal||v8633Calc().kcal,P=G.protein||v8633Calc().protein,sh=s.type==='snack'?.1:.35;
+      const B=s.date<=today()?v8633Budget(s.type,s.date):{k:Math.round(K*sh),p:Math.round(P*sh)};
       return v8633PlanRows(C.foods.map(id=>({id,g:0})),B);
     }
     // Reparte lo que tiene entre las comidas, en orden (desde pan.at). Devuelve cada comida con lo que le falta y lo que sobra.
@@ -101,7 +134,7 @@
         for(const r of R.rows){const f=v8633Food(r.id);if(!f||!(r.g>0))continue;
           const k=v8641C(r.id),need=r.g*v8641F(r.id),take=Math.min(need,left[k]||0);left[k]=(left[k]||0)-take;
           cov.push({id:r.id,role:f.r,g:r.g,need,take});}
-        const main=cov.filter(x=>x.role==='P'||x.role==='C');
+        const main=cov.filter(x=>x.role==='P'||x.role==='C'||(s.type==='snack'&&x.role==='F'));
         const st=main.every(x=>x.take>=x.need*.9)?'ok':main.some(x=>x.take>0)?'half':'buy';
         return {...s,R,cov,st};
       });
@@ -121,6 +154,7 @@
     function v8641Amt(id,g){
       const f=v8633Food(id)||{},raw=v8641Raw(id);
       if(id==='caldo')return 'cebolla larga, ajo y cilantro';
+      if(id==='gelatina'){const n=Math.max(1,Math.round(g/120));return `${n} porci${n===1?'ón':'ones'} (${Math.ceil(n/3)} sobre${Math.ceil(n/3)===1?'':'s'})`}
       if(id==='sardina')return `${Math.max(1,Math.ceil(g/425))} lata${g>425?'s':''} grande${g>425?'s':''} (425 g)`;
       if(f.ug&&!raw){const n=Math.ceil(g/f.ug-.15);return `${Math.max(1,n)} ${f.u}${n===1?'':(/[aeiou]$/.test(f.u)?'s':'es')}`}
       const lb=['carnes','granos'].includes(v8641Grp(id))&&g>=350?` (≈ ${String(Math.round(g/500*2)/2).replace('.',',')} lb)`:'';
@@ -129,20 +163,20 @@
     const v8641Tip=(s,full)=>{
       if(!v8641Cfg().pan.items.length||s.date<today())return '';
       if(s.st==='ok')return `<small class="v8641-st ok">✅ Lo tienes todo</small>`;
-      const miss=s.cov.filter(x=>(x.role==='P'||x.role==='C')&&x.take<x.need*.9).map(x=>`${esc(v8641Name(x.id).toLowerCase())}${full?` ${esc(v8641Amt(x.id,x.need-x.take).replace(/^≈ /,''))}`:''}`);
+      const miss=s.cov.filter(x=>(x.role==='P'||x.role==='C'||(s.type==='snack'&&x.role==='F'))&&x.take<x.need*.9).map(x=>`${esc(v8641Name(x.id).toLowerCase())}${full?` ${esc(v8641Amt(x.id,x.need-x.take).replace(/^≈ /,''))}`:''}`);
       return `<small class="v8641-st ${s.st}">${s.st==='half'?'🟡 Te falta':'🛒 Comprar'}: ${miss.join(', ')}</small>`;
     };
     // ---------- Semana: almuerzo + cena ----------
     v8633WeekHtml=function(full){
       const t=today(),A=v8641Alloc(),byKey={};A.meals.forEach(m=>byKey[m.date+m.type]=m);
       const rows=v8641Slots().map((s,i,arr)=>{
-        const m=byKey[s.date+s.type]||{...s,R:v8641Plan(s),cov:[],st:''},C=v8633Cena(s.id),R=m.R,first=!i||arr[i-1].day!==s.day,al=s.type==='almuerzo';
+        const m=byKey[s.date+s.type]||{...s,R:v8641Plan(s),cov:[],st:''},C=v8641Dish(s.id),R=m.R,first=!i||arr[i-1].day!==s.day,al=s.type!=='cena',TL=V8641_TL[s.type];
         const gr=R.rows.map(r=>{const f=v8633Food(r.id);return `${esc(f.n.replace(/\s*\(.*\)$/,''))} ${Math.round(r.g)} g${esc(v8633Units(f,r.g))}`}).join(' · ');
         const G={};R.rows.forEach(r=>G[r.id]=r.g||0);
         const rec=full&&V8635_REC[s.id]?`<div class="v8635-wr"><details class="v8633-why v8635"><summary>👨‍🍳 Receta</summary><div><ol>${V8635_REC[s.id](G).map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div></details></div>`:'';
-        return `<div class="v8633-wd${s.date===t?' hoy':''}${s.date<t?' past':''}${first?'':' v8641-cont'}"><div class="dn">${first?`${DAY_SHORT[s.day]}<small>${s.date.slice(8)}</small>`:''}</div><div class="ds"><span class="v8641-tp ${al?'a':'c'}">${al?'☀️ Almuerzo':'🌙 Cena'}</span><b>${esc(C.n)}</b><small>~${R.k} kcal · ${R.p} g prot</small>${v8641Tip(m,full)}${full?`<small class="gr">${gr}</small><small class="wy">${esc(C.why)}</small>`:''}</div>
-          <div class="bt"><button class="secondary" ${al?`data-v8641-aswap="${s.day}"`:`data-v8633-wswap="${s.day}"`} aria-label="Cambiar">🔄</button><button class="secondary" ${al?`data-v8641-apesar="${s.day}"`:`data-v8633-wpesar="${s.day}"`} aria-label="Pesar">⚖️</button></div>${rec}</div>`}).join('');
-      return `${rows||'<p class="small">No marcaste comidas en casa esta semana.</p>'}${v8633Det('__wy','¿Por qué estas comidas?',`<p>Son platos baratos con lo que normalmente hay en casa. Cada uno trae una proteína, un carbohidrato y casi siempre verdura; los gramos salen del 35 % de tu meta del día en el almuerzo y del 30 % en la cena. Los días ya pasados o el de hoy se ajustan con lo que de verdad comiste.</p><p>Solo salen las comidas que haces en casa (las demás son del restaurante); se cambian en «🧺 Lo que tengo» → «🏠 Qué comidas hago en casa».</p>`)}
+        return `<div class="v8633-wd${s.date===t?' hoy':''}${s.date<t?' past':''}${first?'':' v8641-cont'}"><div class="dn">${first?`${DAY_SHORT[s.day]}<small>${s.date.slice(8)}</small>`:''}</div><div class="ds"><span class="v8641-tp ${TL[2]}">${TL[0]} ${TL[1]}</span><b>${esc(C.n)}</b><small>~${R.k} kcal · ${R.p} g prot</small>${v8641Tip(m,full)}${full?`<small class="gr">${gr}</small><small class="wy">${esc(C.why)}</small>`:''}</div>
+          <div class="bt"><button class="secondary" ${al?`data-v8641-aswap="${s.day}:${s.type}"`:`data-v8633-wswap="${s.day}"`} aria-label="Cambiar">🔄</button><button class="secondary" ${al?`data-v8641-apesar="${s.day}:${s.type}"`:`data-v8633-wpesar="${s.day}"`} aria-label="Pesar">⚖️</button></div>${rec}</div>`}).join('');
+      return `${rows||'<p class="small">No marcaste comidas en casa esta semana.</p>'}${v8633Det('__wy','¿Por qué estas comidas?',`<p>Son platos baratos con lo que normalmente hay en casa. Cada uno trae una proteína, un carbohidrato y casi siempre verdura; los gramos salen del 35 % de tu meta del día en el almuerzo, 10 % en el snack y 30 % en la cena. Los días ya pasados o el de hoy se ajustan con lo que de verdad comiste.</p><p>Solo salen las comidas que haces en casa (las demás son del restaurante); se cambian en «🧺 Lo que tengo» → «🏠 Qué comidas hago en casa».</p>`)}
         <div class="row v8633-act"><button class="secondary" data-v8633-wnew>🔀 Otra semana</button><button class="primary" data-v8633-wshop>🛒 Lista de compras</button></div>`;
     };
     // ---------- Lista de compras por grupos ----------
@@ -153,11 +187,11 @@
     }
     v8633ShopHtml=function(){
       const tot=v8641Need(),has=v8641Cfg().pan.items.length;
-      const grp=[...V8641_GRP.map(g=>[g[0],g[1]]),['otros','🥚 Huevos, lácteos y enlatados']].map(([k,n])=>{
+      const grp=[...V8641_GRP.map(g=>[g[0],g[1]]),['otros','🥚 Huevos, lácteos y otros']].map(([k,n])=>{
         const L=Object.entries(tot).filter(([id])=>v8641Grp(id)===k).sort((a,b)=>b[1]-a[1]).map(([id,g])=>`<div class="v8633-rr"><span>${esc(v8641Name(id))}</span><span>${esc(v8641Amt(id,g))}</span></div>`);
         return L.length?`<h4 class="v8641-gh">${n}</h4><div class="v8633-rl">${L.join('')}</div>`:'';}).join('');
-      const nA=v8641Slots().filter(s=>s.date>=today()&&s.type==='almuerzo').length,nC=v8641Slots().filter(s=>s.date>=today()&&s.type==='cena').length;
-      return `<p class="small">Lo que falta para ${nA?`${nA} almuerzo${nA===1?'':'s'} y `:''}${nC} cena${nC===1?'':'s'} en casa que quedan esta semana${has?', descontando lo que ya tienes':''}. Desayuno fijo aparte.</p>${grp||'<p class="small">✅ Con lo que tienes te alcanza para todo lo que queda.</p>'}
+      const fut=v8641Slots().filter(s=>s.date>=today()),nA=fut.filter(s=>s.type==='almuerzo').length,nC=fut.filter(s=>s.type==='cena').length,nS=fut.filter(s=>s.type==='snack').length;
+      return `<p class="small">Lo que falta para ${[nA&&`${nA} almuerzo${nA===1?'':'s'}`,nS&&`${nS} snack${nS===1?'':'s'}`,nC&&`${nC} cena${nC===1?'':'s'}`].filter(Boolean).join(', ')} en casa que quedan esta semana${has?', descontando lo que ya tienes':''}. Desayuno fijo aparte.</p>${grp||'<p class="small">✅ Con lo que tienes te alcanza para todo lo que queda.</p>'}
         ${grp?'<button class="secondary" data-v8641-bought style="width:100%;margin-top:10px">✓ Ya lo compré (pasarlo a «Lo que tengo»)</button>':''}
         <p class="small">Para gastar menos: el huevo por cubeta, el arroz y las lentejas por libra/kilo, la carne en bandeja familiar y la sardina en lata grande.</p>`;
     };
@@ -168,10 +202,10 @@
       let cov='';
       if(c.pan.items.length){
         const A=v8641Alloc(),fut=A.meals.filter(m=>m.date>=t),ok=fut.filter(m=>m.st==='ok');
-        cov=`<div class="v8641-cov"><b>Con esto cubres ${ok.length} de ${fut.length} comidas:</b>${fut.map(m=>`<div class="v8641-ci ${m.st}"><span>${m.st==='ok'?'✅':m.st==='half'?'🟡':'🛒'} ${DAY_SHORT[m.day]} ${m.type==='almuerzo'?'almuerzo':'cena'}</span><small>${esc(v8633Cena(m.id).n)}</small></div>`).join('')}</div>
+        cov=`<div class="v8641-cov"><b>Con esto cubres ${ok.length} de ${fut.length} comidas:</b>${fut.map(m=>`<div class="v8641-ci ${m.st}"><span>${m.st==='ok'?'✅':m.st==='half'?'🟡':'🛒'} ${DAY_SHORT[m.day]} ${V8641_TL[m.type][1].toLowerCase()}</span><small>${esc(v8641Dish(m.id).n)}</small></div>`).join('')}</div>
           <button class="secondary" data-v8641-fit style="width:100%;margin-top:8px">🧺 Armar la semana con lo que tengo</button>`;
       }
-      const home=V8641_DAYS.map(d=>{const h=c.home[d]||{};return `<div class="v8641-hd"><span>${DAY_SHORT[d]}</span><button type="button" class="${h.a?'on':''}" data-v8641-home="${d}:a">☀️ Almuerzo</button><button type="button" class="${h.c!==false?'on':''}" data-v8641-home="${d}:c">🌙 Cena</button></div>`}).join('');
+      const home=V8641_DAYS.map(d=>{const h=c.home[d]||{};return `<div class="v8641-hd"><span>${DAY_SHORT[d]}</span><button type="button" class="${h.a?'on':''}" data-v8641-home="${d}:a">☀️ Almuerzo</button><button type="button" class="${h.s?'on':''}" data-v8641-home="${d}:s">🍎 Snack</button><button type="button" class="${h.c!==false?'on':''}" data-v8641-home="${d}:c">🌙 Cena</button></div>`}).join('');
       return `<div class="card v8641-pan"><strong>🧺 Lo que tengo</strong><p class="small">Escribe lo que tienes, como lo compraste (todo en crudo), y te digo qué comidas cubre y qué te falta.</p>
         ${items?`<div class="v8633-rl">${items}</div>`:'<p class="small">Aún no anotas nada.</p>'}
         <div class="v8641-add"><input id="v8641T" type="text" autocomplete="off" placeholder="Ej.: 1 kg de espinazo"><button class="primary" data-v8641-add>＋</button></div>
@@ -186,15 +220,15 @@
     document.addEventListener('click',e=>{
       const t=e.target;let b;
       if((b=t.closest('[data-v8641-aswap]'))){e.preventDefault();e.stopPropagation();
-        const day=Number(b.dataset.v8641Aswap),L=v8641Lunch(),W=v8633WeekPlan(),opts=V8633_CENAS.map(x=>x.id).filter(x=>x!=='caldo'),cur=L.d[day];
+        const [dd,tp]=b.dataset.v8641Aswap.split(':'),day=Number(dd),sn=tp==='snack',L=sn?v8641Snack():v8641Lunch(),W=v8633WeekPlan(),opts=v8641Pool(sn?'snack':'almuerzo'),cur=L.d[day];
         let i=opts.indexOf(cur),n=opts[(i+1)%opts.length];for(let k=1;k<opts.length&&(n===W.d[day]||Object.values(L.d).includes(n));k++)n=opts[(i+1+k)%opts.length];
         L.d[day]=n;persist(true);v8641Refresh();return}
       if((b=t.closest('[data-v8641-apesar]'))){e.preventDefault();e.stopPropagation();
-        const day=Number(b.dataset.v8641Apesar),L=v8641Lunch(),dt=addDaysStr(L.ws,day-1);$('#v8633w')?.remove();v8633Week=null;
-        v8633Open('almuerzo',null,{date:dt,foods:v8633Cena(L.d[day]).foods,cena:L.d[day]});
+        const [dd,tp]=b.dataset.v8641Apesar.split(':'),day=Number(dd),sn=tp==='snack',L=sn?v8641Snack():v8641Lunch(),dt=addDaysStr(L.ws,day-1);$('#v8633w')?.remove();v8633Week=null;
+        v8633Open(sn?'snack':'almuerzo',null,{date:dt,foods:v8641Dish(L.d[day]).foods,cena:sn?null:L.d[day]});
         if(v8633St){v8633St.restOff=true;v8633Recalc()}return}
       if((b=t.closest('[data-v8641-home]'))){e.preventDefault();e.stopPropagation();const [d,k]=b.dataset.v8641Home.split(':'),c=v8641Cfg();v8641Settle();
-        const h=c.home[d]=c.home[d]||{a:false,c:true};h[k]=k==='c'?h.c===false:!h.a;persist(true);v8641Refresh();
+        const h=c.home[d]=c.home[d]||{a:false,c:true};h[k]=k==='c'?h.c===false:!h[k];persist(true);v8641Refresh();
         setTimeout(()=>{const x=$('.v8641-pan details');if(x)x.open=true},0);return}
       if((b=t.closest('[data-v8641-add]'))){e.preventDefault();e.stopPropagation();
         const P=v8641Parse($('#v8641T')?.value);if(P.err){toast(P.err);return}
@@ -212,17 +246,17 @@
     // Arma las comidas que faltan prefiriendo platos que usen lo que tiene (proteína pesa doble)
     function v8641Fit(){
       v8641Settle();
-      const c=v8641Cfg(),W=v8633WeekPlan(),L=v8641Lunch(W.ws),t=today(),left={};let n=0;
+      const c=v8641Cfg(),W=v8633WeekPlan(),L=v8641Lunch(W.ws),S=v8641Snack(W.ws),t=today(),left={};let n=0;
       c.pan.items.forEach(x=>{if(x.id){const k=v8641C(x.id);left[k]=(left[k]||0)+(Number(x.g)||0)}});
-      const score=(s,id)=>{const R=v8641Plan({...s,id});let w=0,h=0;for(const r of R.rows){const f=v8633Food(r.id);if(!f||!(r.g>0)||!'PC'.includes(f.r))continue;const k=f.r==='P'?2:1,need=r.g*v8641F(r.id);w+=k;h+=k*Math.min(1,(left[v8641C(r.id)]||0)/need)}return {sc:w?h/w:0,R}};
+      const score=(s,id)=>{const R=v8641Plan({...s,id});let w=0,h=0;for(const r of R.rows){const f=v8633Food(r.id);if(!f||!(r.g>0)||!('PC'.includes(f.r)||(s.type==='snack'&&f.r==='F')))continue;const k=f.r==='P'?2:1,need=r.g*v8641F(r.id);w+=k;h+=k*Math.min(1,(left[v8641C(r.id)]||0)/need)}return {sc:w?h/w:0,R}};
       for(const s of v8641Slots().filter(s=>s.date>=t)){
-        if(s.id==='caldo')continue;const pool=V8633_CENAS.map(x=>x.id).filter(x=>x!=='caldo');
+        if(s.id==='caldo')continue;const pool=v8641Pool(s.type);
         const cur=score(s,s.id);let best={id:s.id,...cur};
         for(const id of pool){const x=score(s,id);if(x.sc>=.6&&x.sc>best.sc+.25&&(best.id===s.id||x.sc>best.sc))best={id,...x}}
-        if(best.id!==s.id){(s.type==='cena'?W.d:L.d)[s.day]=best.id;n++}
+        if(best.id!==s.id){(s.type==='cena'?W.d:s.type==='snack'?S.d:L.d)[s.day]=best.id;n++}
         for(const r of best.R.rows)if(r.g>0){const k=v8641C(r.id);left[k]=Math.max(0,(left[k]||0)-r.g*v8641F(r.id))}
       }
-      v8633Cfg().week=W;c.lw=L;return n;
+      v8633Cfg().week=W;c.lw=L;c.sw=S;return n;
     }
     // Comida: la tarjeta de la semana se llama «Comidas de la semana» y «🧺 Lo que tengo» va después
     const _rf8641=renderFood;
@@ -232,7 +266,7 @@
         const host=$('#foodBody'),wk=host?.querySelector('details.v8633-wk');
         if(wk){const s=wk.querySelector('summary strong');if(s)s.textContent='🗓️ Comidas de la semana';
           const d=typeof foodDate!=='undefined'?foodDate:today(),hoy=v8641Slots().filter(x=>x.date===d);
-          const sm=wk.querySelector('summary .small');if(sm)sm.textContent=hoy.length?hoy.map(x=>`${x.type==='almuerzo'?'☀️':'🌙'} ${v8633Cena(x.id).n}`).join(' · '):'Hoy no comes en casa';
+          const sm=wk.querySelector('summary .small');if(sm)sm.textContent=hoy.length?hoy.map(x=>`${V8641_TL[x.type][0]} ${v8641Dish(x.id).n}`).join(' · '):'Hoy no comes en casa';
           if(!host.querySelector('.v8641-pan')){wk.insertAdjacentHTML('afterend',v8641PanHtml());const pc=host.querySelector('.v8641-pan'),on=$('#v8639Tabs .on')?.dataset.v8639Tab;if(pc){pc.dataset.v8639='semana';if(on)pc.classList.toggle('v8639-off',on!=='semana')}}}
       }catch(e){console.error(e)}
       return r;
@@ -245,7 +279,7 @@
     try{v8641Cfg()}catch{}
     document.head.insertAdjacentHTML('beforeend',`<style id="v8641css">
       .v8641-tp{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:9px;margin-bottom:2px;background:rgba(127,127,127,.15)}
-      .v8641-tp.a{color:#f5b942}.v8641-tp.c{color:#8fb3ff}
+      .v8641-tp.a{color:#f5b942}.v8641-tp.s{color:#ff9db5}.v8641-tp.c{color:#8fb3ff}
       .v8633-wd.v8641-cont{border-top:0;padding-top:2px}
       .v8641-st{font-style:normal!important;font-weight:600}.v8641-st.ok{color:var(--green)!important}.v8641-st.half{color:#f5b942!important}.v8641-st.buy{color:#ff8a7a!important}
       .v8641-gh{margin:14px 0 4px;font-size:14px}
@@ -253,7 +287,7 @@
       .v8641-pan .v8633-rr span:last-child{white-space:nowrap}.v8641-pan .v8633-rr button.mini{margin:0 0 0 6px;padding:2px 8px;min-width:0}
       .v8641-cov{margin-top:12px;font-size:13.5px}.v8641-ci{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--line,rgba(127,127,127,.18))}
       .v8641-ci small{color:var(--muted);text-align:right}
-      .v8641-hd{display:grid;grid-template-columns:40px 1fr 1fr;gap:6px;align-items:center;margin:5px 0}.v8641-hd span{font-weight:700;font-size:13px}
+      .v8641-hd{display:grid;grid-template-columns:36px 1fr 1fr 1fr;gap:6px;align-items:center;margin:5px 0}.v8641-hd span{font-weight:700;font-size:13px}
       .v8641-hd button{margin:0;padding:7px 4px;font-size:12.5px;opacity:.55}.v8641-hd button.on{opacity:1;border-color:var(--green);color:var(--green)}
     </style>`);
   }
