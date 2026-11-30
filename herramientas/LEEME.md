@@ -208,6 +208,8 @@ vale solo cuando Jaider las vuelva a activar.
   pesadas (también las de v8622) o del restaurante.
   8.6.34: Comida arranca el **lunes 2026-11-30** (`V8634_FOOD_DESDE` en v8626): antes de esa fecha `foodOff=true` (escondida, sin
   ventana de cenas); desde ese día pone `foodOff=false` una sola vez (`settings.v8634food`). La ventana de cenas no sale con `foodOff`.
+  8.6.39: Jaider la adelantó: `V8634_FOOD_DESDE='2026-11-29'` (Comida activa desde el domingo 29; el plan de cenas de la
+  semana del lunes 30 se arma solo al abrir la app ese día).
 - `fuente/v8634_sin_aviso_respaldo.js` (8.6.34, **solo app de Jaider**; justo antes de `initV7();`, al final, después de v8633):
   quita el aviso «Hace N días que no exportas un respaldo» (`renderBackupNag` vacío; esconde `#backupTop` y `#backupNag`)
   porque el progreso ya se guarda en la nube. Exportar a mano sigue en Ajustes → Datos.
