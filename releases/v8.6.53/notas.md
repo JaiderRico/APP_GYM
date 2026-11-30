@@ -1,0 +1,2 @@
+- Lo que sobra queda en Lo que tengo y se usa primero la semana siguiente.
+- Menos carnes distintas y menos sobrantes en la lista.

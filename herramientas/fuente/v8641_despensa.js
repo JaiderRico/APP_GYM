@@ -161,6 +161,25 @@
       });
       return {meals,left};
     }
+    // 8.6.53: al cambiar de semana, descuenta lo que el plan de la semana pasada se comió desde pan.at (antes de que se arme la
+    // semana nueva), para que lo guardado pase completo y bien contado a la semana siguiente.
+    function v8641SettleOldWeek(){
+      const c=v8641Cfg(),wsNow=weekStartStr(today()),W0=v8633Cfg().week;
+      if(!c.pan.items.length||!(c.pan.at<wsNow)||!W0?.ws||W0.ws>=wsNow||!W0.d)return;
+      const L0=c.lw?.ws===W0.ws?c.lw.d:{},S0=c.sw?.ws===W0.ws?c.sw.d:{},from=c.pan.at>W0.ws?c.pan.at:W0.ws,left={};
+      c.pan.items.forEach(x=>{if(x.id){const k=v8641C(x.id);left[k]=(left[k]||0)+(Number(x.g)||0)}});
+      const adj=c.adj;
+      for(const day of V8641_DAYS){const date=addDaysStr(W0.ws,day-1);if(date<from||date>=wsNow)continue;const h=c.home[day]||{};
+        const sl=[];if(h.a&&L0[day])sl.push({day,date,type:'almuerzo',id:L0[day]});if(h.s&&S0[day])sl.push({day,date,type:'snack',id:S0[day]});if(h.c!==false&&W0.d[day])sl.push({day,date,type:'cena',id:W0.d[day]});
+        for(const sx of sl){let rows;if(sx.type==='snack')rows=v8641Fixed(sx.id).rows;else{const A=adj&&adj.ws===W0.ws?(adj.m[sx.date+sx.type]||{}):{},M=(data.meals||[]).find(m=>m.date===sx.date&&m.type===sx.type&&m.pesada);
+            rows=M?M.pesada:v8641Dish(sx.id).foods.map(id=>({id,g:A[id]||((v8633Food(id)?.dg)||150)}))}
+          for(const r of rows){if(!(r.g>0))continue;const k=v8641C(r.id);if(left[k]!=null)left[k]=Math.max(0,left[k]-r.g*v8641F(r.id))}}}
+      const seen={};c.pan.items=c.pan.items.map(x=>{if(!x.id)return x;const k=v8641C(x.id);if(seen[k])return null;seen[k]=1;return {...x,id:k,g:Math.round(left[k]||0)}}).filter(x=>x&&(!x.id||x.g>4));
+      c.pan.at=wsNow;
+    }
+    // v8633WeekPlan arma la semana nueva y borra la vieja: antes de eso se descuenta lo de la semana pasada.
+    {const _wp8641=v8633WeekPlan;let busy=false;
+      v8633WeekPlan=function(ws){try{const c=v8633Cfg(),w=ws||weekStartStr(today());if(!busy&&c.week?.ws&&c.week.ws<w&&w===weekStartStr(today())){busy=true;try{v8641SettleOldWeek()}finally{busy=false}}}catch(e){console.error(e)}return _wp8641.apply(this,arguments)}}
     function v8641Settle(){
       const c=v8641Cfg(),t=today();if(c.pan.at>=t)return;
       const {left}=v8641AllocUntil(t);
@@ -195,7 +214,7 @@
       for(let it=0;it<3;it++){
         const A=v8641Alloc(),per={};
         for(const m of A.meals){if(m.date<t)continue;for(const x of m.cov){const k=v8641C(x.id),P=per[k]=per[k]||{need:0,take:0,sc:0,rows:[]};P.need+=x.need;P.take+=x.take;
-          if(m.type!=='snack'&&x.role!=='V'&&x.role!=='F'){P.sc+=x.need;P.rows.push({key:m.date+m.type,id:x.id,g:x.g})}}}
+          if(m.type!=='snack'&&x.role!=='F'){P.sc+=x.need;P.rows.push({key:m.date+m.type,id:x.id,g:x.g})}}}
         let ch=false;
         for(const k in per){const P=per[k];if(!P.rows.length||k==='caldo')continue;const miss=P.need-P.take;let extra=0;
           if(miss>1)extra=v8641Buy(k,miss)-miss;else if(v8641Perish(k))extra=Math.max(0,A.left[k]||0);
@@ -239,9 +258,10 @@
       return tot;
     }
     v8633ShopHtml=function(){
+      try{v8641Ajuste()}catch(e){console.error(e)}
       const tot=v8641Need(),has=v8641Cfg().pan.items.length;
       const grp=[...V8641_GRP.map(g=>[g[0],g[1]]),['otros','🥚 Huevos, lácteos y otros']].map(([k,n])=>{
-        const L=Object.entries(tot).filter(([id])=>v8641Grp(id)===k).sort((a,b)=>b[1]-a[1]).map(([id,g])=>{if(id==='caldo')return `<div class="v8633-rr"><span>Cebolla larga, ajo y cilantro</span><span>para el caldo</span></div>`;const extra=v8641Buy(id,g)-g,keep=extra>=40&&!v8641Perish(id),big=extra>=80;return `<div class="v8633-rr"><span>${esc(v8641Name(id))}${keep?`<small class="v8641-nr v8641-sob">Esta semana usas ~${v8633R5(g)} g; el resto queda guardado</small>`:big?`<small class="v8641-nr">Sobran ~${v8633R5(extra)} g: dale «🧺 Armar la semana» para usarlo</small>`:''}</span><span>${esc(v8641BuyTxt(id,g))}</span></div>`});
+        const L=Object.entries(tot).filter(([id])=>v8641Grp(id)===k).sort((a,b)=>b[1]-a[1]).map(([id,g])=>{if(id==='caldo')return `<div class="v8633-rr"><span>Cebolla larga, ajo y cilantro</span><span>para el caldo</span></div>`;const extra=v8641Buy(id,g)-g,big=extra>=80,meat=v8641Grp(id)==='carnes';return `<div class="v8633-rr"><span>${esc(v8641Name(id))}${big?`<small class="v8641-nr v8641-sob">Esta semana usas ~${v8633R5(g)} g; ~${v8633R5(extra)} g quedan en «Lo que tengo» y se usan primero la otra semana${meat?' (congélalos)':''}</small>`:''}</span><span>${esc(v8641BuyTxt(id,g))}</span></div>`});
         return L.length?`<h4 class="v8641-gh">${n}</h4><div class="v8633-rl">${L.join('')}</div>`:'';}).join('');
       const fut=v8641Slots().filter(s=>s.date>=today()),nA=fut.filter(s=>s.type==='almuerzo').length,nC=fut.filter(s=>s.type==='cena').length,nS=fut.filter(s=>s.type==='snack').length;
       return `<p class="small">Lo que falta para ${[nA&&`${nA} almuerzo${nA===1?'':'s'}`,nS&&`${nS} snack${nS===1?'':'s'}`,nC&&`${nC} cena${nC===1?'':'s'}`].filter(Boolean).join(', ')} en casa que quedan esta semana${has?', descontando lo que ya tienes':''}. Desayuno fijo aparte.</p>${grp||'<p class="small">✅ Con lo que tienes te alcanza para todo lo que queda.</p>'}
@@ -329,7 +349,7 @@
       const pick=slots.map(s=>pool.includes(s.id)?s.id:null);
       const cost=()=>{const need={};slots.forEach((s,i)=>{if(!pick[i])return;const o=needOf(s,pick[i]);for(const f in o)need[f]=(need[f]||0)+o[f]});
         let C=0;const meats=new Set([...Object.keys(need),...Object.keys(have).filter(f=>v8641Grp(f)==='carnes'&&have[f]>0)]);
-        for(const f of meats){const n=need[f]||0,h=have[f]||0,buy=Math.max(0,n-h),packs=buy>10?Math.ceil((buy-10)/500):0,waste=packs*500-buy,unused=Math.max(0,h-n);C+=packs*3+waste/120+unused/80}
+        for(const f of meats){const n=need[f]||0,h=have[f]||0,buy=Math.max(0,n-h),packs=buy>10?Math.ceil((buy-10)/500):0,waste=packs*500-buy,unused=Math.max(0,h-n);C+=packs*3+(packs?2:0)+waste/50+unused/60}
         const cnt={};pick.forEach((id,i)=>{if(!id){C+=20;return}cnt[id]=(cnt[id]||0)+1;if(i&&pick[i-1]===id)C+=1.5});for(const k in cnt)if(cnt[k]>2)C+=(cnt[k]-2)*4;
         return C};
       let best=cost();
@@ -345,6 +365,7 @@
     const _rf8641=renderFood;
     renderFood=function(){
       // 8.6.49: una vez por semana arma la semana sola (lo que tiene + ahorro)
+      try{v8641SettleOldWeek()}catch(e){console.error(e)} // antes de que v8633WeekPlan arme la semana nueva
       try{const c9=v8641Cfg(),ws9=v8633WeekPlan().ws;
         if(c9.pan.at<today()&&c9.pan.items.length){v8641Settle();try{v8641Ajuste()}catch{}persist(true)} // descuenta cada día lo que el plan ya se comió
         if(c9.opt!==ws9){c9.opt=ws9;v8641Fit();persist(true)}}catch(e){console.error(e)}

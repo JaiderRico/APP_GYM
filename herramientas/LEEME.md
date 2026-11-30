@@ -285,6 +285,9 @@ vale solo cuando Jaider las vuelva a activar.
   verduras/uvas/queso, unidades, gelatina 360 g = sobre). `v8641Ajuste()` fija gramos en `settings.v8641.adj {ws,m:{fecha+tipo:{id:g}}}`
   (filas `manual` en `v8641Plan`) para gastar completo lo comprado y lo perecedero que ya tiene (si sobra ≤ 40 %); corre tras Fit,
   «Ya lo compré» y `v8641Refresh`. Al abrir Comida, si `pan.at` < hoy, se asienta solo (descuenta lo comido según el plan).
+  8.6.53: `v8641SettleOldWeek()` (envuelve `v8633WeekPlan`: antes de armar la semana nueva) descuenta lo de la semana pasada
+  desde `pan.at` con su plan (`week`, `lw`, `sw`, `adj`, o la comida pesada registrada) y pasa lo que queda a la nueva.
+  `v8641Ajuste` también ajusta verduras/ensalada; corre al abrir la lista. Ahorro: más peso al desperdicio y a cada carne distinta.
 - `fuente/v8642_peso_chequeo.js` (8.6.42, **solo app de Jaider**; justo antes de `initV7();`, al final, después de v8641):
   mini lista de chequeo del peso (`#v8642`, debajo de `.weight-entry`): «🌅 En ayunas» y «🚽 Ya fui al baño». Escucha en captura
   el clic de `#saveWeight`: si falta alguna, avisa y pide «Guardar igual» (`data-v8642-force`). Guarda `cond {ayunas,bano}` en
