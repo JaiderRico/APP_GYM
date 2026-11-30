@@ -263,6 +263,13 @@ vale solo cuando Jaider las vuelva a activar.
   adelante si usan más de lo que tiene; no toca el caldo), «🏠 Qué comidas hago en casa»). Agrega a `V8633_DB` espinazo,
   piernacerdo, papacriolla y a `V8633_CENAS` espinazo, cerdocriolla, cerdoarroz (con PREP/REC). El título de la ventana pasa
   a «Comidas de esta semana» y la tarjeta en Comida a «🗓️ Comidas de la semana».
+  8.6.42: «Lo que tengo» se escribe libre (`#v8641T`, `v8641Parse`: cantidad en g/kg/lb/unidades/cubeta/lata + nombre,
+  reconocido con `V8641_KW`); items `{t,id|null,g}` (sin id = no lo reconoce, no cuenta). Todo en crudo. Ids equivalentes
+  (`V8641_CANON`: papaaire→papa, huevofrito→huevo, frijolant→frijol, atunac→atun) se suman como uno.
+- `fuente/v8642_peso_chequeo.js` (8.6.42, **solo app de Jaider**; justo antes de `initV7();`, al final, después de v8641):
+  mini lista de chequeo del peso (`#v8642`, debajo de `.weight-entry`): «🌅 En ayunas» y «🚽 Ya fui al baño». Escucha en captura
+  el clic de `#saveWeight`: si falta alguna, avisa y pide «Guardar igual» (`data-v8642-force`). Guarda `cond {ayunas,bano}` en
+  el registro de `data.bodyWeights`; envuelve `renderHome` para marcar con ⚠️ los que no cumplieron y volver a montar la lista.
 - `fuente/v8622_pesar_comida.js` (8.6.22, ya no va en el index desde 8.6.26; reemplazado por v8633, **solo app de Jaider**; la libre lo trae apagado por `MP_PUBLICA`/`V88_APP`; justo
   antes de `initV7();`, después de v8619): Comida → «⚖️ Pesar comida» (ventana `#v8622`, role=dialog para que v88 la cierre con
   volver). La primera vez fija `data.settings.nutritionGoals` en 2400 kcal / 140 g (copia anterior en `settings.v8622.prev`).

@@ -16,6 +16,29 @@
     const V8641_RAW={espinazo:[2.5,'g de espinazo con hueso'],piernacerdo:[1.4,'g de pierna de cerdo cruda'],papacriolla:[1,'g de papa criolla'],cerdo:[1.3,'g de cerdo crudo'],res:[1.3,'g de carne cruda'],pescado:[1.2,'g de filete crudo'],pollo:[1.35,'g de pechuga cruda']};
     const v8641Raw=id=>V8641_RAW[id]||V8633_RAW[id]||null;
     const v8641F=id=>{const r=v8641Raw(id);return r?r[0]:1};
+    // 8.6.42: lo que tiene se escribe libre («1 kg de espinazo», «6 huevos»); todo es crudo. Se reconoce con V8641_KW y se
+    // guarda {t:texto, id|null, g}. Lo que no reconoce se guarda igual pero no cuenta en el plan. Ids equivalentes: V8641_CANON.
+    const V8641_CANON={papaaire:'papa',huevofrito:'huevo',frijolant:'frijol',atunac:'atun'};
+    const v8641C=id=>V8641_CANON[id]||id;
+    const V8641_KW=[['espinazo',/espinazo/],['costilla',/costilla/],['piernacerdo',/(pierna|pernil|brazo).*(cerdo|marrano)|(cerdo|marrano).*(pierna|pernil)/],['cerdo',/cerdo|marrano|lomo|chuleta/],
+      ['pollomolido',/pollo molido|molido de pollo/],['pollopierna',/pierna|pernil|contramuslo|muslo/],['pollo',/pechuga|pollo/],['molida',/molida/],['res',/\bres\b|carne|bistec|posta|sobrebarriga|murillo/],
+      ['pescado',/pescado|tilapia|bagre|mojarra|merluza/],['atun',/atun/],['sardina',/sardina/],['huevo',/huevo/],['queso',/queso/],['arepa',/arepa/],['arroz',/arroz/],['lentejas',/lenteja/],
+      ['frijol',/frijol/],['pasta',/pasta|espagueti|spaguetti|macarron|fideo/],['papacriolla',/criolla/],['papa',/papa/],['yuca',/yuca/],['platano',/platano/],
+      ['verduras',/zanahoria|habichuela|brocoli|verdura|ahuyama|calabac/],['ensalada',/tomate|lechuga|repollo|pepino|ensalada|cebolla/],['avena',/avena/],['pan',/\bpan\b/],['leche',/leche/]];
+    const v8641Norm=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+    const v8641Match=t=>{const n=v8641Norm(t);const k=V8641_KW.find(([id,rx])=>rx.test(n)&&v8633Food(id));return k?k[0]:null};
+    function v8641Parse(txt){
+      const s=v8641Norm(txt).replace(/\bmedi[oa]\b/,'0.5').replace(/\b1\/2\b/,'0.5').replace(/\b1\/4\b/,'0.25').replace(/\b3\/4\b/,'0.75').replace(/\bun[oa]?\b/,'1');txt=s;const m=s.match(/(\d+(?:[.,]\d+)?)\s*(kilos?|kg|k\b|gramos?|gr|g\b|libras?|lbs?|unidades?|und|u\b|cubetas?|latas?)?/);
+      if(!m)return {err:'Escribe también cuánto, por ejemplo: 500 g de pierna de cerdo, 1 kg de espinazo o 6 huevos.'};
+      const n=Number(m[1].replace(',','.')),u=m[2]||'';
+      let name=(String(txt).slice(0,m.index)+' '+String(txt).slice(m.index+m[0].length)).replace(/\s+/g,' ').trim().replace(/^(de|del)\s+/i,'').trim();
+      if(!name)return {err:'¿Qué es? Escribe el nombre, por ejemplo: 500 g de pierna de cerdo.'};
+      const id=v8641Match(name),f=id?v8633Food(id):null;let g;
+      if(/^k/.test(u))g=n*1000;else if(/^g/.test(u))g=n;else if(/^l(i|b)/.test(u))g=n*500;
+      else if(/^cubeta/.test(u))g=n*30*(f?.ug||50);else if(/^lata/.test(u))g=n*(id==='sardina'?425:f?.ug||120);
+      else if(f&&f.ug&&n<=60)g=n*f.ug;else if(/tomate|cebolla|pepino/.test(v8641Norm(name))&&n<=30)g=n*120;else if(/zanahoria/.test(v8641Norm(name))&&n<=30)g=n*80;else if(/^u/.test(u)||n<=20)return {err:`¿Cuántos gramos de ${name.toLowerCase()}? Escríbelo así: 500 g, 1 kg o 1 lb.`};else g=n;
+      return {t:name.charAt(0).toUpperCase()+name.slice(1),id,g:Math.round(g)};
+    }
     // Platos nuevos (sirven de almuerzo o de cena)
     [{id:'espinazo',n:'Sudado de espinazo con papa criolla y arroz',foods:['espinazo','papacriolla','arroz'],why:'El espinazo da mucho sabor y es barato; el sudado con papa criolla queda como almuerzo de casa.'},
      {id:'cerdocriolla',n:'Pierna de cerdo con papa criolla y ensalada',foods:['piernacerdo','papacriolla','ensalada'],why:'La pierna es de los cortes de cerdo más magros; la papa criolla se hace en la misma freidora.'},
@@ -72,11 +95,11 @@
     // Reparte lo que tiene entre las comidas, en orden (desde pan.at). Devuelve cada comida con lo que le falta y lo que sobra.
     function v8641Alloc(){
       const c=v8641Cfg(),ws=v8633WeekPlan().ws,from=c.pan.at>ws?c.pan.at:ws,left={};
-      c.pan.items.forEach(x=>{left[x.id]=(left[x.id]||0)+(Number(x.g)||0)});
+      c.pan.items.forEach(x=>{if(x.id){const k=v8641C(x.id);left[k]=(left[k]||0)+(Number(x.g)||0)}});
       const meals=v8641Slots().filter(s=>s.date>=from).map(s=>{
         const R=v8641Plan(s),cov=[];
         for(const r of R.rows){const f=v8633Food(r.id);if(!f||!(r.g>0))continue;
-          const need=r.g*v8641F(r.id),take=Math.min(need,left[r.id]||0);left[r.id]=(left[r.id]||0)-take;
+          const k=v8641C(r.id),need=r.g*v8641F(r.id),take=Math.min(need,left[k]||0);left[k]=(left[k]||0)-take;
           cov.push({id:r.id,role:f.r,g:r.g,need,take});}
         const main=cov.filter(x=>x.role==='P'||x.role==='C');
         const st=main.every(x=>x.take>=x.need*.9)?'ok':main.some(x=>x.take>0)?'half':'buy';
@@ -87,12 +110,12 @@
     function v8641Settle(){
       const c=v8641Cfg(),t=today();if(c.pan.at>=t)return;
       const {left}=v8641AllocUntil(t);
-      c.pan.items=Object.entries(left).filter(([,g])=>g>4).map(([id,g])=>({id,g:Math.round(g)}));c.pan.at=t;
+      const seen={};c.pan.items=c.pan.items.map(x=>{if(!x.id)return x;const k=v8641C(x.id);if(seen[k])return null;seen[k]=1;return {...x,id:k,g:Math.round(left[k]||0)}}).filter(x=>x&&(!x.id||x.g>4));c.pan.at=t;
     }
     function v8641AllocUntil(t){
       const c=v8641Cfg(),ws=v8633WeekPlan().ws,from=c.pan.at>ws?c.pan.at:ws,left={};
-      c.pan.items.forEach(x=>{left[x.id]=(left[x.id]||0)+(Number(x.g)||0)});
-      for(const s of v8641Slots().filter(s=>s.date>=from&&s.date<t))for(const r of v8641Plan(s).rows){if(!(r.g>0))continue;left[r.id]=Math.max(0,(left[r.id]||0)-r.g*v8641F(r.id))}
+      c.pan.items.forEach(x=>{if(x.id){const k=v8641C(x.id);left[k]=(left[k]||0)+(Number(x.g)||0)}});
+      for(const s of v8641Slots().filter(s=>s.date>=from&&s.date<t))for(const r of v8641Plan(s).rows){if(!(r.g>0))continue;const k=v8641C(r.id);left[k]=Math.max(0,(left[k]||0)-r.g*v8641F(r.id))}
       return {left};
     }
     function v8641Amt(id,g){
@@ -101,7 +124,7 @@
       if(id==='sardina')return `${Math.max(1,Math.ceil(g/425))} lata${g>425?'s':''} grande${g>425?'s':''} (425 g)`;
       if(f.ug&&!raw){const n=Math.ceil(g/f.ug-.15);return `${Math.max(1,n)} ${f.u}${n===1?'':(/[aeiou]$/.test(f.u)?'s':'es')}`}
       const lb=['carnes','granos'].includes(v8641Grp(id))&&g>=350?` (≈ ${String(Math.round(g/500*2)/2).replace('.',',')} lb)`:'';
-      return `≈ ${v8633R5(g)} ${raw?raw[1]:'g'}${lb}`;
+      return `≈ ${v8633R5(g)} g${['espinazo','pollopierna'].includes(id)?' con hueso':''}${lb}`;
     }
     const v8641Tip=(s,full)=>{
       if(!v8641Cfg().pan.items.length||s.date<today())return '';
@@ -125,7 +148,7 @@
     // ---------- Lista de compras por grupos ----------
     function v8641Need(){
       const A=v8641Alloc(),t=today(),tot={};
-      for(const m of A.meals){if(m.date<t)continue;for(const x of m.cov){const g=x.need-x.take;if(g>1)tot[x.id]=(tot[x.id]||0)+g}}
+      for(const m of A.meals){if(m.date<t)continue;for(const x of m.cov){const g=x.need-x.take,k=v8641C(x.id);if(g>1)tot[k]=(tot[k]||0)+g}}
       return tot;
     }
     v8633ShopHtml=function(){
@@ -141,8 +164,7 @@
     // ---------- Tarjeta «🧺 Lo que tengo» (pestaña Semana) ----------
     function v8641PanHtml(){
       const c=v8641Cfg(),t=today();
-      const items=c.pan.items.map((x,i)=>`<div class="v8633-rr"><span>${esc(v8641Name(x.id))}</span><span>${esc(v8641Unit(x.id)==='g'?`${Math.round(x.g)} g`:v8641Amt(x.id,x.g))} <button class="secondary mini" data-v8641-del="${i}" aria-label="Quitar">✕</button></span></div>`).join('');
-      const opts=v8633Foods().filter(f=>'PCV'.includes(f.r)).sort((a,b)=>a.n.localeCompare(b.n)).map(f=>`<option value="${esc(f.id)}">${esc(f.n.replace(/\s*\(.*\)$/,''))}</option>`).join('');
+      const items=c.pan.items.map((x,i)=>`<div class="v8633-rr"><span>${esc(x.t||v8641Name(x.id))}${x.id?'':'<small class="v8641-nr">No lo reconozco: no cuenta en el plan</small>'}</span><span>${esc(!x.id||v8641Unit(x.id)==='g'?`${Math.round(x.g)} g`:v8641Amt(x.id,x.g))} <button class="secondary mini" data-v8641-del="${i}" aria-label="Quitar">✕</button></span></div>`).join('');
       let cov='';
       if(c.pan.items.length){
         const A=v8641Alloc(),fut=A.meals.filter(m=>m.date>=t),ok=fut.filter(m=>m.st==='ok');
@@ -150,17 +172,17 @@
           <button class="secondary" data-v8641-fit style="width:100%;margin-top:8px">🧺 Armar la semana con lo que tengo</button>`;
       }
       const home=V8641_DAYS.map(d=>{const h=c.home[d]||{};return `<div class="v8641-hd"><span>${DAY_SHORT[d]}</span><button type="button" class="${h.a?'on':''}" data-v8641-home="${d}:a">☀️ Almuerzo</button><button type="button" class="${h.c!==false?'on':''}" data-v8641-home="${d}:c">🌙 Cena</button></div>`}).join('');
-      return `<div class="card v8641-pan"><strong>🧺 Lo que tengo</strong><p class="small">Anota lo que ya compraste (crudo, como viene) y te digo qué comidas cubre y qué te falta.</p>
+      return `<div class="card v8641-pan"><strong>🧺 Lo que tengo</strong><p class="small">Escribe lo que tienes, como lo compraste (todo en crudo), y te digo qué comidas cubre y qué te falta.</p>
         ${items?`<div class="v8633-rl">${items}</div>`:'<p class="small">Aún no anotas nada.</p>'}
-        <div class="v8641-add"><select id="v8641Sel">${opts}</select><input id="v8641G" type="number" inputmode="decimal" min="0" placeholder="g"><button class="primary" data-v8641-add>＋</button></div>
-        <small class="small" id="v8641U">En gramos (crudo). Huevos, arepas y queso: en unidades.</small>
+        <div class="v8641-add"><input id="v8641T" type="text" autocomplete="off" placeholder="Ej.: 1 kg de espinazo"><button class="primary" data-v8641-add>＋</button></div>
+        <small class="small">Gramos, kilos o libras («500 g de pierna de cerdo», «1 lb de arroz»); huevos o arepas por unidad («6 huevos»).</small>
         ${cov}
         <details class="v8633-why"><summary>🏠 Qué comidas hago en casa</summary><div><p class="small">Lo que no marques es del restaurante y no entra en el plan ni en la lista de compras.</p>${home}</div></details>
         <button class="primary" data-v8633-wshop style="width:100%;margin-top:10px">🛒 Lista de compras</button></div>`;
     }
     const v8641Unit=id=>{const f=v8633Food(id);return f&&f.ug&&!v8641Raw(id)?f.u+'s':'g'};
     function v8641Refresh(){try{if($('#v8633w'))v8633RenderWeek()}catch{}try{renderFood()}catch{}}
-    document.addEventListener('change',e=>{if(e.target.id==='v8641Sel'){const i=$('#v8641G');if(i)i.placeholder=v8641Unit(e.target.value)}});
+    document.addEventListener('keydown',e=>{if(e.target.id==='v8641T'&&e.key==='Enter'){e.preventDefault();$('[data-v8641-add]')?.click()}});
     document.addEventListener('click',e=>{
       const t=e.target;let b;
       if((b=t.closest('[data-v8641-aswap]'))){e.preventDefault();e.stopPropagation();
@@ -175,14 +197,14 @@
         const h=c.home[d]=c.home[d]||{a:false,c:true};h[k]=k==='c'?h.c===false:!h.a;persist(true);v8641Refresh();
         setTimeout(()=>{const x=$('.v8641-pan details');if(x)x.open=true},0);return}
       if((b=t.closest('[data-v8641-add]'))){e.preventDefault();e.stopPropagation();
-        const id=$('#v8641Sel')?.value,n=Number(String($('#v8641G')?.value||'').replace(',','.'));if(!id||!(n>0)){toast('Pon cuánto tienes.');return}
-        const f=v8633Food(id),g=f&&f.ug&&!v8641Raw(id)?n*f.ug:n,c=v8641Cfg();v8641Settle();
-        const it=c.pan.items.find(x=>x.id===id);if(it)it.g=Math.round(it.g+g);else c.pan.items.push({id,g:Math.round(g)});
-        persist(true);v8641Refresh();toast(`${v8641Name(id)} anotado ✓`);return}
+        const P=v8641Parse($('#v8641T')?.value);if(P.err){toast(P.err);return}
+        const c=v8641Cfg();v8641Settle();const id=P.id?v8641C(P.id):null;
+        const it=id?c.pan.items.find(x=>x.id===id):c.pan.items.find(x=>!x.id&&v8641Norm(x.t)===v8641Norm(P.t));if(it)it.g=Math.round(it.g+P.g);else c.pan.items.push({t:P.t,id,g:P.g});
+        persist(true);v8641Refresh();toast(id?`${P.t}: ${P.g} g anotado ✓`:`${P.t} anotado, pero no lo reconozco: no cuenta en el plan`);setTimeout(()=>$('#v8641T')?.focus(),50);return}
       if((b=t.closest('[data-v8641-del]'))){e.preventDefault();e.stopPropagation();const c=v8641Cfg();v8641Settle();c.pan.items.splice(Number(b.dataset.v8641Del),1);persist(true);v8641Refresh();return}
       if((b=t.closest('[data-v8641-bought]'))){e.preventDefault();e.stopPropagation();const tot=v8641Need(),c=v8641Cfg();v8641Settle();
-        for(const [id,g] of Object.entries(tot)){if(id==='caldo')continue;const f=v8633Food(id),gg=id==='sardina'?Math.max(1,Math.ceil(g/425))*425:f&&f.ug&&!v8641Raw(id)?Math.max(1,Math.ceil(g/f.ug-.15))*f.ug:v8633R5(g);
-          const it=c.pan.items.find(x=>x.id===id);if(it)it.g=Math.round(it.g+gg);else c.pan.items.push({id,g:Math.round(gg)})}
+        for(const [id0,g] of Object.entries(tot)){if(id0==='caldo')continue;const id=v8641C(id0);const f=v8633Food(id),gg=id==='sardina'?Math.max(1,Math.ceil(g/425))*425:f&&f.ug&&!v8641Raw(id)?Math.max(1,Math.ceil(g/f.ug-.15))*f.ug:v8633R5(g);
+          const it=c.pan.items.find(x=>x.id===id);if(it)it.g=Math.round(it.g+gg);else c.pan.items.push({t:v8641Name(id),id,g:Math.round(gg)})}
         persist(true);v8641Refresh();toast('Listo: quedó en «Lo que tengo» ✓');return}
       if((b=t.closest('[data-v8641-fit]'))){e.preventDefault();e.stopPropagation();const n=v8641Fit();persist(true);v8641Refresh();
         toast(n?`Cambié ${n} comida${n===1?'':'s'} para usar lo que tienes ✓`:'El plan ya usa lo que tienes');return}
@@ -191,14 +213,14 @@
     function v8641Fit(){
       v8641Settle();
       const c=v8641Cfg(),W=v8633WeekPlan(),L=v8641Lunch(W.ws),t=today(),left={};let n=0;
-      c.pan.items.forEach(x=>{left[x.id]=(left[x.id]||0)+(Number(x.g)||0)});
-      const score=(s,id)=>{const R=v8641Plan({...s,id});let w=0,h=0;for(const r of R.rows){const f=v8633Food(r.id);if(!f||!(r.g>0)||!'PC'.includes(f.r))continue;const k=f.r==='P'?2:1,need=r.g*v8641F(r.id);w+=k;h+=k*Math.min(1,(left[r.id]||0)/need)}return {sc:w?h/w:0,R}};
+      c.pan.items.forEach(x=>{if(x.id){const k=v8641C(x.id);left[k]=(left[k]||0)+(Number(x.g)||0)}});
+      const score=(s,id)=>{const R=v8641Plan({...s,id});let w=0,h=0;for(const r of R.rows){const f=v8633Food(r.id);if(!f||!(r.g>0)||!'PC'.includes(f.r))continue;const k=f.r==='P'?2:1,need=r.g*v8641F(r.id);w+=k;h+=k*Math.min(1,(left[v8641C(r.id)]||0)/need)}return {sc:w?h/w:0,R}};
       for(const s of v8641Slots().filter(s=>s.date>=t)){
         if(s.id==='caldo')continue;const pool=V8633_CENAS.map(x=>x.id).filter(x=>x!=='caldo');
         const cur=score(s,s.id);let best={id:s.id,...cur};
         for(const id of pool){const x=score(s,id);if(x.sc>=.6&&x.sc>best.sc+.25&&(best.id===s.id||x.sc>best.sc))best={id,...x}}
         if(best.id!==s.id){(s.type==='cena'?W.d:L.d)[s.day]=best.id;n++}
-        for(const r of best.R.rows)if(r.g>0)left[r.id]=Math.max(0,(left[r.id]||0)-r.g*v8641F(r.id));
+        for(const r of best.R.rows)if(r.g>0){const k=v8641C(r.id);left[k]=Math.max(0,(left[k]||0)-r.g*v8641F(r.id))}
       }
       v8633Cfg().week=W;c.lw=L;return n;
     }
@@ -227,7 +249,7 @@
       .v8633-wd.v8641-cont{border-top:0;padding-top:2px}
       .v8641-st{font-style:normal!important;font-weight:600}.v8641-st.ok{color:var(--green)!important}.v8641-st.half{color:#f5b942!important}.v8641-st.buy{color:#ff8a7a!important}
       .v8641-gh{margin:14px 0 4px;font-size:14px}
-      .v8641-add{display:grid;grid-template-columns:1fr 74px 44px;gap:6px;margin-top:10px}.v8641-add select,.v8641-add input{margin:0;min-width:0}.v8641-add button{margin:0;padding:0}
+      .v8641-nr{display:block;font-size:11px;color:#f5b942}.v8641-add{display:grid;grid-template-columns:1fr 44px;gap:6px;margin-top:10px}.v8641-add select,.v8641-add input{margin:0;min-width:0}.v8641-add button{margin:0;padding:0}
       .v8641-pan .v8633-rr span:last-child{white-space:nowrap}.v8641-pan .v8633-rr button.mini{margin:0 0 0 6px;padding:2px 8px;min-width:0}
       .v8641-cov{margin-top:12px;font-size:13.5px}.v8641-ci{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--line,rgba(127,127,127,.18))}
       .v8641-ci small{color:var(--muted);text-align:right}

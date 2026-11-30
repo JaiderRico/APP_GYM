@@ -1,0 +1,2 @@
+- Lo que tengo se escribe libre (1 kg de espinazo, 6 huevos…), todo en crudo.
+- Peso con mini lista: en ayunas y ya fui al baño.
