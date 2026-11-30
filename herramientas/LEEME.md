@@ -292,6 +292,11 @@ vale solo cuando Jaider las vuelva a activar.
   8.6.55: `v8641Orden` (en `v8641Fit`, después de `v8641Ahorro`): reparte los platos escogidos en los días para gastar primero lo
   que tiene, por lo que se daña más rápido (`v8641Per`: molida/pescado > carnes > verdura/fruta > huevo/queso > tubérculos > granos);
   el caldo no se mueve; snacks aparte. La lista muestra hasta cuándo alcanza y desde cuándo comprar (`.v8641-when`).
+  8.6.56: en «Por registrar», «⚖️ Pesar» primero y «✓ Lo comí así»; debajo `.v8641-hx`: `v8641Status` (✅ ya tiene todo / 🛒 qué
+  comprar) y «👨‍🍳 Cómo prepararlo» (`v8641Rec`). `.food-log` escondido (`.v8641-hide`) con botón «✏️ Comí algo que no está en el plan»
+  (`v8641LogOpen`; también se abre con «Otra cosa»). Ácido: `limon`/`ajo` en `V8633_DB` (condimentos, no van en platos);
+  `v8641Rec` agrega limón a la papa criolla y a la carne solo si hay limón en «Lo que tengo»; si no, grupo 🧂 en la lista
+  (`v8641CondNeed`), ½ limón por comida ácida se descuenta. Carbohidrato < 40 g se quita del plato (y del nombre/receta).
 - `fuente/v8642_peso_chequeo.js` (8.6.42, **solo app de Jaider**; justo antes de `initV7();`, al final, después de v8641):
   mini lista de chequeo del peso (`#v8642`, debajo de `.weight-entry`): «🌅 En ayunas» y «🚽 Ya fui al baño». Escucha en captura
   el clic de `#saveWeight`: si falta alguna, avisa y pide «Guardar igual» (`data-v8642-force`). Guarda `cond {ayunas,bano}` en

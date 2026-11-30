@@ -11,7 +11,8 @@
     // Alimentos nuevos (cocidos, por 100 g) y cuánto se compra crudo
     [['espinazo','Espinazo de cerdo (la carne) cocido',250,24,0,17,'P',null,null,0,250],
      ['piernacerdo','Pierna de cerdo cocida',210,27,0,11,'P',null,null,0,250],
-     ['papacriolla','Papa criolla cocida',90,2,20,.1,'C','papita',30,0,450]]
+     ['papacriolla','Papa criolla cocida',90,2,20,.1,'C','papita',30,0,450],
+     ['limon','Limón',29,1,9,.3,'F','limón',40,0,80],['ajo','Ajo (cabeza)',149,6,33,.5,'F','cabeza',40,0,40]]
       .forEach(a=>{if(!V8633_DB.some(x=>x.id===a[0]))V8633_DB.push({id:a[0],n:a[1],k:a[2],p:a[3],c:a[4],f:a[5],r:a[6],u:a[7]||'',ug:a[8]||0,dg:a[9]||0,mx:a[10]||400})});
     const V8641_RAW={espinazo:[2.5,'g de espinazo con hueso'],piernacerdo:[1.4,'g de pierna de cerdo cruda'],papacriolla:[1,'g de papa criolla'],cerdo:[1.3,'g de cerdo crudo'],res:[1.3,'g de carne cruda'],pescado:[1.2,'g de filete crudo'],pollo:[1.35,'g de pechuga cruda']};
     const v8641Raw=id=>V8641_RAW[id]||V8633_RAW[id]||null;
@@ -24,7 +25,7 @@
       ['pollomolido',/pollo molido|molido de pollo/],['pollopierna',/pierna|pernil|contramuslo|muslo/],['pollo',/pechuga|pollo/],['molida',/molida/],['res',/\bres\b|carne|bistec|posta|sobrebarriga|murillo/],
       ['pescado',/pescado|tilapia|bagre|mojarra|merluza/],['atun',/atun/],['sardina',/sardina/],['huevo',/huevo/],['queso',/queso/],['arepa',/arepa/],['arroz',/arroz/],['lentejas',/lenteja/],
       ['frijol',/frijol/],['pasta',/pasta|espagueti|spaguetti|macarron|fideo/],['papacriolla',/criolla/],['papa',/papa/],['yuca',/yuca/],['platano',/platano/],
-      ['verduras',/zanahoria|habichuela|brocoli|verdura|ahuyama|calabac/],['ensalada',/tomate|lechuga|repollo|pepino|ensalada|cebolla/],['avena',/avena/],['pan',/\bpan\b/],['leche',/leche/],
+      ['limon',/limon/],['ajo',/\bajos?\b/],['verduras',/zanahoria|habichuela|brocoli|verdura|ahuyama|calabac/],['ensalada',/tomate|lechuga|repollo|pepino|ensalada|cebolla/],['avena',/avena/],['pan',/\bpan\b/],['leche',/leche/],
       ['uvas',/\buvas?\b/],['banano',/banano|guineo/],['manzana',/manzana/],['mandarina',/mandarina/],['papaya',/papaya|pina\b/],['yogur',/yogur/],['aguacate',/aguacate/],
       ['clara',/clara/],['mozzarella',/mozzarella|mozarela/],['chorizo',/chorizo/],['whey',/whey|proteina en polvo/],['mani',/mani\b|mantequilla de mani/],['croissant',/croissant|croasan/],['gelatina',/gelatina/],['chocolate',/chocolate/]];
     const v8641Norm=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
@@ -144,7 +145,10 @@
         // en días que vienen, la cena se queda con lo que el snack pequeño no usa de su 10 %
         B=sn?{k:Math.round(K*.3+Math.max(0,K*.1-F.k)),p:Math.round(P*.3+Math.max(0,P*.1-F.p))}:{k:Math.round(K*.3),p:Math.round(P*.3)}}
       else B={k:Math.round(K*.35),p:Math.round(P*.35)};
-      return v8633PlanRows(C.foods.map(id=>adj[id]>0?{id,g:adj[id],manual:true}:{id,g:0}),B);
+      const out=v8633PlanRows(C.foods.map(id=>adj[id]>0?{id,g:adj[id],manual:true}:{id,g:0}),B);
+      // un carbohidrato que queda en casi nada (p. ej. 5 g de arroz) se quita del plato
+      for(const r of out.rows){const f=v8633Food(r.id);if(f&&f.r==='C'&&!r.manual&&r.g>0&&r.g<40){const o=v8633Of(f,r.g);out.k=Math.round(out.k-o.k);out.p=Math.round(out.p-o.p);r.g=0}}
+      return out;
     }
     // Reparte lo que tiene entre las comidas, en orden (desde pan.at). Devuelve cada comida con lo que le falta y lo que sobra.
     function v8641Alloc(){
@@ -188,7 +192,8 @@
     function v8641AllocUntil(t){
       const c=v8641Cfg(),ws=v8633WeekPlan().ws,from=c.pan.at>ws?c.pan.at:ws,left={};
       c.pan.items.forEach(x=>{if(x.id){const k=v8641C(x.id);left[k]=(left[k]||0)+(Number(x.g)||0)}});
-      for(const s of v8641Slots().filter(s=>s.date>=from&&s.date<t))for(const r of v8641Plan(s).rows){if(!(r.g>0))continue;const k=v8641C(r.id);left[k]=Math.max(0,(left[k]||0)-r.g*v8641F(r.id))}
+      for(const s of v8641Slots().filter(s=>s.date>=from&&s.date<t)){for(const r of v8641Plan(s).rows){if(!(r.g>0))continue;const k=v8641C(r.id);left[k]=Math.max(0,(left[k]||0)-r.g*v8641F(r.id))}
+        if(s.type!=='snack'&&left.limon>0&&v8641Dish(s.id).foods.some(f=>f==='papacriolla'||v8641Grp(f)==='carnes'))left.limon=Math.max(0,left.limon-20)} // ½ limón por comida ácida
       return {left};
     }
     // 8.6.48: la carne se compra mínimo por 500 g (paquetes de 500 g); lo que sobra queda en «Lo que tengo» para otra comida.
@@ -228,7 +233,7 @@
       if(id==='caldo')return 'cebolla larga, ajo y cilantro';
       if(id==='gelatina'){const n=Math.max(1,Math.round(g/120));return `${n} porci${n===1?'ón':'ones'} (${Math.ceil(n/3)} sobre${Math.ceil(n/3)===1?'':'s'})`}
       if(id==='sardina')return `${Math.max(1,Math.ceil(g/425))} lata${g>425?'s':''} grande${g>425?'s':''} (425 g)`;
-      if(f.ug&&!raw){const n=Math.ceil(g/f.ug-.15);return `${Math.max(1,n)} ${f.u}${n===1?'':(/[aeiou]$/.test(f.u)?'s':'es')}`}
+      if(f.ug&&!raw){const n=Math.max(1,Math.ceil(g/f.ug-.15));return `${n} ${n===1?f.u:f.u.endsWith('ón')?f.u.slice(0,-2)+'ones':/[aeiou]$/.test(f.u)?f.u+'s':f.u+'es'}`}
       const lb=['carnes','granos'].includes(v8641Grp(id))&&g>=350?` (≈ ${String(Math.round(g/500*2)/2).replace('.',',')} lb)`:'';
       return `≈ ${v8633R5(g)} g${['espinazo','pollopierna'].includes(id)?' con hueso':''}${lb}`;
     }
@@ -245,7 +250,7 @@
         const m=byKey[s.date+s.type]||{...s,R:v8641Plan(s),cov:[],st:''},C=v8641Dish(s.id),R=m.R,first=!i||arr[i-1].day!==s.day,al=s.type!=='cena',TL=V8641_TL[s.type];
         const gr=R.rows.map(r=>{const f=v8633Food(r.id);return `${esc(f.n.replace(/\s*\(.*\)$/,''))} ${Math.round(r.g)} g${esc(v8633Units(f,r.g))}`}).join(' · ');
         const G={};R.rows.forEach(r=>G[r.id]=r.g||0);
-        const rec=full&&V8635_REC[s.id]?`<div class="v8635-wr"><details class="v8633-why v8635"><summary>👨‍🍳 Receta</summary><div><ol>${V8635_REC[s.id](G).map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div></details></div>`:'';
+        const rec=full&&V8635_REC[s.id]?`<div class="v8635-wr"><details class="v8633-why v8635"><summary>👨‍🍳 Receta</summary><div><ol>${v8641Rec(s.id,G).map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div></details></div>`:'';
         return `<div class="v8633-wd${s.date===t?' hoy':''}${s.date<t?' past':''}${first?'':' v8641-cont'}"><div class="dn">${first?`${DAY_SHORT[s.day]}<small>${s.date.slice(8)}</small>`:''}</div><div class="ds"><span class="v8641-tp ${TL[2]}">${TL[0]} ${TL[1]}</span><b>${esc(C.n)}</b><small>~${R.k} kcal · ${R.p} g prot</small>${v8641Tip(m,full)}${full?`<small class="gr">${gr}</small><small class="wy">${esc(C.why)}</small>`:''}</div>
           <div class="bt"><button class="secondary" ${al?`data-v8641-aswap="${s.day}:${s.type}"`:`data-v8633-wswap="${s.day}"`} aria-label="Cambiar">🔄</button><button class="secondary" ${al?`data-v8641-apesar="${s.day}:${s.type}"`:`data-v8633-wpesar="${s.day}"`} aria-label="Pesar">⚖️</button></div>${rec}</div>`}).join('');
       return `${rows||'<p class="small">No marcaste comidas en casa esta semana.</p>'}${v8633Det('__wy','¿Por qué estas comidas?',`<p>Son platos baratos con lo que normalmente hay en casa. Cada uno trae una proteína, un carbohidrato y casi siempre verdura; los gramos salen del 35 % de tu meta del día en el almuerzo y del 30 % en la cena; el snack es una porción pequeña fija y lo que no usa pasa a la cena. Los días ya pasados o el de hoy se ajustan con lo que de verdad comiste.</p><p>Solo salen las comidas que haces en casa (las demás son del restaurante); se cambian en «🧺 Lo que tengo» → «🏠 Qué comidas hago en casa».</p>`)}
@@ -266,10 +271,12 @@
     v8633ShopHtml=function(){
       try{v8641Ajuste()}catch(e){console.error(e)}
       const tot=v8641Need(),has=v8641Cfg().pan.items.length;
+      const cond=v8641CondNeed();
       const grp=[...V8641_GRP.map(g=>[g[0],g[1]]),['otros','🥚 Huevos, lácteos y otros']].map(([k,n])=>{
         const L=Object.entries(tot).filter(([id])=>v8641Grp(id)===k).sort((a,b)=>b[1]-a[1]).map(([id,g])=>{if(id==='caldo')return `<div class="v8633-rr"><span>Cebolla larga, ajo y cilantro</span><span>para el caldo</span></div>`;
           if(V8641_MIX[id])return `<div class="v8633-rr"><span><b>${id==='ensalada'?'Para la ensalada':'Verduras para cocinar'}</b> <small class="v8641-sob">(≈ ${v8641Buy(id,g)} g)</small></span><span></span></div>${v8641MixHtml(id,v8641Buy(id,g))}`;const extra=v8641Buy(id,g)-g,big=extra>=80,meat=v8641Grp(id)==='carnes';return `<div class="v8633-rr"><span>${esc(v8641Name(id))}${big?`<small class="v8641-nr v8641-sob">Esta semana usas ~${v8633R5(g)} g; ~${v8633R5(extra)} g quedan en «Lo que tengo» y se usan primero la otra semana${meat?' (congélalos)':''}</small>`:''}</span><span>${esc(v8641BuyTxt(id,g))}</span></div>`});
-        return L.length?`<h4 class="v8641-gh">${n}</h4><div class="v8633-rl">${L.join('')}</div>`:'';}).join('');
+        return L.length?`<h4 class="v8641-gh">${n}</h4><div class="v8633-rl">${L.join('')}</div>`:'';}).join('')
+        +(Object.keys(cond).length?`<h4 class="v8641-gh">🧂 Para darle sabor</h4><div class="v8633-rl">${cond.limon?`<div class="v8633-rr"><span>Limón<small class="v8641-nr v8641-sob">Para la papa criolla y adobar la carne: ácido como te gusta 🍋</small></span><span>${cond.limon} limones</span></div>`:''}${cond.ajo?`<div class="v8633-rr"><span>Ajo</span><span>1 cabeza</span></div>`:''}</div>`:'');
       const fut=v8641Slots().filter(s=>s.date>=today()),nA=fut.filter(s=>s.type==='almuerzo').length,nC=fut.filter(s=>s.type==='cena').length,nS=fut.filter(s=>s.type==='snack').length;
       let cuando='';try{const A=v8641Alloc(),f=A.meals.filter(m=>m.date>=today()&&m.type!=='snack'),i=f.findIndex(m=>m.st!=='ok');
         if(f.length&&v8641Cfg().pan.items.length)cuando=i<0?'':i===0?`<p class="v8641-when">🛒 Necesitas comprar desde hoy (${esc(V8641_TL[f[0].type][1].toLowerCase())}).</p>`:`<p class="v8641-when">✅ Con lo que tienes cubres hasta ${esc(DAY_NAMES[dayOf(f[i-1].date)].toLowerCase())} (${esc(V8641_TL[f[i-1].type][1].toLowerCase())}). 🛒 Compra antes del ${esc(DAY_NAMES[dayOf(f[i].date)].toLowerCase())} ${esc(V8641_TL[f[i].type][1].toLowerCase())}.</p>`}catch(e){console.error(e)}
@@ -323,6 +330,7 @@
       if((b=t.closest('[data-v8641-bought]'))){e.preventDefault();e.stopPropagation();const tot=v8641Need(),c=v8641Cfg();v8641Settle();
         for(const [id0,g] of Object.entries(tot)){if(id0==='caldo')continue;const id=v8641C(id0);const gg=v8641Buy(id,g);if(!(gg>0))continue;
           const it=c.pan.items.find(x=>x.id===id);if(it)it.g=Math.round(it.g+gg);else c.pan.items.push({t:v8641Name(id),id,g:Math.round(gg)})}
+        const cd=v8641CondNeed();if(cd.limon)c.pan.items.push({t:'Limón',id:'limon',g:cd.limon*40});if(cd.ajo)c.pan.items.push({t:'Ajo',id:'ajo',g:40});
         try{v8641Ajuste()}catch(err){console.error(err)}persist(true);v8641Refresh();toast('Listo: quedó en «Lo que tengo» ✓');return}
       if((b=t.closest('[data-v8641-fit]'))){e.preventDefault();e.stopPropagation();const n=v8641Fit();persist(true);v8641Refresh();
         toast(n?`Cambié ${n} comida${n===1?'':'s'}: usa lo que tienes y compras lo justo ✓`:'El plan ya está así');return}
@@ -425,6 +433,40 @@
       v8633Cfg().last[type]=pes.map(x=>x.id);persist(true);try{renderFood()}catch{}try{renderToday()}catch{}
       toast(`${MEAL_TYPES[type]} ✓ · ${k} kcal · ${pr} g de proteína`);
     }
+    // 8.6.56: a Jaider le gusta lo ácido. Papa criolla cocida en agua con limón y carnes adobadas con ajo y limón, pero solo si
+    // tiene limón en «Lo que tengo» (si no, la receta va sin limón y el limón sale en la lista de compras, grupo 🧂).
+    const v8641Has=id=>v8641Cfg().pan.items.some(x=>x.id===id&&x.g>0);
+    const v8641UsesLimon=id=>{const C=v8641Dish(id);return !String(id).startsWith('s_')&&C.foods.some(f=>f==='papacriolla'||v8641Grp(f)==='carnes')};
+    function v8641Rec(id,G){
+      const base=V8635_REC[id]?V8635_REC[id](G):[];if(!v8641UsesLimon(id))return base;const lim=v8641Has('limon'),ajo=v8641Has('ajo');
+      let out=base.filter(x=>!((G.arroz||0)<=0&&/arroz/i.test(x)&&!/papa|carne|cerdo|pollo|espinazo/i.test(x))).map(x=>(G.arroz||0)<=0?x.replace(/Sirve \d+ g de arroz, /,'Sirve ').replace(/ \d+ g de arroz con /,' '):x);
+      if(G.papacriolla>0){
+        // si la receta la cocina aparte (Parte … papa criolla) se cambia por la versión en agua con limón; si va dentro del plato
+        // (sudado), solo se le agrega el limón al servir
+        const i=out.findIndex(x=>/^Parte .*papa criolla/i.test(x)),j=out.findIndex(x=>/papa criolla/i.test(x));
+        const st=lim?`Papa criolla (${Math.round(G.papacriolla)} g): cocínala entera en agua con sal y el jugo de 1 limón, 15–18 min; al servir, exprímele más limón. 🍋`:`Papa criolla (${Math.round(G.papacriolla)} g): cocínala entera en agua con sal 15–18 min. (Con limón queda ácida como te gusta: cómpralo 🍋)`;
+        if(i>=0)out[i]=st;else if(j>=0)out[j]+=lim?' Al servir, exprímeles limón a las papas 🍋.':' (Con limón quedan ácidas: cómpralo 🍋)';else out.unshift(st)}
+      const meat=v8641Dish(id).foods.find(f=>v8641Grp(f)==='carnes');
+      const sz=meat?out.findIndex(x=>/^(Sazona|Dora|Sofríe|Corta|Abre)/.test(x)&&/carne|cerdo|pollo|espinazo|pechuga|pierna|molida/i.test(x)):-1;
+      if(meat&&sz>=0){if(lim)out[sz]+=` Agrégale el jugo de ½ limón para que quede ácida 🍋.`}
+      else if(meat)out.unshift(lim?`Adoba la carne 15 min con ${ajo?'ajo machacado, ':''}sal y el jugo de ½ limón (queda ácida 🍋).`:`Adoba la carne 15 min con ${ajo?'ajo machacado y ':''}sal.${lim?'':' (Con ½ limón queda ácida: cómpralo 🍋)'}`);
+      return out;
+    }
+    // condimentos que faltan para las comidas de hoy en adelante
+    function v8641CondNeed(){const t=today(),fut=v8641Slots().filter(s=>s.date>=t&&s.type!=='snack'&&v8641UsesLimon(s.id)),o={};
+      if(fut.length&&!v8641Has('limon'))o.limon=Math.max(2,Math.ceil(fut.length*.75));
+      if(fut.length&&!v8641Has('ajo'))o.ajo=1;return o}
+    // estado de una comida de hoy: lo que ya tiene y lo que falta (para comprar al salir del gym)
+    function v8641Status(d,type){
+      const A=v8641Alloc(),m=A.meals.find(x=>x.date===d&&x.type===type);if(!m)return '';
+      if(!v8641Cfg().pan.items.length)return `<div class="v8641-hs q">❔ Anota en 🧺 Lo que tengo (pestaña Semana) lo que compraste y te digo si te falta algo.</div>`;
+      const miss=m.cov.filter(x=>x.role!=='F'&&x.take<x.need*.9).map(x=>`${esc(v8641Name(x.id).toLowerCase())} ${esc(v8641Amt(x.id,x.need-x.take).replace(/^≈ /,''))}`);
+      const lim=type!=='snack'&&v8641UsesLimon(m.id)&&!v8641Has('limon');
+      return miss.length?`<div class="v8641-hs buy">🛒 <b>Te falta comprar:</b> ${miss.join(', ')}${lim?', 🍋 limón':''}</div>`:`<div class="v8641-hs ok">✅ <b>Ya tienes todo</b>${lim?' (si pasas por la tienda: 🍋 limón, para que quede ácido)':''}</div>`;
+    }
+    let v8641LogOpen=false;
+    // nombre del plato sin el arroz/pasta cuando ese día no lleva (porque se quitó por quedar en casi nada)
+    const v8641NameOf=(id,R)=>{let n=v8641Dish(id).n;for(const [f,w] of [['arroz','arroz'],['pasta','pasta']])if(v8641Dish(id).foods.includes(f)&&!R.rows.some(r=>r.id===f&&r.g>0))n=n.replace(new RegExp(`(,| y| con) ${w}\\b`),'');return n};
     function v8641PendRows(){
       const host=$('#foodBody'),d=typeof foodDate!=='undefined'?foodDate:today();if(!host)return;
       // el snack no tiene fila propia en «Por registrar»: se agrega si está en el plan y aún no lo registra
@@ -436,13 +478,22 @@
         const tab=host.querySelector(`.pend-card [data-meal-tab="${type}"]`),row=tab?.closest('.pend-row');if(!row||row.dataset.v8641)continue;
         const s=v8641SlotOn(d,type);if(!s)continue;row.dataset.v8641=1;
         const C=v8641Dish(s.id),R=v8641Plan(s),pes=v8641Pes(R);
-        const sm=row.querySelector('.small');if(sm)sm.innerHTML=`<b>${esc(C.n)}</b><br>${pes.map(x=>{const f=v8633Food(x.id);return `${x.g} g ${esc(x.n.toLowerCase())}${esc(v8633Units(f,x.g))}`}).join(' + ')}<br>~${R.k} kcal · ${R.p} g prot`;
+        const sm=row.querySelector('.small');if(sm)sm.innerHTML=`<b>${esc(v8641NameOf(s.id,R))}</b><br>${pes.map(x=>{const f=v8633Food(x.id);return `${x.g} g ${esc(x.n.toLowerCase())}${esc(v8633Units(f,x.g))}`}).join(' + ')}<br>~${R.k} kcal · ${R.p} g prot`;
         row.querySelector(`[data-quick-confirm="${type}"]`)?.remove();
         tab.textContent='Otra cosa';tab.classList.remove('primary');tab.classList.add('secondary');
-        tab.insertAdjacentHTML('beforebegin',`<button class="primary" data-v8641-ate="${type}">✓ Lo comí</button><button class="secondary" data-v8641-pz="${type}">⚖️ Pesar</button>`);
+        tab.insertAdjacentHTML('beforebegin',`<button class="primary" data-v8641-pz="${type}">⚖️ Pesar</button><button class="secondary" data-v8641-ate="${type}">✓ Lo comí así</button>`);
+        // debajo: si ya tiene todo o qué comprar, y cómo prepararlo
+        const G={};R.rows.forEach(r=>G[r.id]=r.g||0);const rec=type==='snack'?[]:v8641Rec(s.id,G);
+        row.insertAdjacentHTML('afterend',`<div class="v8641-hx">${v8641Status(d,type)}${rec.length?`<details class="v8633-why v8635"${type==='cena'||type==='almuerzo'?' open':''}><summary>👨‍🍳 Cómo prepararlo</summary><div><ol>${rec.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div></details>`:''}</div>`);
       }
+      // «Registrar comida» queda escondido: lo normal es pesar lo del plan
+      const fl=host.querySelector('.food-log');
+      if(fl&&host.querySelector('[data-v8641-pz]')){fl.classList.toggle('v8641-hide',!v8641LogOpen);
+        if(!host.querySelector('#v8641LogBtn'))fl.insertAdjacentHTML('beforebegin',`<button type="button" class="secondary" id="v8641LogBtn" data-v8641-log style="width:100%;margin:0 0 12px">${v8641LogOpen?'Ocultar «Registrar comida»':'✏️ Comí algo que no está en el plan'}</button>`)}
     }
     document.addEventListener('click',e=>{let b;
+      if(e.target.closest?.('[data-v8641-log]')){e.preventDefault();e.stopPropagation();v8641LogOpen=!v8641LogOpen;try{renderFood()}catch{}if(v8641LogOpen)setTimeout(()=>$('#foodBody .food-log')?.scrollIntoView({behavior:'smooth',block:'start'}),60);return}
+      if(e.target.closest?.('.pend-card [data-meal-tab]')){v8641LogOpen=true;$('#foodBody .food-log')?.classList.remove('v8641-hide')}
       if((b=e.target.closest?.('[data-v8641-ate]'))){e.preventDefault();e.stopPropagation();v8641Ate(b.dataset.v8641Ate);return}
       if((b=e.target.closest?.('[data-v8641-pz]'))){e.preventDefault();e.stopPropagation();const type=b.dataset.v8641Pz,d=typeof foodDate!=='undefined'?foodDate:today(),s=v8641SlotOn(d,type);if(!s)return;
         v8633Open(type,null,{date:d,foods:v8641Dish(s.id).foods,cena:type==='snack'?null:s.id});if(type==='almuerzo'&&v8633St){v8633St.restOff=true;v8633Recalc()}
@@ -457,7 +508,7 @@
       .v8641-tp.a{color:#f5b942}.v8641-tp.s{color:#ff9db5}.v8641-tp.c{color:#8fb3ff}
       .v8633-wd.v8641-cont{border-top:0;padding-top:2px}
       .v8641-st{font-style:normal!important;font-weight:600}.v8641-st.ok{color:var(--green)!important}.v8641-st.half{color:#f5b942!important}.v8641-st.buy{color:#ff8a7a!important}
-      .v8641-gh{margin:14px 0 4px;font-size:14px}.v8641-when{margin:4px 0 10px;font-weight:700;font-size:14px}.v8641-mix span:first-child{padding-left:14px}.v8641-mix span:first-child::before{content:'• ';color:var(--muted)}
+      .v8641-gh{margin:14px 0 4px;font-size:14px}.v8641-hide{display:none!important}.v8641-hx{padding:0 0 10px}.v8641-hs{font-size:13px;padding:8px 10px;border-radius:10px;margin:2px 0 6px;background:rgba(127,127,127,.1)}.v8641-hs.ok{color:var(--green)}.v8641-hs.buy{color:#f5b942}.v8641-hs.q{color:var(--muted)}.v8641-when{margin:4px 0 10px;font-weight:700;font-size:14px}.v8641-mix span:first-child{padding-left:14px}.v8641-mix span:first-child::before{content:'• ';color:var(--muted)}
       .v8641-nr{display:block;font-size:11px;color:#f5b942}.v8641-sob{color:var(--muted)!important}.v8641-add{display:grid;grid-template-columns:1fr 44px;gap:6px;margin-top:10px}.v8641-add select,.v8641-add input{margin:0;min-width:0}.v8641-add button{margin:0;padding:0}
       .v8641-pan .v8633-rr span:last-child{white-space:nowrap}.v8641-pan .v8633-rr button.mini{margin:0 0 0 6px;padding:2px 8px;min-width:0}
       .v8641-cov{margin-top:12px;font-size:13.5px}.v8641-ci{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--line,rgba(127,127,127,.18))}
