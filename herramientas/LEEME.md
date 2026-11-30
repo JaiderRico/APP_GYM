@@ -272,6 +272,10 @@ vale solo cuando Jaider las vuelva a activar.
   (`v8633Foods`) y reintenta una vez lo no reconocido (`tried47`). Gelatina por sobres (1 sobre = 3 porciones de 120 g).
   8.6.48: `v8641Buy(id,g)`: carnes (grupo `carnes`) se compran mínimo por 500 g (múltiplos de 500); la lista muestra lo que se
   usa y lo que sobra, y «✓ Ya lo compré» suma lo comprado (no lo usado).
+  8.6.49: snacks sin yogur (fruta, gelatina+banano, maní, avena, huevos). Más platos con carne en `V8633_CENAS` (pechuga, bistec,
+  piernaarroz, molidapasta, molidacriolla, con REC). `v8641Ahorro` (al final de `v8641Fit`): almuerzos/cenas de hoy en adelante
+  (menos caldo y snacks) con platos de carne por búsqueda local que minimiza paquetes de 500 g, desperdicio, carne que ya tiene
+  sin usar y repeticiones (>2 o seguidas). `v8641Fit` corre solo una vez por semana (`settings.v8641.opt = ws`) al abrir Comida.
 - `fuente/v8642_peso_chequeo.js` (8.6.42, **solo app de Jaider**; justo antes de `initV7();`, al final, después de v8641):
   mini lista de chequeo del peso (`#v8642`, debajo de `.weight-entry`): «🌅 En ayunas» y «🚽 Ya fui al baño». Escucha en captura
   el clic de `#saveWeight`: si falta alguna, avisa y pide «Guardar igual» (`data-v8642-force`). Guarda `cond {ayunas,bano}` en

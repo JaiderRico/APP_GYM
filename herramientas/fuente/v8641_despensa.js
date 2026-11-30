@@ -50,7 +50,12 @@
     // Platos nuevos (sirven de almuerzo o de cena)
     [{id:'espinazo',n:'Sudado de espinazo con papa criolla y arroz',foods:['espinazo','papacriolla','arroz'],why:'El espinazo da mucho sabor y es barato; el sudado con papa criolla queda como almuerzo de casa.'},
      {id:'cerdocriolla',n:'Pierna de cerdo con papa criolla y ensalada',foods:['piernacerdo','papacriolla','ensalada'],why:'La pierna es de los cortes de cerdo más magros; la papa criolla se hace en la misma freidora.'},
-     {id:'cerdoarroz',n:'Cerdo en trozos con arroz y verduras',foods:['piernacerdo','arroz','verduras'],why:'Rinde mucho: 500 g de pierna alcanzan para unas 2 comidas.'}]
+     {id:'cerdoarroz',n:'Cerdo en trozos con arroz y verduras',foods:['piernacerdo','arroz','verduras'],why:'Rinde mucho: 500 g de pierna alcanzan para unas 2 comidas.'},
+     {id:'pechuga',n:'Pechuga a la plancha con arroz y ensalada',foods:['pollo','arroz','ensalada'],why:'La carne con más proteína por caloría.'},
+     {id:'bistec',n:'Bistec de res con papa y ensalada',foods:['res','papa','ensalada'],why:'Res magra: hierro y proteína.'},
+     {id:'piernaarroz',n:'Pierna de pollo guisada con arroz y verduras',foods:['pollopierna','arroz','verduras'],why:'Con la misma bandeja de pierna haces otra comida distinta.'},
+     {id:'molidapasta',n:'Pasta con carne molida y ensalada',foods:['molida','pasta','ensalada'],why:'La libra de molida rinde para varias comidas.'},
+     {id:'molidacriolla',n:'Carne molida con papa criolla y ensalada',foods:['molida','papacriolla','ensalada'],why:'Otra forma de usar la misma libra de molida.'}]
       .forEach(x=>{if(!V8633_CENAS.some(y=>y.id===x.id))V8633_CENAS.push(x)});
     try{
       V8635_PREP.espinazo=[1,g=>`≈ ${v8635g(g*2.5)} g de espinazo con hueso (dan ${Math.round(g)} g de carne). Sazona con sal, ajo, comino y color; sofríe con cebolla y tomate, cubre con agua y cocina 35–40 min (olla a presión: 20 min) hasta que la carne se suelte del hueso.`];
@@ -58,18 +63,24 @@
       V8635_PREP.papacriolla=[2,g=>`${Math.round(g)} g de papa criolla lavada, con cáscara: 15 min en agua con sal, o partida a la mitad en la freidora a 200 °C 15–18 min.`];
       V8635_REC.espinazo=G=>[`Sazona ≈ ${v8635g((G.espinazo||0)*2.5)} g de espinazo (sal, ajo, comino, color) y sofríelo 5 min con cebolla y tomate picados.`,`Cubre con agua y cocina 35–40 min (o 20 min en olla a presión). Los últimos 15 min agrega ${Math.round(G.papacriolla||0)} g de papa criolla entera.`,`Mientras, haz el arroz (${v8635g((G.arroz||0)/2.8)} g crudo).`,`Sirve ${Math.round(G.arroz||0)} g de arroz, las papas y pesa ${Math.round(G.espinazo||0)} g de carne ya sin hueso. El caldo del sudado no suma casi nada.`,`Truco: cocina todo el espinazo de una vez; lo que sobre dura 3 días en la nevera.`];
       V8635_REC.cerdocriolla=G=>[`Sazona ≈ ${v8635g((G.piernacerdo||0)*1.4)} g de pierna de cerdo en filetes (sal, ajo, comino).`,`Parte ${Math.round(G.papacriolla||0)} g de papa criolla a la mitad con una cucharadita de aceite y sal.`,`Freidora a 200 °C: la papa 18 min y el cerdo 18–20 min (juntos si caben; vuelta a la mitad).`,`Sirve con la ensalada.`];
+      V8635_REC.pechuga=G=>[`Haz el arroz (${v8635g((G.arroz||0)/2.8)} g crudo).`,`Abre ≈ ${v8635g((G.pollo||0)*1.35)} g de pechuga en filetes delgados, sazona (sal, ajo, limón) y a la sartén bien caliente 5–6 min por lado.`,`Sirve con la ensalada.`];
+      V8635_REC.bistec=G=>[`Cocina ${Math.round(G.papa||0)} g de papa en agua con sal 20 min.`,`Sazona ≈ ${v8635g((G.res||0)*1.3)} g de carne en bistec delgado (sal, ajo, pimienta) y a sartén muy caliente 3–4 min por lado.`,`Sirve con la ensalada.`];
+      V8635_REC.piernaarroz=G=>[`Sofríe cebolla, tomate y ajo; agrega ≈ ${v8635g((G.pollopierna||0)*1.6)} g de pierna-pernil con hueso, sal y comino, tapa con un poco de agua y cocina 30 min.`,`Agrega ${Math.round(G.verduras||0)} g de verduras los últimos 10 min.`,`Haz el arroz (${v8635g((G.arroz||0)/2.8)} g crudo).`,`Pesa ${Math.round(G.pollopierna||0)} g de carne sin hueso.`];
+      V8635_REC.molidapasta=G=>[`Cocina ${v8635g((G.pasta||0)/2.3)} g de pasta 9–11 min.`,`Dora ≈ ${v8635g((G.molida||0)*1.3)} g de carne molida sin aceite, con cebolla, tomate, ajo y sal, 10 min.`,`Mezcla con la pasta. Ensalada aparte.`];
+      V8635_REC.molidacriolla=G=>[`Parte ${Math.round(G.papacriolla||0)} g de papa criolla y a la freidora 200 °C 18 min (o cocida 15 min).`,`Dora ≈ ${v8635g((G.molida||0)*1.3)} g de carne molida con cebolla, tomate y ajo, 10 min.`,`Sirve con la ensalada.`];
       V8635_REC.cerdoarroz=G=>[`Haz el arroz (${v8635g((G.arroz||0)/2.8)} g crudo).`,`Corta ≈ ${v8635g((G.piernacerdo||0)*1.4)} g de pierna de cerdo en cubos, sazona y dóralos en la sartén 8–10 min con cebolla y ajo.`,`Agrega ${Math.round(G.verduras||0)} g de verduras picadas (zanahoria, habichuela) y cocina 6 min más.`,`Sirve ${Math.round(G.arroz||0)} g de arroz con el cerdo y las verduras.`];
     }catch(e){console.error(e)}
 
     // 8.6.47: snacks (10 % del día). Platos aparte de las cenas; v8641Dish busca en los dos.
+    // 8.6.49: snacks baratos y sin yogur griego (la proteína va en las comidas con carne)
     const V8641_SNACKS=[
-      {id:'s_uvas',n:'Uvas con yogur griego',foods:['yogur','uvas'],why:'Fruta + proteína: dulce y llena sin pasarte.'},
-      {id:'s_gelatina',n:'Gelatina con yogur griego',foods:['gelatina','yogur'],why:'La gelatina casi no suma; el yogur pone la proteína.'},
+      {id:'s_uvas',n:'Uvas',foods:['uvas'],why:'Fruta barata para el antojo de dulce.'},
+      {id:'s_gelatina',n:'Gelatina con banano',foods:['gelatina','banano'],why:'La gelatina casi no suma; el banano da la energía.'},
       {id:'s_banano',n:'Banano con mantequilla de maní',foods:['banano','mani'],why:'Energía rápida antes del gym.'},
-      {id:'s_manzana',n:'Manzana con queso campesino',foods:['queso','manzana'],why:'Crocante, barato y con proteína.'},
-      {id:'s_huevos',n:'Huevos cocidos con pan',foods:['huevo','pan'],why:'Proteína barata que se lleva fácil.'},
+      {id:'s_manzana',n:'Manzana con queso campesino',foods:['manzana','queso'],why:'Crocante y barato.'},
+      {id:'s_huevos',n:'Huevos cocidos con pan',foods:['huevo','pan'],why:'Fácil de llevar.'},
       {id:'s_avena',n:'Avena con leche y banano',foods:['avena','leche','banano'],why:'Caliente y llenadora para la noche.'},
-      {id:'s_mandarina',n:'Mandarinas con yogur griego',foods:['yogur','mandarina'],why:'Fruta de temporada + proteína.'}];
+      {id:'s_mandarina',n:'Mandarinas',foods:['mandarina'],why:'Fruta de temporada, barata.'}];
     const v8641Dish=id=>V8641_SNACKS.find(x=>x.id===id)||v8633Cena(id);
     const v8641Pool=type=>type==='snack'?V8641_SNACKS.map(x=>x.id):V8633_CENAS.map(x=>x.id).filter(x=>x!=='caldo');
     const V8641_TL={almuerzo:['☀️','Almuerzo','a'],snack:['🍎','Snack','s'],cena:['🌙','Cena','c']};
@@ -205,8 +216,9 @@
       if(c.pan.items.length){
         const A=v8641Alloc(),fut=A.meals.filter(m=>m.date>=t),ok=fut.filter(m=>m.st==='ok');
         cov=`<div class="v8641-cov"><b>Con esto cubres ${ok.length} de ${fut.length} comidas:</b>${fut.map(m=>`<div class="v8641-ci ${m.st}"><span>${m.st==='ok'?'✅':m.st==='half'?'🟡':'🛒'} ${DAY_SHORT[m.day]} ${V8641_TL[m.type][1].toLowerCase()}</span><small>${esc(v8641Dish(m.id).n)}</small></div>`).join('')}</div>
-          <button class="secondary" data-v8641-fit style="width:100%;margin-top:8px">🧺 Armar la semana con lo que tengo</button>`;
+`;
       }
+      cov+=`<button class="secondary" data-v8641-fit style="width:100%;margin-top:8px">🧺 Armar la semana (con lo que tengo y ahorrando)</button><p class="small" style="margin:4px 0 0">Usa primero lo que tienes y escoge platos con carne para que cada libra rinda varias comidas.</p>`;
       const home=V8641_DAYS.map(d=>{const h=c.home[d]||{};return `<div class="v8641-hd"><span>${DAY_SHORT[d]}</span><button type="button" class="${h.a?'on':''}" data-v8641-home="${d}:a">☀️ Almuerzo</button><button type="button" class="${h.s?'on':''}" data-v8641-home="${d}:s">🍎 Snack</button><button type="button" class="${h.c!==false?'on':''}" data-v8641-home="${d}:c">🌙 Cena</button></div>`}).join('');
       return `<div class="card v8641-pan"><strong>🧺 Lo que tengo</strong><p class="small">Escribe lo que tienes, como lo compraste (todo en crudo), y te digo qué comidas cubre y qué te falta.</p>
         ${items?`<div class="v8633-rl">${items}</div>`:'<p class="small">Aún no anotas nada.</p>'}
@@ -243,7 +255,7 @@
           const it=c.pan.items.find(x=>x.id===id);if(it)it.g=Math.round(it.g+gg);else c.pan.items.push({t:v8641Name(id),id,g:Math.round(gg)})}
         persist(true);v8641Refresh();toast('Listo: quedó en «Lo que tengo» ✓');return}
       if((b=t.closest('[data-v8641-fit]'))){e.preventDefault();e.stopPropagation();const n=v8641Fit();persist(true);v8641Refresh();
-        toast(n?`Cambié ${n} comida${n===1?'':'s'} para usar lo que tienes ✓`:'El plan ya usa lo que tienes');return}
+        toast(n?`Cambié ${n} comida${n===1?'':'s'}: usa lo que tienes y compras lo justo ✓`:'El plan ya está así');return}
     },true);
     // Arma las comidas que faltan prefiriendo platos que usen lo que tiene (proteína pesa doble)
     function v8641Fit(){
@@ -258,11 +270,40 @@
         if(best.id!==s.id){(s.type==='cena'?W.d:s.type==='snack'?S.d:L.d)[s.day]=best.id;n++}
         for(const r of best.R.rows)if(r.g>0){const k=v8641C(r.id);left[k]=Math.max(0,(left[k]||0)-r.g*v8641F(r.id))}
       }
-      v8633Cfg().week=W;c.lw=L;c.sw=S;return n;
+      v8633Cfg().week=W;c.lw=L;c.sw=S;
+      n+=v8641Ahorro(W,L,c);
+      return n;
+    }
+    // 8.6.49: ahorro. Almuerzos y cenas de hoy en adelante con platos de carne, escogidos para comprar el mínimo de paquetes de
+    // 500 g y que cada paquete se use completo (y lo que ya tienes se gaste). Costo = paquetes + desperdicio + repetir mucho.
+    const v8641IsMeat=id=>v8641Dish(id).foods.some(f=>v8641Grp(f)==='carnes');
+    function v8641Ahorro(W,L,c){
+      const t=today(),slots=v8641Slots().filter(s=>s.date>=t&&s.type!=='snack'&&s.id!=='caldo');if(!slots.length)return 0;
+      const pool=V8633_CENAS.map(x=>x.id).filter(id=>id!=='caldo'&&v8641IsMeat(id)),have={};
+      const {left}=v8641AllocUntil(t);Object.assign(have,left);
+      // lo que ya se van a comer snacks (y los platos que no se tocan) sale primero de lo que tiene
+      for(const s of v8641Slots().filter(s=>s.date>=t&&(s.type==='snack'||s.id==='caldo')))for(const r of v8641Plan(s).rows){if(r.g>0){const k=v8641C(r.id);have[k]=Math.max(0,(have[k]||0)-r.g*v8641F(r.id))}}
+      const memo={},needOf=(s,id)=>{const k=s.date+s.type+id;if(memo[k])return memo[k];const o={};for(const r of v8641Plan({...s,id}).rows){if(!(r.g>0))continue;const f=v8641C(r.id);if(v8641Grp(f)==='carnes')o[f]=(o[f]||0)+r.g*v8641F(r.id)}return memo[k]=o};
+      const pick=slots.map(s=>pool.includes(s.id)?s.id:null);
+      const cost=()=>{const need={};slots.forEach((s,i)=>{if(!pick[i])return;const o=needOf(s,pick[i]);for(const f in o)need[f]=(need[f]||0)+o[f]});
+        let C=0;const meats=new Set([...Object.keys(need),...Object.keys(have).filter(f=>v8641Grp(f)==='carnes'&&have[f]>0)]);
+        for(const f of meats){const n=need[f]||0,h=have[f]||0,buy=Math.max(0,n-h),packs=buy>10?Math.ceil((buy-10)/500):0,waste=packs*500-buy,unused=Math.max(0,h-n);C+=packs*3+waste/120+unused/80}
+        const cnt={};pick.forEach((id,i)=>{if(!id){C+=20;return}cnt[id]=(cnt[id]||0)+1;if(i&&pick[i-1]===id)C+=1.5});for(const k in cnt)if(cnt[k]>2)C+=(cnt[k]-2)*4;
+        return C};
+      let best=cost();
+      for(let pass=0;pass<4;pass++){let imp=false;
+        for(let i=0;i<slots.length;i++){const cur=pick[i];let bi=cur;
+          for(const id of pool){if(id===cur)continue;pick[i]=id;const x=cost();if(x<best-.01){best=x;bi=id;imp=true}}
+          pick[i]=bi}
+        if(!imp)break}
+      let n=0;slots.forEach((s,i)=>{if(pick[i]&&pick[i]!==s.id){(s.type==='cena'?W.d:L.d)[s.day]=pick[i];n++}});
+      v8633Cfg().week=W;c.lw=L;return n;
     }
     // Comida: la tarjeta de la semana se llama «Comidas de la semana» y «🧺 Lo que tengo» va después
     const _rf8641=renderFood;
     renderFood=function(){
+      // 8.6.49: una vez por semana arma la semana sola (lo que tiene + ahorro)
+      try{const c9=v8641Cfg(),ws9=v8633WeekPlan().ws;if(c9.opt!==ws9){c9.opt=ws9;v8641Fit();persist(true)}}catch(e){console.error(e)}
       const r=_rf8641.apply(this,arguments);
       try{
         const host=$('#foodBody'),wk=host?.querySelector('details.v8633-wk');
