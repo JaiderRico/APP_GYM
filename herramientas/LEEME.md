@@ -270,6 +270,11 @@ vale solo cuando Jaider las vuelva a activar.
   mini lista de chequeo del peso (`#v8642`, debajo de `.weight-entry`): «🌅 En ayunas» y «🚽 Ya fui al baño». Escucha en captura
   el clic de `#saveWeight`: si falta alguna, avisa y pide «Guardar igual» (`data-v8642-force`). Guarda `cond {ayunas,bano}` en
   el registro de `data.bodyWeights`; envuelve `renderHome` para marcar con ⚠️ los que no cumplieron y volver a montar la lista.
+- `fuente/v8643_caminatas_maps.js` (8.6.43, **solo app de Jaider**; justo antes de `initV7();`, al final, después de v8642;
+  necesita v8637): caminatas fijas con `from`/`to` (texto) en `settings.v8637.routes`. Envuelve `v8637FixedHtml`: campos
+  Desde/Hasta en el editor, «🗺️ Ver distancia en Maps» (`hypOpenUrl` a google.com/maps/dir a pie, agrega «, Medellín»), botón
+  🗺️ en cada ruta, y «＋ Crear mis caminatas (metro y gym)» (`V8643_MIAS`, crea las que no existan por nombre; reemplaza el
+  botón de casa↔trabajo). Con km y sin minutos: `min` = km a 5 km/h y `minEst:true` hasta que la mida con ⏱ o escriba minutos.
 - `fuente/v8622_pesar_comida.js` (8.6.22, ya no va en el index desde 8.6.26; reemplazado por v8633, **solo app de Jaider**; la libre lo trae apagado por `MP_PUBLICA`/`V88_APP`; justo
   antes de `initV7();`, después de v8619): Comida → «⚖️ Pesar comida» (ventana `#v8622`, role=dialog para que v88 la cierre con
   volver). La primera vez fija `data.settings.nutritionGoals` en 2400 kcal / 140 g (copia anterior en `settings.v8622.prev`).

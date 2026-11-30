@@ -1,0 +1,2 @@
+- Caminatas fijas con Desde/Hasta y botón para ver la distancia en Google Maps.
+- Botón para crear tus caminatas de metro y gym.
