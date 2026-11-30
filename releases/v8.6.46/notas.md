@@ -1,0 +1,1 @@
+- 📍 Mis lugares: guarda Casa, Metro, Trabajo y Gym con su dirección y úsalos en las caminatas.

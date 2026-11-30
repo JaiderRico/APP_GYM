@@ -280,6 +280,10 @@ vale solo cuando Jaider las vuelva a activar.
   8.6.45: «📏 Calcular km con Maps» en el editor (`data-v8643-km`) y «📏 Calcular los km de N caminatas» (`data-v8643-all`):
   `gas('walk_km',{from,to})` (backend v25, solo admin, servicio Maps de Apps Script sin API key, caché 6 h). Agrega «, Medellín»
   si el texto no trae ciudad. Si Maps pide permisos: correr `probarMaps` en el editor del Apps Script.
+  8.6.46: 📍 Mis lugares `settings.v8643.places [{id,name,addr}]` (por defecto Casa, Metro, Trabajo, Gym sin dirección), en un
+  `<details>` dentro de `#v8637Fixed`; Desde/Hasta con `<datalist id=v8643PL>`. `v8643Addr(texto)` = dirección del lugar con ese
+  nombre o el texto tal cual. «Guardar lugares» recalcula con `v8643CalcAll` los km de las caminatas que usan un lugar cambiado;
+  renombrar un lugar renombra el from/to de sus caminatas.
 - `fuente/v8622_pesar_comida.js` (8.6.22, ya no va en el index desde 8.6.26; reemplazado por v8633, **solo app de Jaider**; la libre lo trae apagado por `MP_PUBLICA`/`V88_APP`; justo
   antes de `initV7();`, después de v8619): Comida → «⚖️ Pesar comida» (ventana `#v8622`, role=dialog para que v88 la cierre con
   volver). La primera vez fija `data.settings.nutritionGoals` en 2400 kcal / 140 g (copia anterior en `settings.v8622.prev`).
