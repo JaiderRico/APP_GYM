@@ -1,0 +1,1 @@
+- La lista de compras dice qué verduras comprar y cuántas.

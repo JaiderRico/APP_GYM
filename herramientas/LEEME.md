@@ -288,6 +288,7 @@ vale solo cuando Jaider las vuelva a activar.
   8.6.53: `v8641SettleOldWeek()` (envuelve `v8633WeekPlan`: antes de armar la semana nueva) descuenta lo de la semana pasada
   desde `pan.at` con su plan (`week`, `lw`, `sw`, `adj`, o la comida pesada registrada) y pasa lo que queda a la nueva.
   `v8641Ajuste` también ajusta verduras/ensalada; corre al abrir la lista. Ahorro: más peso al desperdicio y a cada carne distinta.
+  8.6.54: en la lista, `verduras` y `ensalada` se desglosan con `V8641_MIX` (zanahoria/habichuela; tomate/cebolla/repollo).
 - `fuente/v8642_peso_chequeo.js` (8.6.42, **solo app de Jaider**; justo antes de `initV7();`, al final, después de v8641):
   mini lista de chequeo del peso (`#v8642`, debajo de `.weight-entry`): «🌅 En ayunas» y «🚽 Ya fui al baño». Escucha en captura
   el clic de `#saveWeight`: si falta alguna, avisa y pide «Guardar igual» (`data-v8642-force`). Guarda `cond {ayunas,bano}` en
