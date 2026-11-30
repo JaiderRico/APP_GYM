@@ -132,18 +132,19 @@
       }
       return out;
     }
+    // 8.6.52: settings.v8641.adj {ws, m:{'fecha+tipo':{alimento:g cocidos}}}: gramos fijados por v8641Ajuste para gastar
+    // completo lo que se compra (paquetes) o lo perecedero que ya tiene; lo demás del plato se acomoda a las calorías.
     function v8641Plan(s){
       if(s.type==='snack')return v8641Fixed(s.id);
-      if(s.type==='cena'){
-        const sn=s.date>today()&&v8641Cfg().home[s.day]?.s?v8641Slots().find(x=>x.date===s.date&&x.type==='snack'):null;
-        if(!sn)return v8633CenaPlan(s.id,s.date);
+      const c=v8641Cfg(),adj=c.adj&&c.adj.ws===v8633WeekPlan().ws?(c.adj.m[s.date+s.type]||{}):{};
+      const C=v8641Dish(s.id),G=goals(),K=G.kcal||v8633Calc().kcal,P=G.protein||v8633Calc().protein;
+      let B;
+      if(s.date<=today())B=v8633Budget(s.type,s.date);
+      else if(s.type==='cena'){const sn=c.home[s.day]?.s?v8641Slots().find(x=>x.date===s.date&&x.type==='snack'):null,F=sn?v8641Fixed(sn.id):{k:0,p:0};
         // en días que vienen, la cena se queda con lo que el snack pequeño no usa de su 10 %
-        const G=goals(),K=G.kcal||v8633Calc().kcal,P=G.protein||v8633Calc().protein,F=v8641Fixed(sn.id);
-        return v8633PlanRows(v8633Cena(s.id).foods.map(id=>({id,g:0})),{k:Math.round(K*.3+Math.max(0,K*.1-F.k)),p:Math.round(P*.3+Math.max(0,P*.1-F.p))});
-      }
-      const C=v8641Dish(s.id),G=goals(),K=G.kcal||v8633Calc().kcal,P=G.protein||v8633Calc().protein,sh=s.type==='snack'?.1:.35;
-      const B=s.date<=today()?v8633Budget(s.type,s.date):{k:Math.round(K*sh),p:Math.round(P*sh)};
-      return v8633PlanRows(C.foods.map(id=>({id,g:0})),B);
+        B=sn?{k:Math.round(K*.3+Math.max(0,K*.1-F.k)),p:Math.round(P*.3+Math.max(0,P*.1-F.p))}:{k:Math.round(K*.3),p:Math.round(P*.3)}}
+      else B={k:Math.round(K*.35),p:Math.round(P*.35)};
+      return v8633PlanRows(C.foods.map(id=>adj[id]>0?{id,g:adj[id],manual:true}:{id,g:0}),B);
     }
     // Reparte lo que tiene entre las comidas, en orden (desde pan.at). Devuelve cada comida con lo que le falta y lo que sobra.
     function v8641Alloc(){
@@ -172,7 +173,37 @@
       return {left};
     }
     // 8.6.48: la carne se compra mínimo por 500 g (paquetes de 500 g); lo que sobra queda en «Lo que tengo» para otra comida.
-    const v8641Buy=(id,g)=>v8641Grp(id)==='carnes'?Math.max(500,Math.ceil((g-10)/500)*500):g;
+    // 8.6.52: se compra en medidas de tienda: carne, granos y tubérculos por libra (500 g), verduras, uvas y queso por media
+    // libra (250 g), lo que viene por unidad (huevo, arepa, banano, lata…) por unidad, la gelatina por sobre (3 porciones).
+    const V8641_UNIT={ensalada:250,verduras:250,uvas:250,queso:250,mozzarella:250,papaya:500,gelatina:360,sardina:425,atun:120};
+    function v8641U(id){if(V8641_UNIT[id])return V8641_UNIT[id];const g=v8641Grp(id),f=v8633Food(id)||{};if(g==='carnes'||g==='granos'||g==='verduras')return f.ug&&!v8641Raw(id)?f.ug:500;return f.ug||250}
+    const v8641Buy=(id,g)=>{if(id==='caldo'||!(g>1))return 0;const U=v8641U(id);return Math.max(U,Math.ceil((g-U*.04)/U)*U)};
+    const v8641Perish=id=>['carnes','verduras','frutas'].includes(v8641Grp(id))||['huevo','queso','mozzarella','arepa','yogur','leche'].includes(id);
+    function v8641BuyTxt(id,g){
+      const U=v8641U(id),f=v8633Food(id)||{},b=v8641Buy(id,g);
+      if(id==='gelatina')return `${Math.round(b/360)} sobre${b/360===1?'':'s'}`;
+      if(id==='sardina')return `${Math.round(b/425)} lata${b/425===1?'':'s'} grande${b/425===1?'':'s'}`;
+      if(id==='atun')return `${Math.round(b/120)} lata${b/120===1?'':'s'}`;
+      if(U<250||(f.ug&&U===f.ug)){const n=Math.round(b/U);return `${n} ${f.u||'unidad'}${n===1?'':(/[aeiou]$/.test(f.u||'a')?'s':'es')}`}
+      const lb=b/500,t=lb===.5?'½ lb':Number.isInteger(lb)?`${lb} lb`:`${Math.floor(lb)}½ lb`;
+      return `${t} (${b>=1000&&b%1000===0?b/1000+' kg':b+' g'})${['espinazo','pollopierna'].includes(id)?' con hueso':''}`;
+    }
+    // Ajusta las porciones para gastar completo lo que se compra (redondeado a medidas de tienda) y lo perecedero que ya
+    // tiene. Solo si lo que sobra es ≤ 40 % de lo que pide el plan de ese alimento (si no, queda en «Lo que tengo»).
+    function v8641Ajuste(){
+      const c=v8641Cfg(),ws=v8633WeekPlan().ws,t=today();c.adj={ws,m:{}};
+      for(let it=0;it<3;it++){
+        const A=v8641Alloc(),per={};
+        for(const m of A.meals){if(m.date<t)continue;for(const x of m.cov){const k=v8641C(x.id),P=per[k]=per[k]||{need:0,take:0,sc:0,rows:[]};P.need+=x.need;P.take+=x.take;
+          if(m.type!=='snack'&&x.role!=='V'&&x.role!=='F'){P.sc+=x.need;P.rows.push({key:m.date+m.type,id:x.id,g:x.g})}}}
+        let ch=false;
+        for(const k in per){const P=per[k];if(!P.rows.length||k==='caldo')continue;const miss=P.need-P.take;let extra=0;
+          if(miss>1)extra=v8641Buy(k,miss)-miss;else if(v8641Perish(k))extra=Math.max(0,A.left[k]||0);
+          if(extra<5||extra/P.sc>.4)continue;const r=1+extra/P.sc;
+          for(const x of P.rows){const o=c.adj.m[x.key]=c.adj.m[x.key]||{};o[x.id]=Math.round(x.g*r);ch=true}}
+        if(!ch)break;
+      }
+    }
     function v8641Amt(id,g){
       const f=v8633Food(id)||{},raw=v8641Raw(id);
       if(id==='caldo')return 'cebolla larga, ajo y cilantro';
@@ -210,12 +241,12 @@
     v8633ShopHtml=function(){
       const tot=v8641Need(),has=v8641Cfg().pan.items.length;
       const grp=[...V8641_GRP.map(g=>[g[0],g[1]]),['otros','🥚 Huevos, lácteos y otros']].map(([k,n])=>{
-        const L=Object.entries(tot).filter(([id])=>v8641Grp(id)===k).sort((a,b)=>b[1]-a[1]).map(([id,g])=>{const bg=v8641Buy(id,g),extra=bg-g;return `<div class="v8633-rr"><span>${esc(v8641Name(id))}${extra>=60?`<small class="v8641-nr v8641-sob">Usas ~${v8633R5(g)} g; sobran ~${v8633R5(extra)} g para otra comida</small>`:''}</span><span>${esc(bg!==g?`${bg} g${['espinazo','pollopierna'].includes(id)?' con hueso':''} (${String(bg/500).replace('.',',')} lb)`:v8641Amt(id,g))}</span></div>`});
+        const L=Object.entries(tot).filter(([id])=>v8641Grp(id)===k).sort((a,b)=>b[1]-a[1]).map(([id,g])=>{if(id==='caldo')return `<div class="v8633-rr"><span>Cebolla larga, ajo y cilantro</span><span>para el caldo</span></div>`;const extra=v8641Buy(id,g)-g,keep=extra>=40&&!v8641Perish(id),big=extra>=80;return `<div class="v8633-rr"><span>${esc(v8641Name(id))}${keep?`<small class="v8641-nr v8641-sob">Esta semana usas ~${v8633R5(g)} g; el resto queda guardado</small>`:big?`<small class="v8641-nr">Sobran ~${v8633R5(extra)} g: dale «🧺 Armar la semana» para usarlo</small>`:''}</span><span>${esc(v8641BuyTxt(id,g))}</span></div>`});
         return L.length?`<h4 class="v8641-gh">${n}</h4><div class="v8633-rl">${L.join('')}</div>`:'';}).join('');
       const fut=v8641Slots().filter(s=>s.date>=today()),nA=fut.filter(s=>s.type==='almuerzo').length,nC=fut.filter(s=>s.type==='cena').length,nS=fut.filter(s=>s.type==='snack').length;
       return `<p class="small">Lo que falta para ${[nA&&`${nA} almuerzo${nA===1?'':'s'}`,nS&&`${nS} snack${nS===1?'':'s'}`,nC&&`${nC} cena${nC===1?'':'s'}`].filter(Boolean).join(', ')} en casa que quedan esta semana${has?', descontando lo que ya tienes':''}. Desayuno fijo aparte.</p>${grp||'<p class="small">✅ Con lo que tienes te alcanza para todo lo que queda.</p>'}
         ${grp?'<button class="secondary" data-v8641-bought style="width:100%;margin-top:10px">✓ Ya lo compré (pasarlo a «Lo que tengo»)</button>':''}
-        <p class="small">🥩 La carne va por paquetes de 500 g (1 lb); lo que sobre queda en «Lo que tengo» y con «🧺 Armar la semana» se usa en otra comida.</p><p class="small">Para gastar menos: el huevo por cubeta, el arroz y las lentejas por libra/kilo, la carne en bandeja familiar y la sardina en lata grande.</p>`;
+        <p class="small">📦 Todo va en medidas de tienda (libra, media libra o unidades) y las porciones de la semana ya están ajustadas para gastarlo completo; al tocar «✓ Ya lo compré» queda exacto en «Lo que tengo».</p><p class="small">Para gastar menos: el huevo por cubeta, el arroz y las lentejas por libra/kilo, la carne en bandeja familiar y la sardina en lata grande.</p>`;
     };
     // ---------- Tarjeta «🧺 Lo que tengo» (pestaña Semana) ----------
     function v8641PanHtml(){
@@ -238,7 +269,7 @@
         <button class="primary" data-v8633-wshop style="width:100%;margin-top:10px">🛒 Lista de compras</button></div>`;
     }
     const v8641Unit=id=>{const f=v8633Food(id);return f&&f.ug&&!v8641Raw(id)?f.u+'s':'g'};
-    function v8641Refresh(){try{if($('#v8633w'))v8633RenderWeek()}catch{}try{renderFood()}catch{}}
+    function v8641Refresh(){try{v8641Ajuste();persist(true)}catch(e){console.error(e)}try{if($('#v8633w'))v8633RenderWeek()}catch{}try{renderFood()}catch{}}
     document.addEventListener('keydown',e=>{if(e.target.id==='v8641T'&&e.key==='Enter'){e.preventDefault();$('[data-v8641-add]')?.click()}});
     document.addEventListener('click',e=>{
       const t=e.target;let b;
@@ -261,9 +292,9 @@
         persist(true);v8641Refresh();toast(id?`${P.t}: ${P.g} g anotado ✓`:`${P.t} anotado, pero no lo reconozco: no cuenta en el plan`);setTimeout(()=>$('#v8641T')?.focus(),50);return}
       if((b=t.closest('[data-v8641-del]'))){e.preventDefault();e.stopPropagation();const c=v8641Cfg();v8641Settle();c.pan.items.splice(Number(b.dataset.v8641Del),1);persist(true);v8641Refresh();return}
       if((b=t.closest('[data-v8641-bought]'))){e.preventDefault();e.stopPropagation();const tot=v8641Need(),c=v8641Cfg();v8641Settle();
-        for(const [id0,g] of Object.entries(tot)){if(id0==='caldo')continue;const id=v8641C(id0);const f=v8633Food(id),gg=v8641Grp(id)==='carnes'?v8641Buy(id,g):id==='sardina'?Math.max(1,Math.ceil(g/425))*425:f&&f.ug&&!v8641Raw(id)?Math.max(1,Math.ceil(g/f.ug-.15))*f.ug:v8633R5(g);
+        for(const [id0,g] of Object.entries(tot)){if(id0==='caldo')continue;const id=v8641C(id0);const gg=v8641Buy(id,g);if(!(gg>0))continue;
           const it=c.pan.items.find(x=>x.id===id);if(it)it.g=Math.round(it.g+gg);else c.pan.items.push({t:v8641Name(id),id,g:Math.round(gg)})}
-        persist(true);v8641Refresh();toast('Listo: quedó en «Lo que tengo» ✓');return}
+        try{v8641Ajuste()}catch(err){console.error(err)}persist(true);v8641Refresh();toast('Listo: quedó en «Lo que tengo» ✓');return}
       if((b=t.closest('[data-v8641-fit]'))){e.preventDefault();e.stopPropagation();const n=v8641Fit();persist(true);v8641Refresh();
         toast(n?`Cambié ${n} comida${n===1?'':'s'}: usa lo que tienes y compras lo justo ✓`:'El plan ya está así');return}
     },true);
@@ -282,6 +313,7 @@
       }
       v8633Cfg().week=W;c.lw=L;c.sw=S;
       n+=v8641Ahorro(W,L,c);
+      try{v8641Ajuste()}catch(e){console.error(e)}
       return n;
     }
     // 8.6.49: ahorro. Almuerzos y cenas de hoy en adelante con platos de carne, escogidos para comprar el mínimo de paquetes de
@@ -313,7 +345,9 @@
     const _rf8641=renderFood;
     renderFood=function(){
       // 8.6.49: una vez por semana arma la semana sola (lo que tiene + ahorro)
-      try{const c9=v8641Cfg(),ws9=v8633WeekPlan().ws;if(c9.opt!==ws9){c9.opt=ws9;v8641Fit();persist(true)}}catch(e){console.error(e)}
+      try{const c9=v8641Cfg(),ws9=v8633WeekPlan().ws;
+        if(c9.pan.at<today()&&c9.pan.items.length){v8641Settle();try{v8641Ajuste()}catch{}persist(true)} // descuenta cada día lo que el plan ya se comió
+        if(c9.opt!==ws9){c9.opt=ws9;v8641Fit();persist(true)}}catch(e){console.error(e)}
       const r=_rf8641.apply(this,arguments);
       try{v8641PendRows()}catch(e){console.error(e)}
       try{

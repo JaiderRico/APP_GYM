@@ -1,0 +1,2 @@
+- Lista de compras en medidas de tienda (libra, media libra, unidades).
+- Las porciones se ajustan para gastar todo lo que compras.

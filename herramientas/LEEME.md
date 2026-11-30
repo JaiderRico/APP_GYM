@@ -281,6 +281,10 @@ vale solo cuando Jaider las vuelva a activar.
   y «Otra cosa» (el `data-meal-tab` de siempre).
   8.6.51: snacks con porción fija `fixed {alimento:g}` (máx. ~100 g de fruta, gelatina 120 g…), `v8641Fixed(id)`; no se escalan.
   En días futuros la cena recibe lo que el snack no usa de su 10 % (`v8641Plan`). Pesar de snack abre con esas cantidades (manual).
+  8.6.52: compras en medidas de tienda (`v8641U`/`v8641Buy`/`v8641BuyTxt`: libra 500 g para carne/granos/tubérculos, 250 g
+  verduras/uvas/queso, unidades, gelatina 360 g = sobre). `v8641Ajuste()` fija gramos en `settings.v8641.adj {ws,m:{fecha+tipo:{id:g}}}`
+  (filas `manual` en `v8641Plan`) para gastar completo lo comprado y lo perecedero que ya tiene (si sobra ≤ 40 %); corre tras Fit,
+  «Ya lo compré» y `v8641Refresh`. Al abrir Comida, si `pan.at` < hoy, se asienta solo (descuenta lo comido según el plan).
 - `fuente/v8642_peso_chequeo.js` (8.6.42, **solo app de Jaider**; justo antes de `initV7();`, al final, después de v8641):
   mini lista de chequeo del peso (`#v8642`, debajo de `.weight-entry`): «🌅 En ayunas» y «🚽 Ya fui al baño». Escucha en captura
   el clic de `#saveWeight`: si falta alguna, avisa y pide «Guardar igual» (`data-v8642-force`). Guarda `cond {ayunas,bano}` en
