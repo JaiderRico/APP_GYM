@@ -1,0 +1,1 @@
+- Caminatas fijas: «📏 Calcular km con Maps» pone los km solo con Desde y Hasta.

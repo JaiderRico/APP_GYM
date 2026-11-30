@@ -22,7 +22,7 @@ vale solo cuando Jaider las vuelva a activar.
   del último Release y podrían bajar la libre.
 - Toda la interfaz y la lógica están en `assets/index.html` dentro de cada APK.
 - No hay proyecto de Android Studio: se edita la APK publicada más reciente y se vuelve a firmar.
-- `fuente/MiProgreso_Backend.gs` (v24): el backend (Google Apps Script). Las claves NO están en el código: viven en las Propiedades del script (CODIGO_ELLA, CODIGO_ADMIN, GROQ_API_KEY).
+- `fuente/MiProgreso_Backend.gs` (v25; v25 = `walk_km` con el servicio Maps, ver v8643): el backend (Google Apps Script). Las claves NO están en el código: viven en las Propiedades del script (CODIGO_ELLA, CODIGO_ADMIN, GROQ_API_KEY).
   Al hacer push de un cambio a este archivo, el workflow **Actualizar Apps Script** lo sube con clasp, actualiza la misma implementación (la URL no cambia) y comprueba `?action=health`.
 - `fuente/MsgPoll.java`: código nativo que hace las notificaciones con la app cerrada (ya está dentro de las APK como classes6.dex, y `Reminders.onReceive` lo llama).
 - `fuente/Pip.java` (8.5.10, en classes7.dex): ventana flotante. La página usa `NativeStore.savePhoto('__pip__', 'supported'|'enter:9:16'|'auto:1'|'auto:0'|'active')`
@@ -277,6 +277,9 @@ vale solo cuando Jaider las vuelva a activar.
   botón de casa↔trabajo). Con km y sin minutos: `min` = km a 5 km/h y `minEst:true` hasta que la mida con ⏱ o escriba minutos.
   8.6.44: `times` (veces al día, 1–6; campo `#v8643Times`): envuelve `v8637Day` y multiplica kcal/min de esa ruta (y `fk`/`tdee`). La línea de
   cada ruta muestra km (o aprox. por 5 km/h) · min · kcal (× veces) · días y «N km a la semana» (km × veces × días).
+  8.6.45: «📏 Calcular km con Maps» en el editor (`data-v8643-km`) y «📏 Calcular los km de N caminatas» (`data-v8643-all`):
+  `gas('walk_km',{from,to})` (backend v25, solo admin, servicio Maps de Apps Script sin API key, caché 6 h). Agrega «, Medellín»
+  si el texto no trae ciudad. Si Maps pide permisos: correr `probarMaps` en el editor del Apps Script.
 - `fuente/v8622_pesar_comida.js` (8.6.22, ya no va en el index desde 8.6.26; reemplazado por v8633, **solo app de Jaider**; la libre lo trae apagado por `MP_PUBLICA`/`V88_APP`; justo
   antes de `initV7();`, después de v8619): Comida → «⚖️ Pesar comida» (ventana `#v8622`, role=dialog para que v88 la cierre con
   volver). La primera vez fija `data.settings.nutritionGoals` en 2400 kcal / 140 g (copia anterior en `settings.v8622.prev`).

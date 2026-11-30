@@ -1,6 +1,10 @@
 // ============================================================================
 // BACKEND MI PROGRESO v24 — Google Apps Script (respaldo en Drive + app de Ella)
 // ============================================================================
+// NOVEDAD v25 — DISTANCIA A PIE (solo Jaider):
+//   walk_km { code, from, to } -> { km, min, fromAddr, toAddr } con el servicio Maps de Apps Script (sin API key).
+//   Lo usan las caminatas fijas de la app («📏 Medir con Maps»). Se guarda en caché 6 h por origen/destino.
+// ============================================================================
 // NOVEDAD v24 — APP Y PERMISOS POR PERSONA:
 //   Cada persona tiene app: 'ella' (la rosa) o 'libre' (la pública, que con un código PE- se conecta igual),
 //   perms { ver, chat, msgs, ia } (ver = tus entrenos; msgs = mensajes y rutinas; ia = IA + copia en la nube)
@@ -150,7 +154,7 @@ function prop_(k, respaldo) {
 const CODIGO_ELLA  = prop_('CODIGO_ELLA',  "TU_CODIGO_SECRETO_AQUI");
 const CODIGO_ADMIN = prop_('CODIGO_ADMIN', "TU_CODIGO_ADMIN");
 const GROQ_API_KEY = prop_('GROQ_API_KEY', "TU_API_KEY_DE_GROQ");
-const BACKEND_VERSION = 'v24';
+const BACKEND_VERSION = 'v25';
 // Todas las claves de Groq configuradas, sin repetir y en orden (la principal primero).
 function groqKeys_() {
   const out = [];
@@ -1464,6 +1468,26 @@ const ACTIONS = {
     return { ok: true, removed: removed };
   },
 
+  // v25: distancia a pie entre dos lugares (caminatas fijas de la app de Jaider).
+  walk_km: function (body) {
+    requireRole(body, 'admin');
+    const from = String(body.from || '').trim().slice(0, 150), to = String(body.to || '').trim().slice(0, 150);
+    if (!from || !to) throw new Error('Faltan Desde y Hasta.');
+    const cache = CacheService.getScriptCache(), key = 'wk_' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, from + '|' + to));
+    const hit = cache.get(key);
+    if (hit) return JSON.parse(hit);
+    const res = Maps.newDirectionFinder().setOrigin(from).setDestination(to).setMode(Maps.DirectionFinder.Mode.WALKING).setRegion('co').setLanguage('es').getDirections();
+    if (!res || res.status !== 'OK' || !res.routes || !res.routes.length) {
+      throw new Error(res && res.status === 'NOT_FOUND' ? 'Maps no encontró uno de los lugares. Escríbelo más completo (barrio, ciudad).' : 'Maps no encontró una ruta a pie (' + (res && res.status) + ').');
+    }
+    const legs = res.routes[0].legs || [];
+    let m = 0, sec = 0;
+    legs.forEach(function (l) { m += (l.distance && l.distance.value) || 0; sec += (l.duration && l.duration.value) || 0; });
+    const out = { ok: true, km: Math.round(m / 10) / 100, min: Math.round(sec / 60), fromAddr: legs[0] && legs[0].start_address || from, toAddr: legs.length && legs[legs.length - 1].end_address || to };
+    try { cache.put(key, JSON.stringify(out), 21600); } catch (e) {}
+    return out;
+  },
+
   // Comprobación para la automatización de GitHub (no revela ninguna clave).
   health: function () {
     return { ok: true, version: BACKEND_VERSION, clavesConfiguradas: clavesConfiguradas_(), clavesIA: groqKeys_().length, iaPermiso: iaPermiso_() };
@@ -1581,7 +1605,7 @@ function notifPersona_(x, items) {
 }
 
 // v20: estas acciones abren la carpeta solo si la necesitan (así el chat responde más rápido)
-const SIN_CARPETA = { chat_list: 1, chat_typing: 1, ai: 1, health: 1, usr_create: 1, usr_list: 1, usr_update: 1, usr_delete: 1 };
+const SIN_CARPETA = { walk_km: 1, chat_list: 1, chat_typing: 1, ai: 1, health: 1, usr_create: 1, usr_list: 1, usr_update: 1, usr_delete: 1 };
 function route(body) {
   const action = String(body.action || 'backup');
   const fn = ACTIONS[action];
@@ -1616,6 +1640,12 @@ function doGet(e) {
   } catch (err) {
     return json({ ok: false, error: String(err && err.message || err) });
   }
+}
+
+// v25: ejecútala una vez desde el editor si «walk_km» pide permisos (autoriza el servicio de Maps).
+function probarMaps() {
+  const r = Maps.newDirectionFinder().setOrigin('Estación Acevedo, Medellín').setDestination('Parque Explora, Medellín').setMode(Maps.DirectionFinder.Mode.WALKING).getDirections();
+  Logger.log(r.status + ' · ' + (r.routes && r.routes[0] ? r.routes[0].legs[0].distance.text : ''));
 }
 
 // Ejecuta esta función desde el editor (▶ Ejecutar) para autorizar Drive y comprobar la carpeta.
