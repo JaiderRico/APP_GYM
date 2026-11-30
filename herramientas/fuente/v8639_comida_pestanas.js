@@ -12,7 +12,7 @@
       const c=n.classList;
       if(n.id==='v8639Gasto')return 'hoy';
       if(c.contains('goals-card')||c.contains('v8633-goal')||c.contains('v8636-card'))return 'metas';
-      if(c.contains('v8633-wk')||c.contains('nag-card'))return 'semana';
+      if(c.contains('v8633-wk')||c.contains('nag-card')||c.contains('v8641-pan'))return 'semana';
       const t=(n.innerText||n.textContent||'').trim().slice(0,60);
       if(/^Resumen de la semana/i.test(t))return 'semana';
       return 'hoy';

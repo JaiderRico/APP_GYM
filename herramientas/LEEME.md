@@ -250,6 +250,19 @@ vale solo cuando Jaider las vuelva a activar.
   por registrar, pesar, registrar. Tarjeta `#v8639Gasto` (solo recomp/limpio): cuerpo+día, 🏋️ gimnasio, 🚶 caminatas = gasto,
   y el modo → meta (usa `v8633Calc(foodDate).D` de v8637). `go` envuelto: al entrar a Comida desde otra pantalla vuelve a Hoy.
   Si agregas una tarjeta nueva a Comida, clasifícala en `v8639TabOf`. Sin claves de datos nuevas.
+- `fuente/v8641_despensa.js` (8.6.41, **solo app de Jaider**; justo antes de `initV7();`, al final, después de v8639;
+  necesita v8633, v8635 y v8639): **Lo que tengo** + almuerzos en casa + compras por grupos. `settings.v8641 {home:{1..7:{a,c}},
+  pan:{at,items:[{id,g}]}, lw:{ws,d}}`. `home`: comidas en casa (por defecto cena todos los días y almuerzo mié/sáb/dom; lo
+  demás es restaurante). `pan`: lo comprado en g crudos (unidades × `ug` para huevo/arepa/queso); `v8641Settle()` al editar
+  descuenta lo que se comieron las comidas del plan desde `at` hasta ayer (solo dentro de la semana actual) y pone `at`=hoy.
+  `lw`: almuerzos en casa (platos de `V8633_CENAS`, presupuesto 35 %; `v8641Plan`). Crudo = cocido × `V8641_RAW`/`V8633_RAW`.
+  **Reemplaza** `v8633WeekHtml` (filas ☀️ almuerzo / 🌙 cena por día, ✅/🟡/🛒 según `v8641Alloc`, receta de V8635_REC; 🔄/⚖️ del
+  almuerzo: `data-v8641-aswap|apesar`, Pesar abre con `restOff`) y `v8633ShopHtml` (grupos `V8641_GRP`: carnes, granos,
+  verduras, otros; descuenta lo que tiene; «✓ Ya lo compré» `data-v8641-bought` lo suma a `pan`). Tarjeta `.v8641-pan` en la
+  pestaña Semana (lista, agregar, qué cubre, «🧺 Armar la semana con lo que tengo» = `v8641Fit` (cambia platos de hoy en
+  adelante si usan más de lo que tiene; no toca el caldo), «🏠 Qué comidas hago en casa»). Agrega a `V8633_DB` espinazo,
+  piernacerdo, papacriolla y a `V8633_CENAS` espinazo, cerdocriolla, cerdoarroz (con PREP/REC). El título de la ventana pasa
+  a «Comidas de esta semana» y la tarjeta en Comida a «🗓️ Comidas de la semana».
 - `fuente/v8622_pesar_comida.js` (8.6.22, ya no va en el index desde 8.6.26; reemplazado por v8633, **solo app de Jaider**; la libre lo trae apagado por `MP_PUBLICA`/`V88_APP`; justo
   antes de `initV7();`, después de v8619): Comida → «⚖️ Pesar comida» (ventana `#v8622`, role=dialog para que v88 la cierre con
   volver). La primera vez fija `data.settings.nutritionGoals` en 2400 kcal / 140 g (copia anterior en `settings.v8622.prev`).

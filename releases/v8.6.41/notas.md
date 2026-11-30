@@ -1,0 +1,3 @@
+- Lo que tengo: anota lo que compraste y te dice qué comidas cubres y qué falta.
+- Almuerzos en casa (mié, sáb, dom) en el plan de la semana.
+- Lista de compras por grupos: carnes, granos, verduras y huevos/enlatados.
