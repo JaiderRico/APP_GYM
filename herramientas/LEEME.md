@@ -243,6 +243,13 @@ vale solo cuando Jaider las vuelva a activar.
   En «Por registrar» la fila Desayuno muestra «✓ Desayuno fijo» (`data-v8638-use`, quita el «✓ Confirmar» de ese tipo) y lo
   guarda como comida pesada (`pesada`, kcal, proteína, `fijo:true`) en `foodDate`. Pesar de desayuno sin comida/alimentos arranca
   con esas cantidades (`manual:true`) y trae «📌 Guardar como desayuno fijo» (`data-v8638-pin`).
+- `fuente/v8639_comida_pestanas.js` (8.6.40, **solo app de Jaider**; justo antes de `initV7();`, al final, después de v8638;
+  necesita v8633 y v8637): Comida en pestañas `#v8639Tabs` (📝 Hoy · 🗓️ Semana · 🎯 Metas). Envuelve `renderFood`: cada hijo
+  de `#foodBody` lleva `data-v8639` según `v8639TabOf` (goals-card, v8633-goal, v8636-card → metas; v8633-wk, nag-card del
+  menú, «Resumen de la semana» → semana; el resto → hoy) y se esconde con `.v8639-off`. En Hoy reordena: día, meta, gasto,
+  por registrar, pesar, registrar. Tarjeta `#v8639Gasto` (solo recomp/limpio): cuerpo+día, 🏋️ gimnasio, 🚶 caminatas = gasto,
+  y el modo → meta (usa `v8633Calc(foodDate).D` de v8637). `go` envuelto: al entrar a Comida desde otra pantalla vuelve a Hoy.
+  Si agregas una tarjeta nueva a Comida, clasifícala en `v8639TabOf`. Sin claves de datos nuevas.
 - `fuente/v8622_pesar_comida.js` (8.6.22, ya no va en el index desde 8.6.26; reemplazado por v8633, **solo app de Jaider**; la libre lo trae apagado por `MP_PUBLICA`/`V88_APP`; justo
   antes de `initV7();`, después de v8619): Comida → «⚖️ Pesar comida» (ventana `#v8622`, role=dialog para que v88 la cierre con
   volver). La primera vez fija `data.settings.nutritionGoals` en 2400 kcal / 140 g (copia anterior en `settings.v8622.prev`).

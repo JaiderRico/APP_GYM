@@ -1,0 +1,2 @@
+- Comida en pestañas: Hoy, Semana y Metas.
+- En Hoy se ve cómo sale tu meta de calorías (cuerpo + gimnasio + caminatas, luego el modo).
