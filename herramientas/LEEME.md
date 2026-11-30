@@ -270,6 +270,8 @@ vale solo cuando Jaider las vuelva a activar.
   todos los días, migración `snk47`); `v8641Dish(id)` busca en snacks y cenas, `v8641Pool(tipo)`; 🔄/⚖️ de almuerzo y snack
   usan `data-v8641-aswap|apesar="día:tipo"`. Grupo 🍎 Frutas. `v8641Match` además busca por nombre en todos los alimentos
   (`v8633Foods`) y reintenta una vez lo no reconocido (`tried47`). Gelatina por sobres (1 sobre = 3 porciones de 120 g).
+  8.6.48: `v8641Buy(id,g)`: carnes (grupo `carnes`) se compran mínimo por 500 g (múltiplos de 500); la lista muestra lo que se
+  usa y lo que sobra, y «✓ Ya lo compré» suma lo comprado (no lo usado).
 - `fuente/v8642_peso_chequeo.js` (8.6.42, **solo app de Jaider**; justo antes de `initV7();`, al final, después de v8641):
   mini lista de chequeo del peso (`#v8642`, debajo de `.weight-entry`): «🌅 En ayunas» y «🚽 Ya fui al baño». Escucha en captura
   el clic de `#saveWeight`: si falta alguna, avisa y pide «Guardar igual» (`data-v8642-force`). Guarda `cond {ayunas,bano}` en

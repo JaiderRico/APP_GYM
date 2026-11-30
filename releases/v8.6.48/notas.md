@@ -1,0 +1,1 @@
+- Lista de compras: la carne mínimo por 500 g; lo que sobra queda en Lo que tengo.

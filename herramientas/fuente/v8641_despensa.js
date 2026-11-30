@@ -151,6 +151,8 @@
       for(const s of v8641Slots().filter(s=>s.date>=from&&s.date<t))for(const r of v8641Plan(s).rows){if(!(r.g>0))continue;const k=v8641C(r.id);left[k]=Math.max(0,(left[k]||0)-r.g*v8641F(r.id))}
       return {left};
     }
+    // 8.6.48: la carne se compra mínimo por 500 g (paquetes de 500 g); lo que sobra queda en «Lo que tengo» para otra comida.
+    const v8641Buy=(id,g)=>v8641Grp(id)==='carnes'?Math.max(500,Math.ceil((g-10)/500)*500):g;
     function v8641Amt(id,g){
       const f=v8633Food(id)||{},raw=v8641Raw(id);
       if(id==='caldo')return 'cebolla larga, ajo y cilantro';
@@ -188,12 +190,12 @@
     v8633ShopHtml=function(){
       const tot=v8641Need(),has=v8641Cfg().pan.items.length;
       const grp=[...V8641_GRP.map(g=>[g[0],g[1]]),['otros','🥚 Huevos, lácteos y otros']].map(([k,n])=>{
-        const L=Object.entries(tot).filter(([id])=>v8641Grp(id)===k).sort((a,b)=>b[1]-a[1]).map(([id,g])=>`<div class="v8633-rr"><span>${esc(v8641Name(id))}</span><span>${esc(v8641Amt(id,g))}</span></div>`);
+        const L=Object.entries(tot).filter(([id])=>v8641Grp(id)===k).sort((a,b)=>b[1]-a[1]).map(([id,g])=>{const bg=v8641Buy(id,g),extra=bg-g;return `<div class="v8633-rr"><span>${esc(v8641Name(id))}${extra>=60?`<small class="v8641-nr v8641-sob">Usas ~${v8633R5(g)} g; sobran ~${v8633R5(extra)} g para otra comida</small>`:''}</span><span>${esc(bg!==g?`${bg} g${['espinazo','pollopierna'].includes(id)?' con hueso':''} (${String(bg/500).replace('.',',')} lb)`:v8641Amt(id,g))}</span></div>`});
         return L.length?`<h4 class="v8641-gh">${n}</h4><div class="v8633-rl">${L.join('')}</div>`:'';}).join('');
       const fut=v8641Slots().filter(s=>s.date>=today()),nA=fut.filter(s=>s.type==='almuerzo').length,nC=fut.filter(s=>s.type==='cena').length,nS=fut.filter(s=>s.type==='snack').length;
       return `<p class="small">Lo que falta para ${[nA&&`${nA} almuerzo${nA===1?'':'s'}`,nS&&`${nS} snack${nS===1?'':'s'}`,nC&&`${nC} cena${nC===1?'':'s'}`].filter(Boolean).join(', ')} en casa que quedan esta semana${has?', descontando lo que ya tienes':''}. Desayuno fijo aparte.</p>${grp||'<p class="small">✅ Con lo que tienes te alcanza para todo lo que queda.</p>'}
         ${grp?'<button class="secondary" data-v8641-bought style="width:100%;margin-top:10px">✓ Ya lo compré (pasarlo a «Lo que tengo»)</button>':''}
-        <p class="small">Para gastar menos: el huevo por cubeta, el arroz y las lentejas por libra/kilo, la carne en bandeja familiar y la sardina en lata grande.</p>`;
+        <p class="small">🥩 La carne va por paquetes de 500 g (1 lb); lo que sobre queda en «Lo que tengo» y con «🧺 Armar la semana» se usa en otra comida.</p><p class="small">Para gastar menos: el huevo por cubeta, el arroz y las lentejas por libra/kilo, la carne en bandeja familiar y la sardina en lata grande.</p>`;
     };
     // ---------- Tarjeta «🧺 Lo que tengo» (pestaña Semana) ----------
     function v8641PanHtml(){
@@ -237,7 +239,7 @@
         persist(true);v8641Refresh();toast(id?`${P.t}: ${P.g} g anotado ✓`:`${P.t} anotado, pero no lo reconozco: no cuenta en el plan`);setTimeout(()=>$('#v8641T')?.focus(),50);return}
       if((b=t.closest('[data-v8641-del]'))){e.preventDefault();e.stopPropagation();const c=v8641Cfg();v8641Settle();c.pan.items.splice(Number(b.dataset.v8641Del),1);persist(true);v8641Refresh();return}
       if((b=t.closest('[data-v8641-bought]'))){e.preventDefault();e.stopPropagation();const tot=v8641Need(),c=v8641Cfg();v8641Settle();
-        for(const [id0,g] of Object.entries(tot)){if(id0==='caldo')continue;const id=v8641C(id0);const f=v8633Food(id),gg=id==='sardina'?Math.max(1,Math.ceil(g/425))*425:f&&f.ug&&!v8641Raw(id)?Math.max(1,Math.ceil(g/f.ug-.15))*f.ug:v8633R5(g);
+        for(const [id0,g] of Object.entries(tot)){if(id0==='caldo')continue;const id=v8641C(id0);const f=v8633Food(id),gg=v8641Grp(id)==='carnes'?v8641Buy(id,g):id==='sardina'?Math.max(1,Math.ceil(g/425))*425:f&&f.ug&&!v8641Raw(id)?Math.max(1,Math.ceil(g/f.ug-.15))*f.ug:v8633R5(g);
           const it=c.pan.items.find(x=>x.id===id);if(it)it.g=Math.round(it.g+gg);else c.pan.items.push({t:v8641Name(id),id,g:Math.round(gg)})}
         persist(true);v8641Refresh();toast('Listo: quedó en «Lo que tengo» ✓');return}
       if((b=t.closest('[data-v8641-fit]'))){e.preventDefault();e.stopPropagation();const n=v8641Fit();persist(true);v8641Refresh();
@@ -283,7 +285,7 @@
       .v8633-wd.v8641-cont{border-top:0;padding-top:2px}
       .v8641-st{font-style:normal!important;font-weight:600}.v8641-st.ok{color:var(--green)!important}.v8641-st.half{color:#f5b942!important}.v8641-st.buy{color:#ff8a7a!important}
       .v8641-gh{margin:14px 0 4px;font-size:14px}
-      .v8641-nr{display:block;font-size:11px;color:#f5b942}.v8641-add{display:grid;grid-template-columns:1fr 44px;gap:6px;margin-top:10px}.v8641-add select,.v8641-add input{margin:0;min-width:0}.v8641-add button{margin:0;padding:0}
+      .v8641-nr{display:block;font-size:11px;color:#f5b942}.v8641-sob{color:var(--muted)!important}.v8641-add{display:grid;grid-template-columns:1fr 44px;gap:6px;margin-top:10px}.v8641-add select,.v8641-add input{margin:0;min-width:0}.v8641-add button{margin:0;padding:0}
       .v8641-pan .v8633-rr span:last-child{white-space:nowrap}.v8641-pan .v8633-rr button.mini{margin:0 0 0 6px;padding:2px 8px;min-width:0}
       .v8641-cov{margin-top:12px;font-size:13.5px}.v8641-ci{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--line,rgba(127,127,127,.18))}
       .v8641-ci small{color:var(--muted);text-align:right}
