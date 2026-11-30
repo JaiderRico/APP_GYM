@@ -1,0 +1,2 @@
+- Primero se gasta lo que ya tienes (lo que más se daña primero); lo comprado va después.
+- La lista dice desde cuándo comprar.
