@@ -275,6 +275,8 @@ vale solo cuando Jaider las vuelva a activar.
   Desde/Hasta en el editor, «🗺️ Ver distancia en Maps» (`hypOpenUrl` a google.com/maps/dir a pie, agrega «, Medellín»), botón
   🗺️ en cada ruta, y «＋ Crear mis caminatas (metro y gym)» (`V8643_MIAS`, crea las que no existan por nombre; reemplaza el
   botón de casa↔trabajo). Con km y sin minutos: `min` = km a 5 km/h y `minEst:true` hasta que la mida con ⏱ o escriba minutos.
+  8.6.44: `times` (veces al día, 1–6; campo `#v8643Times`): envuelve `v8637Day` y multiplica kcal/min de esa ruta (y `fk`/`tdee`). La línea de
+  cada ruta muestra km (o aprox. por 5 km/h) · min · kcal (× veces) · días y «N km a la semana» (km × veces × días).
 - `fuente/v8622_pesar_comida.js` (8.6.22, ya no va en el index desde 8.6.26; reemplazado por v8633, **solo app de Jaider**; la libre lo trae apagado por `MP_PUBLICA`/`V88_APP`; justo
   antes de `initV7();`, después de v8619): Comida → «⚖️ Pesar comida» (ventana `#v8622`, role=dialog para que v88 la cierre con
   volver). La primera vez fija `data.settings.nutritionGoals` en 2400 kcal / 140 g (copia anterior en `settings.v8622.prev`).

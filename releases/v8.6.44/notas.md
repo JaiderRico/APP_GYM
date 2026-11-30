@@ -1,0 +1,2 @@
+- Caminatas fijas: «Veces al día» para las rutas que haces dos veces.
+- Cada caminata muestra km, minutos, calorías y los km de la semana.

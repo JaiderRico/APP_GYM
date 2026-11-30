@@ -10,6 +10,12 @@
       ['Metro → Gym','Metro','Gym',[1,2,4,5]],['Gym → Casa','Gym','Casa',[1,2,3,4,5,6,7]],['Casa → Gym','Casa','Gym',[3,6,7]]];
     const v8643Url=(a,b)=>`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(a)}&destination=${encodeURIComponent(b)}&travelmode=walking`;
     const v8643Open=(a,b)=>{try{hypOpenUrl(v8643Url(a,b))}catch{try{window.open(v8643Url(a,b),'_blank')}catch{}}};
+    // 8.6.44: veces al día (r.times, por defecto 1): la misma caminata hecha 2 veces cuenta doble en el gasto.
+    const v8643T=r=>Math.max(1,Math.min(6,Math.round(Number(r?.times)||1)));
+    const _d8643=v8637Day;
+    v8637Day=function(d){const D=_d8643.apply(this,arguments);try{const c=v8637Cfg();let fk=0;
+      for(const f of D.fixed){const t=v8643T(c.routes.find(x=>x.id===f.id));f.times=t;if(t>1){f.kcal*=t;f.min*=t;if(t>1&&!/×/.test(f.name))f.name+=` ×${t}`}fk+=f.kcal}
+      D.tdee=Math.round(D.tdee+fk-D.fk);D.fk=fk}catch(e){console.error(e)}return D};
     const _fh8643=v8637FixedHtml;
     v8637FixedHtml=function(){
       let h=_fh8643.apply(this,arguments);const c=v8637Cfg();
@@ -21,12 +27,18 @@
           const r=v8637Edit&&v8637Edit!=='new'?c.routes.find(x=>x.id===v8637Edit):null;
           nm.insertAdjacentHTML('afterend',`<div class="field"><label for="v8643From">Desde</label><input id="v8643From" maxlength="80" placeholder="Ej.: Estación Acevedo" value="${esc(r?.from||'')}"></div>
             <div class="field"><label for="v8643To">Hasta</label><input id="v8643To" maxlength="80" placeholder="Ej.: Prebel El Poblado" value="${esc(r?.to||'')}"></div>`);
+          box.querySelector('#v8637Km')?.closest('.field')?.insertAdjacentHTML('afterend',`<div class="field"><label for="v8643Times">Veces al día</label><input id="v8643Times" type="number" min="1" max="6" inputmode="numeric" value="${v8643T(r)}"></div>`);
           box.querySelector('.v8637-days')?.insertAdjacentHTML('beforebegin',`<button type="button" class="secondary" data-v8643-maps style="width:100%;margin:8px 0 2px">🗺️ Ver distancia en Maps (a pie)</button><p class="small" style="margin:2px 0 6px">Escribe Desde y Hasta como los buscarías en Maps; abre la ruta a pie y copias los km en «Distancia». Con los km ya cuenta (a paso normal) aunque no tenga minutos.</p>`);
         }
         // Lista: botón 🗺️ en las que tienen Desde/Hasta, y «min estimados»
         box.querySelectorAll('[data-v8637-edit]').forEach(b=>{const r=c.routes.find(x=>x.id===b.dataset.v8637Edit);if(!r)return;
+          const t=v8643T(r),rt=b.closest('.v8637-route'),st=rt?.querySelector('strong'),sm=rt?.querySelector('.small');
+          if(t>1&&st)st.insertAdjacentHTML('beforeend',` <span class="v8643-x">×${t} al día</span>`);
+          if(sm&&Number(r.min)>0){
+            const mn=Number(r.min),kmh=v8637RouteKmh(r),km=Number(r.km)>0?Number(r.km):kmh*mn/60,k=v8637WalkNet(kmh,0,mn,v8637KgOn(today())),dd=(r.days||[]).length;
+            sm.innerHTML=`<b>${v8637N(km)} km</b>${Number(r.km)>0?'':' (aprox.)'} · ${r.minEst?'≈':''}${mn} min · ≈${k} kcal${t>1?` cada vez (${k*t} al día)`:''} · ${(r.days||[]).map(i=>V8637_DL[i]).join(' ')||'ningún día'}${dd?`<br>${v8637N(Math.round(km*t*dd*10)/10)} km a la semana${t>1||dd>1?` (${v8637N(km)} × ${t>1?`${t} × `:''}${dd} día${dd===1?'':'s'})`:''}`:''}`;
+          }
           if(r.from&&r.to)b.insertAdjacentHTML('beforebegin',`<button type="button" class="secondary mini" data-v8643-go="${esc(r.id)}" aria-label="Ver en Maps">🗺️</button>`);
-          if(r.minEst){const s=b.closest('.v8637-route')?.querySelector('.small');if(s)s.innerHTML=s.innerHTML.replace(/(\d+) min/,'≈$1 min (por los km)')}
           if(!(Number(r.min)>0)&&!(Number(r.km)>0)){const s=b.closest('.v8637-route')?.querySelector('.small');if(s)s.innerHTML=s.innerHTML.replace('falta medirla','falta medirla o poner los km')}});
         const miss=V8643_MIAS.filter(m=>!c.routes.some(r=>r.name===m[0]));
         if(!v8637Edit&&miss.length)box.querySelector('#v8637Fixed')?.insertAdjacentHTML('beforeend',`<button type="button" class="primary" data-v8643-mias style="width:100%;margin-top:8px">＋ Crear mis caminatas (metro y gym)</button><p class="small" style="margin:4px 0 0">${miss.map(m=>esc(m[0])).join(' · ')}</p>`);
@@ -44,9 +56,9 @@
         for(const [name,from,to,days] of V8643_MIAS)if(!c.routes.some(r=>r.name===name)){c.routes.push({id:'r'+uid(),name,from,to,min:'',km:'',days,since:s,samples:[]});n++}
         v8637Changed(`Listo: ${n} caminata${n===1?'':'s'}. Con ✏️ pon en Desde/Hasta tu estación y tu gym, y saca los km con 🗺️.`);return}
       if(t.closest('[data-v8637-save]')){
-        const id=v8637Edit,oldMin=id&&id!=='new'?Number(v8637Cfg().routes.find(x=>x.id===id)?.min)||0:0,from=($('#v8643From')?.value||'').trim(),to=($('#v8643To')?.value||'').trim(),before=v8637Cfg().routes.length;
+        const times=Math.max(1,Math.min(6,Math.round(Number($('#v8643Times')?.value)||1))),id=v8637Edit,oldMin=id&&id!=='new'?Number(v8637Cfg().routes.find(x=>x.id===id)?.min)||0:0,from=($('#v8643From')?.value||'').trim(),to=($('#v8643To')?.value||'').trim(),before=v8637Cfg().routes.length;
         setTimeout(()=>{try{const c=v8637Cfg(),r=id==='new'?(c.routes.length>before?c.routes[c.routes.length-1]:null):c.routes.find(x=>x.id===id);if(!r)return;
-          r.from=from;r.to=to;
+          r.from=from;r.to=to;r.times=times;
           const est=()=>{r.min=Math.max(1,Math.round(Number(r.km)/5*60));r.minEst=true;r.samples=[]};
           if(!(Number(r.min)>0)&&Number(r.km)>0)est();
           else if(r.minEst&&Number(r.min)!==oldMin)delete r.minEst;
@@ -55,4 +67,5 @@
       }
       if(t.closest('[data-v8637-stop]')){const c=v8637Cfg(),id=c.meas?.id;setTimeout(()=>{const r=v8637Cfg().routes.find(x=>x.id===id);if(r&&r.minEst){delete r.minEst;persist(true);v8637RenderFixed()}},0)}
     },true);
+    document.head.insertAdjacentHTML('beforeend','<style id="v8643css">.v8643-x{font-size:12px;font-weight:700;color:var(--green);margin-left:4px}</style>');
   }
