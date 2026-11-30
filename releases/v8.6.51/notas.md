@@ -1,0 +1,1 @@
+- Snacks pequeños de porción fija (máx. ~100 g de fruta, una gelatina…).

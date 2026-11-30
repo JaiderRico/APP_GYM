@@ -279,6 +279,8 @@ vale solo cuando Jaider las vuelva a activar.
   8.6.50: «Por registrar» (`.pend-card`): almuerzo en casa, snack (se agrega su fila) y cena muestran el plato del plan de ese día
   con gramos (`v8641PendRows`), «✓ Lo comí» (`data-v8641-ate`, guarda comida pesada con `plan:id`), «⚖️ Pesar» (`data-v8641-pz`)
   y «Otra cosa» (el `data-meal-tab` de siempre).
+  8.6.51: snacks con porción fija `fixed {alimento:g}` (máx. ~100 g de fruta, gelatina 120 g…), `v8641Fixed(id)`; no se escalan.
+  En días futuros la cena recibe lo que el snack no usa de su 10 % (`v8641Plan`). Pesar de snack abre con esas cantidades (manual).
 - `fuente/v8642_peso_chequeo.js` (8.6.42, **solo app de Jaider**; justo antes de `initV7();`, al final, después de v8641):
   mini lista de chequeo del peso (`#v8642`, debajo de `.weight-entry`): «🌅 En ayunas» y «🚽 Ya fui al baño». Escucha en captura
   el clic de `#saveWeight`: si falta alguna, avisa y pide «Guardar igual» (`data-v8642-force`). Guarda `cond {ayunas,bano}` en

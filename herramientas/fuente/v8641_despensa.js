@@ -72,16 +72,18 @@
     }catch(e){console.error(e)}
 
     // 8.6.47: snacks (10 % del día). Platos aparte de las cenas; v8641Dish busca en los dos.
-    // 8.6.49: snacks baratos y sin yogur griego (la proteína va en las comidas con carne)
+    // 8.6.51: snacks pequeños con porción fija (máx. ~100 g de fruta, 1 gelatina…), no se escalan a un % del día; lo que el
+    // snack no usa del 10 % pasa a la cena en el plan. fixed = {id: gramos}.
     const V8641_SNACKS=[
-      {id:'s_uvas',n:'Uvas',foods:['uvas'],why:'Fruta barata para el antojo de dulce.'},
-      {id:'s_gelatina',n:'Gelatina con banano',foods:['gelatina','banano'],why:'La gelatina casi no suma; el banano da la energía.'},
-      {id:'s_banano',n:'Banano con mantequilla de maní',foods:['banano','mani'],why:'Energía rápida antes del gym.'},
-      {id:'s_manzana',n:'Manzana con queso campesino',foods:['manzana','queso'],why:'Crocante y barato.'},
-      {id:'s_huevos',n:'Huevos cocidos con pan',foods:['huevo','pan'],why:'Fácil de llevar.'},
-      {id:'s_avena',n:'Avena con leche y banano',foods:['avena','leche','banano'],why:'Caliente y llenadora para la noche.'},
-      {id:'s_mandarina',n:'Mandarinas',foods:['mandarina'],why:'Fruta de temporada, barata.'}];
-    const v8641Dish=id=>V8641_SNACKS.find(x=>x.id===id)||v8633Cena(id);
+      {id:'s_uvas',n:'Uvas (un puñado)',foods:['uvas'],fixed:{uvas:100},why:'Algo dulce y pequeño.'},
+      {id:'s_gelatina',n:'Gelatina',foods:['gelatina'],fixed:{gelatina:120},why:'Casi no suma calorías.'},
+      {id:'s_gelauvas',n:'Gelatina con unas uvas',foods:['gelatina','uvas'],fixed:{gelatina:120,uvas:50},why:'Dulce y liviano.'},
+      {id:'s_banano',n:'Medio banano',foods:['banano'],fixed:{banano:60},why:'Energía rápida antes del gym.'},
+      {id:'s_manzana',n:'Manzana pequeña',foods:['manzana'],fixed:{manzana:100},why:'Crocante y llena.'},
+      {id:'s_mandarina',n:'Una mandarina',foods:['mandarina'],fixed:{mandarina:90},why:'Fruta de temporada, barata.'},
+      {id:'s_huevos',n:'Un huevo cocido',foods:['huevo'],fixed:{huevo:50},why:'Un poquito de proteína y te llena.'}];
+    const v8641Dish=id=>V8641_SNACKS.find(x=>x.id===id)||(String(id).startsWith('s_')?V8641_SNACKS[0]:v8633Cena(id));
+    function v8641Fixed(id){const C=v8641Dish(id);let k=0,p=0;const rows=Object.entries(C.fixed||{}).filter(([f])=>v8633Food(f)).map(([f,g])=>{const o=v8633Of(v8633Food(f),g);k+=o.k;p+=o.p;return {id:f,g,manual:true}});return {rows,k:Math.round(k),p:Math.round(p)}}
     const v8641Pool=type=>type==='snack'?V8641_SNACKS.map(x=>x.id):V8633_CENAS.map(x=>x.id).filter(x=>x!=='caldo');
     const V8641_TL={almuerzo:['☀️','Almuerzo','a'],snack:['🍎','Snack','s'],cena:['🌙','Cena','c']};
     const V8641_GRP=[
@@ -131,7 +133,14 @@
       return out;
     }
     function v8641Plan(s){
-      if(s.type==='cena')return v8633CenaPlan(s.id,s.date);
+      if(s.type==='snack')return v8641Fixed(s.id);
+      if(s.type==='cena'){
+        const sn=s.date>today()&&v8641Cfg().home[s.day]?.s?v8641Slots().find(x=>x.date===s.date&&x.type==='snack'):null;
+        if(!sn)return v8633CenaPlan(s.id,s.date);
+        // en días que vienen, la cena se queda con lo que el snack pequeño no usa de su 10 %
+        const G=goals(),K=G.kcal||v8633Calc().kcal,P=G.protein||v8633Calc().protein,F=v8641Fixed(sn.id);
+        return v8633PlanRows(v8633Cena(s.id).foods.map(id=>({id,g:0})),{k:Math.round(K*.3+Math.max(0,K*.1-F.k)),p:Math.round(P*.3+Math.max(0,P*.1-F.p))});
+      }
       const C=v8641Dish(s.id),G=goals(),K=G.kcal||v8633Calc().kcal,P=G.protein||v8633Calc().protein,sh=s.type==='snack'?.1:.35;
       const B=s.date<=today()?v8633Budget(s.type,s.date):{k:Math.round(K*sh),p:Math.round(P*sh)};
       return v8633PlanRows(C.foods.map(id=>({id,g:0})),B);
@@ -189,7 +198,7 @@
         const rec=full&&V8635_REC[s.id]?`<div class="v8635-wr"><details class="v8633-why v8635"><summary>👨‍🍳 Receta</summary><div><ol>${V8635_REC[s.id](G).map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div></details></div>`:'';
         return `<div class="v8633-wd${s.date===t?' hoy':''}${s.date<t?' past':''}${first?'':' v8641-cont'}"><div class="dn">${first?`${DAY_SHORT[s.day]}<small>${s.date.slice(8)}</small>`:''}</div><div class="ds"><span class="v8641-tp ${TL[2]}">${TL[0]} ${TL[1]}</span><b>${esc(C.n)}</b><small>~${R.k} kcal · ${R.p} g prot</small>${v8641Tip(m,full)}${full?`<small class="gr">${gr}</small><small class="wy">${esc(C.why)}</small>`:''}</div>
           <div class="bt"><button class="secondary" ${al?`data-v8641-aswap="${s.day}:${s.type}"`:`data-v8633-wswap="${s.day}"`} aria-label="Cambiar">🔄</button><button class="secondary" ${al?`data-v8641-apesar="${s.day}:${s.type}"`:`data-v8633-wpesar="${s.day}"`} aria-label="Pesar">⚖️</button></div>${rec}</div>`}).join('');
-      return `${rows||'<p class="small">No marcaste comidas en casa esta semana.</p>'}${v8633Det('__wy','¿Por qué estas comidas?',`<p>Son platos baratos con lo que normalmente hay en casa. Cada uno trae una proteína, un carbohidrato y casi siempre verdura; los gramos salen del 35 % de tu meta del día en el almuerzo, 10 % en el snack y 30 % en la cena. Los días ya pasados o el de hoy se ajustan con lo que de verdad comiste.</p><p>Solo salen las comidas que haces en casa (las demás son del restaurante); se cambian en «🧺 Lo que tengo» → «🏠 Qué comidas hago en casa».</p>`)}
+      return `${rows||'<p class="small">No marcaste comidas en casa esta semana.</p>'}${v8633Det('__wy','¿Por qué estas comidas?',`<p>Son platos baratos con lo que normalmente hay en casa. Cada uno trae una proteína, un carbohidrato y casi siempre verdura; los gramos salen del 35 % de tu meta del día en el almuerzo y del 30 % en la cena; el snack es una porción pequeña fija y lo que no usa pasa a la cena. Los días ya pasados o el de hoy se ajustan con lo que de verdad comiste.</p><p>Solo salen las comidas que haces en casa (las demás son del restaurante); se cambian en «🧺 Lo que tengo» → «🏠 Qué comidas hago en casa».</p>`)}
         <div class="row v8633-act"><button class="secondary" data-v8633-wnew>🔀 Otra semana</button><button class="primary" data-v8633-wshop>🛒 Lista de compras</button></div>`;
     };
     // ---------- Lista de compras por grupos ----------
@@ -240,6 +249,7 @@
       if((b=t.closest('[data-v8641-apesar]'))){e.preventDefault();e.stopPropagation();
         const [dd,tp]=b.dataset.v8641Apesar.split(':'),day=Number(dd),sn=tp==='snack',L=sn?v8641Snack():v8641Lunch(),dt=addDaysStr(L.ws,day-1);$('#v8633w')?.remove();v8633Week=null;
         v8633Open(sn?'snack':'almuerzo',null,{date:dt,foods:v8641Dish(L.d[day]).foods,cena:sn?null:L.d[day]});
+        if(sn&&v8633St){v8633St.rows=v8641Fixed(L.d[day]).rows;v8633Render();return}
         if(v8633St){v8633St.restOff=true;v8633Recalc()}return}
       if((b=t.closest('[data-v8641-home]'))){e.preventDefault();e.stopPropagation();const [d,k]=b.dataset.v8641Home.split(':'),c=v8641Cfg();v8641Settle();
         const h=c.home[d]=c.home[d]||{a:false,c:true};h[k]=k==='c'?h.c===false:!h[k];persist(true);v8641Refresh();
@@ -349,7 +359,8 @@
     document.addEventListener('click',e=>{let b;
       if((b=e.target.closest?.('[data-v8641-ate]'))){e.preventDefault();e.stopPropagation();v8641Ate(b.dataset.v8641Ate);return}
       if((b=e.target.closest?.('[data-v8641-pz]'))){e.preventDefault();e.stopPropagation();const type=b.dataset.v8641Pz,d=typeof foodDate!=='undefined'?foodDate:today(),s=v8641SlotOn(d,type);if(!s)return;
-        v8633Open(type,null,{date:d,foods:v8641Dish(s.id).foods,cena:type==='snack'?null:s.id});if(type==='almuerzo'&&v8633St){v8633St.restOff=true;v8633Recalc()}return}
+        v8633Open(type,null,{date:d,foods:v8641Dish(s.id).foods,cena:type==='snack'?null:s.id});if(type==='almuerzo'&&v8633St){v8633St.restOff=true;v8633Recalc()}
+        if(type==='snack'&&v8633St){v8633St.rows=v8641Fixed(s.id).rows;v8633Render()}return}
     },true);
     // «Otra semana» también cambia los almuerzos que faltan
     const _wn8641=v8633WeekNew;
