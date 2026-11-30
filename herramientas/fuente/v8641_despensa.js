@@ -305,6 +305,7 @@
       // 8.6.49: una vez por semana arma la semana sola (lo que tiene + ahorro)
       try{const c9=v8641Cfg(),ws9=v8633WeekPlan().ws;if(c9.opt!==ws9){c9.opt=ws9;v8641Fit();persist(true)}}catch(e){console.error(e)}
       const r=_rf8641.apply(this,arguments);
+      try{v8641PendRows()}catch(e){console.error(e)}
       try{
         const host=$('#foodBody'),wk=host?.querySelector('details.v8633-wk');
         if(wk){const s=wk.querySelector('summary strong');if(s)s.textContent='🗓️ Comidas de la semana';
@@ -316,6 +317,40 @@
     };
     const _rw8641=v8633RenderWeek;
     v8633RenderWeek=function(){const r=_rw8641.apply(this,arguments);try{const h=$('#v8633w h2');if(h&&/Cenas de esta semana/.test(h.textContent))h.textContent='🗓️ Comidas de esta semana'}catch{}return r};
+    // 8.6.50: en «Por registrar» (Hoy) el almuerzo en casa, el snack y la cena muestran lo del plan de ese día con sus gramos:
+    // «✓ Lo comí» lo guarda como comida pesada (kcal y proteína) y «⚖️ Pesar» abre Pesar con ese plato. «Otra cosa» = registrar normal.
+    function v8641SlotOn(d,type){return v8641Slots().find(s=>s.date===d&&s.type===type)}
+    function v8641Pes(R){return R.rows.filter(r=>r.g>0&&v8633Food(r.id)).map(r=>{const f=v8633Food(r.id),o=v8633Of(f,r.g);return {id:r.id,n:f.n.replace(/\s*\(.*\)$/,''),g:Math.round(r.g),k:Math.round(o.k),p:Math.round(o.p*10)/10}})}
+    function v8641Ate(type){
+      const d=typeof foodDate!=='undefined'?foodDate:today(),s=v8641SlotOn(d,type);if(!s)return;
+      const pes=v8641Pes(v8641Plan(s));if(!pes.length)return;
+      const items=pes.map(x=>`${x.n} ${x.g} g`),k=pes.reduce((n,x)=>n+x.k,0),pr=Math.round(pes.reduce((n,x)=>n+x.p,0));
+      data.meals.push({id:uid(),date:d,type,items,text:items.join(', '),menu:false,protein:pr,kcal:k,pesada:pes,plan:s.id,createdAt:Date.now()});
+      v8633Cfg().last[type]=pes.map(x=>x.id);persist(true);try{renderFood()}catch{}try{renderToday()}catch{}
+      toast(`${MEAL_TYPES[type]} ✓ · ${k} kcal · ${pr} g de proteína`);
+    }
+    function v8641PendRows(){
+      const host=$('#foodBody'),d=typeof foodDate!=='undefined'?foodDate:today();if(!host)return;
+      // el snack no tiene fila propia en «Por registrar»: se agrega si está en el plan y aún no lo registra
+      const pc=host.querySelector('.pend-card');
+      if(pc&&!pc.querySelector('[data-meal-tab="snack"]')&&v8641SlotOn(d,'snack')&&!mealsOn(d).some(m=>m.type==='snack')){
+        const html=`<div class="pend-row"><div><div class="meal-tag">${esc(MEAL_TYPES.snack||'Snack')}</div><div class="small"></div></div><div class="pend-btns"><button class="secondary" data-meal-tab="snack">Otra cosa</button></div></div>`;
+        const cr=pc.querySelector('[data-meal-tab="cena"]')?.closest('.pend-row');if(cr)cr.insertAdjacentHTML('beforebegin',html);else pc.insertAdjacentHTML('beforeend',html)}
+      for(const type of ['almuerzo','snack','cena']){
+        const tab=host.querySelector(`.pend-card [data-meal-tab="${type}"]`),row=tab?.closest('.pend-row');if(!row||row.dataset.v8641)continue;
+        const s=v8641SlotOn(d,type);if(!s)continue;row.dataset.v8641=1;
+        const C=v8641Dish(s.id),R=v8641Plan(s),pes=v8641Pes(R);
+        const sm=row.querySelector('.small');if(sm)sm.innerHTML=`<b>${esc(C.n)}</b><br>${pes.map(x=>{const f=v8633Food(x.id);return `${x.g} g ${esc(x.n.toLowerCase())}${esc(v8633Units(f,x.g))}`}).join(' + ')}<br>~${R.k} kcal · ${R.p} g prot`;
+        row.querySelector(`[data-quick-confirm="${type}"]`)?.remove();
+        tab.textContent='Otra cosa';tab.classList.remove('primary');tab.classList.add('secondary');
+        tab.insertAdjacentHTML('beforebegin',`<button class="primary" data-v8641-ate="${type}">✓ Lo comí</button><button class="secondary" data-v8641-pz="${type}">⚖️ Pesar</button>`);
+      }
+    }
+    document.addEventListener('click',e=>{let b;
+      if((b=e.target.closest?.('[data-v8641-ate]'))){e.preventDefault();e.stopPropagation();v8641Ate(b.dataset.v8641Ate);return}
+      if((b=e.target.closest?.('[data-v8641-pz]'))){e.preventDefault();e.stopPropagation();const type=b.dataset.v8641Pz,d=typeof foodDate!=='undefined'?foodDate:today(),s=v8641SlotOn(d,type);if(!s)return;
+        v8633Open(type,null,{date:d,foods:v8641Dish(s.id).foods,cena:type==='snack'?null:s.id});if(type==='almuerzo'&&v8633St){v8633St.restOff=true;v8633Recalc()}return}
+    },true);
     // «Otra semana» también cambia los almuerzos que faltan
     const _wn8641=v8633WeekNew;
     v8633WeekNew=function(){const r=_wn8641.apply(this,arguments);try{const L=v8641Lunch(),t=today(),pool=V8633_CENAS.map(x=>x.id).filter(x=>x!=='caldo').sort(()=>Math.random()-.5);let i=0;for(const day of V8641_DAYS){if(addDaysStr(L.ws,day-1)<t)continue;L.d[day]=pool[i++%pool.length]}persist(true)}catch(e){console.error(e)}return r};

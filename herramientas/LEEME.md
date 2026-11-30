@@ -276,6 +276,9 @@ vale solo cuando Jaider las vuelva a activar.
   piernaarroz, molidapasta, molidacriolla, con REC). `v8641Ahorro` (al final de `v8641Fit`): almuerzos/cenas de hoy en adelante
   (menos caldo y snacks) con platos de carne por búsqueda local que minimiza paquetes de 500 g, desperdicio, carne que ya tiene
   sin usar y repeticiones (>2 o seguidas). `v8641Fit` corre solo una vez por semana (`settings.v8641.opt = ws`) al abrir Comida.
+  8.6.50: «Por registrar» (`.pend-card`): almuerzo en casa, snack (se agrega su fila) y cena muestran el plato del plan de ese día
+  con gramos (`v8641PendRows`), «✓ Lo comí» (`data-v8641-ate`, guarda comida pesada con `plan:id`), «⚖️ Pesar» (`data-v8641-pz`)
+  y «Otra cosa» (el `data-meal-tab` de siempre).
 - `fuente/v8642_peso_chequeo.js` (8.6.42, **solo app de Jaider**; justo antes de `initV7();`, al final, después de v8641):
   mini lista de chequeo del peso (`#v8642`, debajo de `.weight-entry`): «🌅 En ayunas» y «🚽 Ya fui al baño». Escucha en captura
   el clic de `#saveWeight`: si falta alguna, avisa y pide «Guardar igual» (`data-v8642-force`). Guarda `cond {ayunas,bano}` en

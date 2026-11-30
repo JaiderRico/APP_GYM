@@ -1,0 +1,1 @@
+- Por registrar muestra lo que te toca comer hoy según el plan de la semana.
