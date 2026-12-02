@@ -1,0 +1,2 @@
+- Lista de compras: marca cada cosa por separado con ✓ cuando la compres
+- ⇄ Compraste otra cosa: escribe qué compraste y las comidas de la semana lo usan en vez de lo que estaba
