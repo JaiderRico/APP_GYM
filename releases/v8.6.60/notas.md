@@ -1,0 +1,1 @@
+- Superseries: el descanso al terminar la vuelta es el más largo de sus ejercicios

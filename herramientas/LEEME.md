@@ -332,6 +332,10 @@ vale solo cuando Jaider las vuelva a activar.
   reescribía al empezar y al terminar cada entreno con el orden en que hizo los ejercicios y la semana siguiente cargaba ese.
   Subir/Bajar en el setup o «Hacer ahora» solo afectan esa sesión; para cambiar el orden fijo, editar la rutina.
   `data.settings.routineOrder` se deja en los datos (no se usa ni se borra).
+- `fuente/v8660_descanso_superserie.js` (8.6.60, **solo app de Jaider**; justo antes de `initV7();`, al final, después de v8659):
+  envuelve `restSeconds(name)`: si ese ejercicio del `draft` tiene `superset`, devuelve el **mayor** descanso de los miembros
+  no saltados de esa superserie (antes era el del último en terminar la vuelta, p. ej. 2 min de pantorrilla en vez de 4 de
+  prensa). Calentamientos siguen en 90 s. Sin claves de datos nuevas.
 - `fuente/v8622_pesar_comida.js` (8.6.22, ya no va en el index desde 8.6.26; reemplazado por v8633, **solo app de Jaider**; la libre lo trae apagado por `MP_PUBLICA`/`V88_APP`; justo
   antes de `initV7();`, después de v8619): Comida → «⚖️ Pesar comida» (ventana `#v8622`, role=dialog para que v88 la cierre con
   volver). La primera vez fija `data.settings.nutritionGoals` en 2400 kcal / 140 g (copia anterior en `settings.v8622.prev`).
