@@ -1,0 +1,1 @@
+- La rutina se carga en el orden que pusiste en tu rutina, no en el de la última vez que entrenaste

@@ -326,6 +326,12 @@ vale solo cuando Jaider las vuelva a activar.
   `<details>` dentro de `#v8637Fixed`; Desde/Hasta con `<datalist id=v8643PL>`. `v8643Addr(texto)` = dirección del lugar con ese
   nombre o el texto tal cual. «Guardar lugares» recalcula con `v8643CalcAll` los km de las caminatas que usan un lugar cambiado;
   renombrar un lugar renombra el from/to de sus caminatas.
+- `fuente/v8659_orden_rutina.js` (8.6.59, **solo app de Jaider**; justo antes de `initV7();`, al final, después de v8643):
+  al cargar una rutina manda **siempre el orden de la rutina** (`ROUTINES[día].items`, o sea Mis rutinas / Mi semana).
+  Reemplaza `orderByRoutine` (devuelve los items tal cual) y `saveRoutineOrder` (no hace nada): antes `routineOrder[día]` se
+  reescribía al empezar y al terminar cada entreno con el orden en que hizo los ejercicios y la semana siguiente cargaba ese.
+  Subir/Bajar en el setup o «Hacer ahora» solo afectan esa sesión; para cambiar el orden fijo, editar la rutina.
+  `data.settings.routineOrder` se deja en los datos (no se usa ni se borra).
 - `fuente/v8622_pesar_comida.js` (8.6.22, ya no va en el index desde 8.6.26; reemplazado por v8633, **solo app de Jaider**; la libre lo trae apagado por `MP_PUBLICA`/`V88_APP`; justo
   antes de `initV7();`, después de v8619): Comida → «⚖️ Pesar comida» (ventana `#v8622`, role=dialog para que v88 la cierre con
   volver). La primera vez fija `data.settings.nutritionGoals` en 2400 kcal / 140 g (copia anterior en `settings.v8622.prev`).
