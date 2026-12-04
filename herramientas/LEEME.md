@@ -362,6 +362,7 @@ vale solo cuando Jaider las vuelva a activar.
   entreno (ya pasó sin entreno guardado, o no está en el plan) → quita las rutas con Gym y agrega `auto_metro_casa` (copia de
   Casa→Metro). (4) Meta fija una vez (`settings.v8633.v8662fix`): modo manual, 2200 kcal / 150 g. (5) `papaaire` = 93 kcal,
   2,5 g prot por 100 g (sin aceite).
+- `fuente/v8663_calorias.js` (8.6.63, **solo app de Jaider**; justo antes de `initV7();`, después de v8662): corrige `V8633_DB` (arepa 150, platano 135, yuca 150 kcal/100 g) tras revisar con USDA y etiquetas colombianas. Si cambias un valor, hazlo aquí (o en un bloque nuevo) y avisa en Novedades.
 - `fuente/v8622_pesar_comida.js` (8.6.22, ya no va en el index desde 8.6.26; reemplazado por v8633, **solo app de Jaider**; la libre lo trae apagado por `MP_PUBLICA`/`V88_APP`; justo
   antes de `initV7();`, después de v8619): Comida → «⚖️ Pesar comida» (ventana `#v8622`, role=dialog para que v88 la cierre con
   volver). La primera vez fija `data.settings.nutritionGoals` en 2400 kcal / 140 g (copia anterior en `settings.v8622.prev`).

@@ -1,0 +1,1 @@
+- Calorías revisadas: arepa 150, plátano maduro horneado 135, yuca cocida 150 kcal por 100 g
