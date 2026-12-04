@@ -1,0 +1,4 @@
+- Comida: snack pequeño (aparta ~80 kcal, el resto a la cena); "tope" ahora dice "meta"
+- Festivos de Colombia y botón "No trabajo hoy": el almuerzo pasa a casa
+- El peso nuevo de una serie se queda en las series que faltan
+- Tiempos de ejecución sin botón, con margen (±10 s; ±30 s en ejercicios pesados)

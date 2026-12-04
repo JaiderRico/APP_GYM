@@ -336,6 +336,22 @@ vale solo cuando Jaider las vuelva a activar.
   envuelve `restSeconds(name)`: si ese ejercicio del `draft` tiene `superset`, devuelve el **mayor** descanso de los miembros
   no saltados de esa superserie (antes era el del último en terminar la vuelta, p. ej. 2 min de pantorrilla en vez de 4 de
   prensa). Calentamientos siguen en 90 s. Sin claves de datos nuevas.
+- `fuente/v8661_ajustes_comida_entreno.js` (8.6.61, **solo app de Jaider**; justo antes de `initV7();`, al final, después de v8660;
+  necesita v8633, v8637 y v8641; todo dentro de `if(V8661_ON)`): (1) **Snack pequeño**: envuelve `v8633Budget` y reemplaza
+  `v8633BudgetWhy`: mientras no hay snack registrado solo aparta `V8661_SNK.k`=80 kcal / 2 g (antes el 10 % del día) y el resto se
+  reparte entre las comidas grandes (25/35/30); el snack sugerido ≤ 120 kcal / 5 g. «Tope» → «meta» en los textos (v8633, v8637).
+  (2) **Días sin trabajo**: `settings.v8661.free {fecha:true|false}` (solo lo que cambió Jaider frente al festivo); festivos de
+  Colombia calculados (`v8661Fest`: fijos, ley Emiliani al lunes y Semana Santa; probado con 2026). `v8661Sync()` (al inicio de
+  `renderFood`) pone `settings.v8641.home[día].a=true` en los días libres de la semana y guarda el valor de siempre en
+  `settings.v8641.homeBase` (se restaura solo). Tarjeta `.v8661-free` («No trabajo hoy» / «Sí trabajo») bajo la de Pesar; `v8633Open`
+  envuelto: almuerzo en día libre abre con `restOff`. OJO: las funciones de v8641 están dentro de un `if` (bloque), por eso no se
+  envuelven desde fuera: se actúa sobre sus datos. (3) **Peso**: `carryLoadForward` envuelto: al terminar una serie normal, las
+  siguientes sin hacer ni tocar toman su carga/unidad (antes solo las vacías o `autoLoad`; las del último entreno quedaban fijas).
+  (4) **Tiempos sin botón**: `settings.v8637.noStart=true` (oculta «▶ Empiezo la serie»; marca `v8661ns`). `draftWorkout` guarda
+  `presentedAt`/`restStartedAt` en cada serie; `v8637SetTimes` (con el nombre del ejercicio vía WeakMap en `v8637Timing`): ejecución =
+  `completedAt − min(presentedAt, restStartedAt+descanso+pausas) − margen` (7 s; 30 s en prensa, peso muerto, press inclinado,
+  sentadilla, hack: `V8661_HEAVY`/`V8661_DELAY`); si da algo absurdo frente a la estimación por reps, usa la estimación; descanso =
+  descanso programado + margen. Series con marca «▶» o sin esos datos (entrenos viejos) siguen como antes.
 - `fuente/v8622_pesar_comida.js` (8.6.22, ya no va en el index desde 8.6.26; reemplazado por v8633, **solo app de Jaider**; la libre lo trae apagado por `MP_PUBLICA`/`V88_APP`; justo
   antes de `initV7();`, después de v8619): Comida → «⚖️ Pesar comida» (ventana `#v8622`, role=dialog para que v88 la cierre con
   volver). La primera vez fija `data.settings.nutritionGoals` en 2400 kcal / 140 g (copia anterior en `settings.v8622.prev`).

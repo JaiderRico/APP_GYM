@@ -1,7 +1,7 @@
   /* ===================== v8.6.33 · Comida vuelve: pesar, almuerzo del restaurante, el porqué y cenas de la semana ===================== */
   // Solo app de Jaider (la libre lo trae apagado por MP_PUBLICA/V88_APP). Va al final, justo antes de `initV7();` (después de v8630).
   // Jaider pidió volver a tener Comida con lo de «Pesar comida» (v8622, que se sacó en 8.6.26), pero que cada cantidad diga POR QUÉ
-  // (por qué ese tope de calorías, por qué esos gramos). Objetivo: grasa baja siempre mientras gana músculo (recomposición o
+  // (por qué esa meta de calorías, por qué esos gramos). Objetivo: grasa baja siempre mientras gana músculo (recomposición o
   // volumen limpio, nunca un superávit grande). v8626 se encarga de volver a mostrar la pestaña (data.settings.v8633food);
   // el bloqueo por no registrar (v940) sigue apagado y los recordatorios de comidas siguen como estaban.
   // (1) Metas: data.settings.v8633 = {mode:'recomp'|'limpio'|'manual', mine:{…}, last:{tipo:[ids]}, lunchRest, week, weekSeen, ow}.
@@ -123,7 +123,7 @@
   const v8633Of=(f,g)=>({k:f.k*g/100,p:f.p*g/100});
   const v8633N=x=>String(Math.round(x*10)/10).replace('.',',');
 
-  // ---------- Metas: por qué ese tope ----------
+  // ---------- Metas: por qué esa meta ----------
   function v8633Weights(){return [...(data.bodyWeights||[])].filter(w=>Number(w.kg)>0&&w.date).sort((a,b)=>a.date.localeCompare(b.date))}
   function v8633Calc(){
     const ws=v8633Weights(),last=ws[ws.length-1],W=Number(last?.kg)||V8633_BODY.kg,{h,age,act}=V8633_BODY;
@@ -166,7 +166,7 @@
       <div class="seg2 v8633-mode">${[['recomp','Recomposición'],['limpio','Volumen limpio'],['manual','Mis números']].map(([k,l])=>`<button type="button" class="${c.mode===k?'on':''}" data-v8633-mode="${k}">${l}</button>`).join('')}</div>
       <ol class="v8633-steps">
         <li><b>Lo que gastas en un día.</b> Con tu peso (${v8633N(C.W)} kg${C.hasW?`, del ${esc(C.wDate)}`:', estimado: registra tu peso en Cuerpo'}), 1,70 m y 20 años, la fórmula de Mifflin-St Jeor da <b>${C.bmr} kcal</b> solo por estar vivo. Por 6 entrenos de pesas a la semana se multiplica × 1,55 → <b>≈ ${C.tdee} kcal</b>. Ese es tu mantenimiento: comiendo eso, ni subes ni bajas.</li>
-        <li><b>Por qué ese tope.</b> El músculo crece despacio (unos 0,25–0,5 kg al mes con tu experiencia) y para eso no hace falta comer de más: lo que te comas por encima de lo que el músculo usa se guarda como grasa. Como quieres <b>grasa baja siempre</b>, ${C.mode==='limpio'?`en volumen limpio solo se pone un 5 % encima (${pct}) → <b>${C.kcal} kcal</b>: lo justo para construir sin engordar.`:`en recomposición se come un 10 % por debajo (${pct}) → <b>${C.kcal} kcal</b>: el cuerpo saca de la grasa lo que falta y el entreno pesado + la proteína alta le dicen que guarde y construya músculo.`} Pasarte de ese número muchos días = más grasa, no más músculo.</li>
+        <li><b>Por qué esa meta.</b> El músculo crece despacio (unos 0,25–0,5 kg al mes con tu experiencia) y para eso no hace falta comer de más: lo que te comas por encima de lo que el músculo usa se guarda como grasa. Como quieres <b>grasa baja siempre</b>, ${C.mode==='limpio'?`en volumen limpio solo se pone un 5 % encima (${pct}) → <b>${C.kcal} kcal</b>: lo justo para construir sin engordar.`:`en recomposición se come un 10 % por debajo (${pct}) → <b>${C.kcal} kcal</b>: el cuerpo saca de la grasa lo que falta y el entreno pesado + la proteína alta le dicen que guarde y construya músculo.`} Pasarte de ese número muchos días = más grasa, no más músculo.</li>
         <li><b>Proteína ${C.protein} g</b> = ${v8633N(C.pk)} g × ${v8633N(C.W)} kg. Los análisis que juntan muchos estudios ven que el beneficio para el músculo se aplana alrededor de 1,6 g/kg y llega hasta ~2,2 g/kg; ${C.mode==='limpio'?'comiendo un poco por encima del mantenimiento 1,8 g/kg es suficiente.':'comiendo por debajo del mantenimiento conviene el extremo alto (2,2) para no perder músculo.'}</li>
         <li><b>Grasa mínimo ${C.fat} g</b> (0,8 g por kg) para las hormonas; <b>carbohidratos ≈ ${C.carb} g</b>: todo lo demás, que es la energía para entrenar pesado.</li>
         <li><b>Repartido en el día:</b> desayuno 25 %, almuerzo 35 % (el del restaurante, que es el plato grande), snack 10 % y cena 30 %. Así cada comida trae ~${Math.round(C.protein*.3)} g de proteína (0,4–0,55 g/kg por comida, 3–4 veces al día, es lo que mejor aprovecha el músculo).</li>
@@ -196,9 +196,9 @@
   function v8633BudgetWhy(B){
     const by=B.ms.map(m=>`${esc(MEAL_TYPES[m.type]||m.type)} ${Math.round(Number(m.kcal)||B.K*(V8633_SPLIT[m.type]||10)/100)}${Number(m.kcal)>0?'':' (estimado)'}`).join(' · ');
     const sp=B.pend.map(t=>`${MEAL_TYPES[t]} ${V8633_SPLIT[t]} %`).join(' + ');
-    return `<p>Tu tope del día es <b>${B.K} kcal</b> y <b>${B.P} g</b> de proteína (abajo en «🧮 Por qué» está de dónde sale).</p>
+    return `<p>Tu meta del día es <b>${B.K} kcal</b> y <b>${B.P} g</b> de proteína (abajo en «🧮 Por qué» está de dónde sale).</p>
       <p>${B.ms.length?`Antes de esta comida ya llevas <b>${Math.round(B.usedK)} kcal</b> (${by}). Te quedan <b>${Math.round(B.remK)} kcal</b> y ${Math.round(B.remP)} g de proteína.`:`Aún no registras nada este día: tienes las <b>${B.K} kcal</b> completas.`}</p>
-      <p>Faltan: ${sp}. A ${esc((MEAL_TYPES[B.type]||'').toLowerCase())} le toca el ${Math.round(B.sh*100)} % de lo que queda → <b>${B.k} kcal · ${B.p} g</b>. Si comes más ahora, a lo que falta le toca menos (y al revés), para que el día cierre en tu tope.${B.cap?' Un snack no pasa del 15 % del día, para no quitarle a la cena.':''}</p>`;
+      <p>Faltan: ${sp}. A ${esc((MEAL_TYPES[B.type]||'').toLowerCase())} le toca el ${Math.round(B.sh*100)} % de lo que queda → <b>${B.k} kcal · ${B.p} g</b>. Si comes más ahora, a lo que falta le toca menos (y al revés), para que el día cierre en tu meta.${B.cap?' Un snack no pasa del 15 % del día, para no quitarle a la cena.':''}</p>`;
   }
   // Reparte gramos y dice por qué: verduras/grasas/fijos con su porción; proteínas hasta la proteína de la comida (máx. 60 % de
   // sus kcal); carbohidratos con lo que sobra. 3 pasadas: la proteína de los carbohidratos baja lo que deben poner las proteínas.
@@ -238,7 +238,7 @@
         r.why=`Esta comida debe darte ~${B.p} g de proteína${p0>=1||carbP>=1?` (${[p0>=1?`lo fijo ya pone ${Math.round(p0)} g`:'',carbP>=1?`los carbohidratos ~${Math.round(carbP)} g`:''].filter(Boolean).join(' y ')})`:''}. ${Ps.length>1?`Se reparte entre ${Ps.length} proteínas: `:''}${esc(f.n.replace(/\s*\(.*\)$/,''))} debe poner ~${Math.round(share)} g y tiene ${v8633N(f.p)} g por cada 100 g → ${Math.round(share)} ÷ ${String(Math.round(f.p)/100).replace('.',',')} ≈ ${raw} g.`
           +(cut?` Se deja en ${g} g${esc(v8633Units(f,g))} porque ${r.capK?'la proteína no debe pasar del 60 % de las calorías de esta comida (así queda espacio para el carbohidrato, que es tu energía)':`${f.mx} g es el máximo razonable por comida`}; lo que falta lo completan las otras comidas del día.`:f.ug?` Redondeado a${esc(v8633Units(f,g)).replace(' ≈','')}.`:'');
       }else if(f.r==='C'){
-        r.why=left>0?`Después de la proteína y lo fijo quedan ~${Math.round(left)} kcal de esta comida para carbohidratos${Cs.length>1?`, repartidas entre ${Cs.length}`:''}. ${esc(f.n.replace(/\s*\(.*\)$/,''))} tiene ${f.k} kcal por 100 g → ${Math.round(left/Cs.length)} ÷ ${String(f.k/100).replace(".",",")} ≈ ${r.f.ug?`${Math.round(left/Cs.length/(f.k/100))} g → redondeado a${esc(v8633Units(f,g)).replace(' ≈','')} (${g} g)`:g+' g'}. Es tu energía para entrenar; más que esto te saca del tope del día y lo que sobra se guarda como grasa.`
+        r.why=left>0?`Después de la proteína y lo fijo quedan ~${Math.round(left)} kcal de esta comida para carbohidratos${Cs.length>1?`, repartidas entre ${Cs.length}`:''}. ${esc(f.n.replace(/\s*\(.*\)$/,''))} tiene ${f.k} kcal por 100 g → ${Math.round(left/Cs.length)} ÷ ${String(f.k/100).replace(".",",")} ≈ ${r.f.ug?`${Math.round(left/Cs.length/(f.k/100))} g → redondeado a${esc(v8633Units(f,g)).replace(' ≈','')} (${g} g)`:g+' g'}. Es tu energía para entrenar; más que esto te saca de la meta del día y lo que sobra se guarda como grasa.`
           :`No quedan calorías para carbohidrato en esta comida: con lo demás ya llegas a lo que le toca. Si te quedas con hambre, sube la verdura o la ensalada.`;
       }
       delete r.capK;delete r.capM;delete r.gRaw;
@@ -300,7 +300,7 @@
     const over=T.k-B.k;
     if(over>B.k*.1&&carbs.length){
       const big=[...carbs].sort((a,b)=>b.k-a.k)[0];
-      tips.push(`⚖️ Así te pasas ~${over} kcal de lo que le toca al almuerzo. ${carbs.length>=2?`Tienes ${carbs.length} carbohidratos: deja uno — el que más pesa es <b>${esc(big.n)}</b> (~${big.k} kcal).`:`Deja la mitad de <b>${esc(big.n)}</b> (~${Math.round(big.k/2)} kcal menos).`} Si te lo comes igual, no pasa nada: la cena baja sola para que el día cierre en tu tope.`);
+      tips.push(`⚖️ Así te pasas ~${over} kcal de lo que le toca al almuerzo. ${carbs.length>=2?`Tienes ${carbs.length} carbohidratos: deja uno — el que más pesa es <b>${esc(big.n)}</b> (~${big.k} kcal).`:`Deja la mitad de <b>${esc(big.n)}</b> (~${Math.round(big.k/2)} kcal menos).`} Si te lo comes igual, no pasa nada: la cena baja sola para que el día cierre en tu meta.`);
     }else if(over>B.k*.1)tips.push(`⚖️ Te pasas ~${over} kcal de lo que le toca al almuerzo; la cena baja sola para compensar.`);
     if(T.L.some(x=>x.id==='jugo'))tips.push(`🥤 El jugo con azúcar son ~${T.L.find(x=>x.id==='jugo').k} kcal sin proteína. Con té o agua te las ahorras para la cena.`);
     if(T.L.some(x=>x.id==='postre'))tips.push(`🍮 El postre son ~${T.L.find(x=>x.id==='postre').k} kcal casi sin proteína: si lo comes, que sea de vez en cuando.`);
@@ -333,7 +333,7 @@
   function v8633RestAfter(S,T){
     const B=S.B||v8633Budget(S.type,S.date,S.editId),left=Math.round(B.remK-T.k),leftP=Math.round(B.remP-T.p);
     const pend=B.pend.filter(t=>t!==S.type);if(!pend.length)return '';
-    return `${Math.max(0,left)} kcal y ${Math.max(0,leftP)} g de proteína para ${pend.map(t=>MEAL_TYPES[t].toLowerCase()).join(', ')}`+(left<0?' — ya pasaste el tope del día; la cena debería ser liviana (proteína + ensalada).':'');
+    return `${Math.max(0,left)} kcal y ${Math.max(0,leftP)} g de proteína para ${pend.map(t=>MEAL_TYPES[t].toLowerCase()).join(', ')}`+(left<0?' — ya pasaste la meta del día; la cena debería ser liviana (proteína + ensalada).':'');
   }
   function v8633RestSave(){
     const S=v8633St;if(!S.rs.length){toast('Marca lo que comiste.');return}
@@ -520,7 +520,7 @@
       const d=typeof foodDate!=='undefined'?foodDate:today();
       const G=goals(),used=kcalOn(d),nt=d<=today()?autoMealType(d):'cena',rest=nt==='almuerzo'&&v8633Cfg().lunchRest!==false;
       const W=v8633WeekPlan(weekStartStr(d)),cena=v8633Cena(W.d[dayOf(d)]);
-      const html=`<div class="card v8633-card"><span class="ic">${rest?'🍽':'⚖️'}</span><div><b>${rest?'Almuerzo del restaurante':'Pesar comida'}</b><div class="small">Tope ${G.kcal||v8633Calc().kcal} kcal · llevas ${Math.round(used)}. ${rest?'Marca qué pediste y te digo cómo queda el día.':'Dime qué vas a comer y te digo cuánto servir y por qué.'}</div></div><button class="primary" data-v8633-open>${rest?'Elegir':'Pesar'}</button></div>
+      const html=`<div class="card v8633-card"><span class="ic">${rest?'🍽':'⚖️'}</span><div><b>${rest?'Almuerzo del restaurante':'Pesar comida'}</b><div class="small">Meta ${G.kcal||v8633Calc().kcal} kcal · llevas ${Math.round(used)}. ${rest?'Marca qué pediste y te digo cómo queda el día.':'Dime qué vas a comer y te digo cuánto servir y por qué.'}</div></div><button class="primary" data-v8633-open>${rest?'Elegir':'Pesar'}</button></div>
         <details class="card fold-card v8633-wk"${dayOf(today())===1&&d===today()?' open':''}><summary><strong>🗓️ Cena del ${esc(DAY_NAMES[dayOf(d)].toLowerCase())}</strong><span class="small">${esc(cena.n)}</span></summary>${v8633WeekHtml(false)}</details>
         ${v8633GoalWhyHtml()}`;
       const ref=host.querySelector('.goals-day')||host.querySelector('.goals-card');
