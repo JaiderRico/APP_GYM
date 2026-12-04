@@ -352,6 +352,16 @@ vale solo cuando Jaider las vuelva a activar.
   `completedAt − min(presentedAt, restStartedAt+descanso+pausas) − margen` (7 s; 30 s en prensa, peso muerto, press inclinado,
   sentadilla, hack: `V8661_HEAVY`/`V8661_DELAY`); si da algo absurdo frente a la estimación por reps, usa la estimación; descanso =
   descanso programado + margen. Series con marca «▶» o sin esos datos (entrenos viejos) siguen como antes.
+- `fuente/v8662_adapta_compras_caminatas.js` (8.6.62, **solo app de Jaider**; justo antes de `initV7();`, después de v8661; usa
+  `v8661Api.isFree` (var expuesta al final del bloque v8661)): (1) snack guardado sin kcal: dentro de `v8633Budget` se estima
+  (`v8662Est`: alimento por la primera palabra del nombre, cantidad «N g» / «N unidades» / porción normal; si no reconoce, 80 kcal)
+  y se restaura al salir (no se guarda). (2) «📅 Compras de la semana que viene»: `v8662NextHtml` corre `v8633WeekPlan` →
+  `v8641Fit` → la lista ORIGINAL (`_sh8662`, ¡no el envoltorio: se llamaba a sí mismo!) sobre copias de `settings.v8633/v8641`, con
+  `window.Date` falso (lunes siguiente) y `persist` apagado; todo se restaura en `finally`; quita botones (solo mirar).
+  (3) `v8637RoutesOn`: día libre → solo Casa→Gym/Gym→Casa si hay entreno (plan o guardado), si no ninguna; día de trabajo sin
+  entreno (ya pasó sin entreno guardado, o no está en el plan) → quita las rutas con Gym y agrega `auto_metro_casa` (copia de
+  Casa→Metro). (4) Meta fija una vez (`settings.v8633.v8662fix`): modo manual, 2200 kcal / 150 g. (5) `papaaire` = 93 kcal,
+  2,5 g prot por 100 g (sin aceite).
 - `fuente/v8622_pesar_comida.js` (8.6.22, ya no va en el index desde 8.6.26; reemplazado por v8633, **solo app de Jaider**; la libre lo trae apagado por `MP_PUBLICA`/`V88_APP`; justo
   antes de `initV7();`, después de v8619): Comida → «⚖️ Pesar comida» (ventana `#v8622`, role=dialog para que v88 la cierre con
   volver). La primera vez fija `data.settings.nutritionGoals` en 2400 kcal / 140 g (copia anterior en `settings.v8622.prev`).

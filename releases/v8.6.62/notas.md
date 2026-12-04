@@ -1,0 +1,5 @@
+- Papa en freidora de aire sin aceite: 93 kcal por 100 g (antes 125)
+- Meta fija: 2200 kcal y 150 g de proteína, camines o no
+- Snack anotado sin kcal se estima; la siguiente comida se ajusta
+- Compras de la semana que viene (vista previa)
+- Caminatas: días libres casa-gym; sin entreno, metro-casa

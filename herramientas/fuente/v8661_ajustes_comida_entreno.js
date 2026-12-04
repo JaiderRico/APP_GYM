@@ -171,4 +171,5 @@
         return {ex,rest:rest==null?null:Math.round(rest),meas:false,margin:heavy?30:10};
       }catch(e){console.error(e);return base}
     };
+    var v8661Api={isFree:v8661IsFree};
   }
