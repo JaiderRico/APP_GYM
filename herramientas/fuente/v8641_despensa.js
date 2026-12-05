@@ -165,9 +165,9 @@
       const c=v8641Cfg(),ws=v8633WeekPlan().ws,from=c.pan.at>ws?c.pan.at:ws,left={};
       c.pan.items.forEach(x=>{if(x.id){const k=v8641C(x.id);left[k]=(left[k]||0)+(Number(x.g)||0)}});
       const meals=v8641Slots().filter(s=>s.date>=from).map(s=>{
-        const R=v8641Plan(s),cov=[];
+        const R=v8641Plan(s),cov=[],dn=!!(window.v8666Done&&window.v8666Done(s));
         for(const r of R.rows){const f=v8633Food(r.id);if(!f||!(r.g>0))continue;
-          const k=v8641C(r.id),need=r.g*v8641F(r.id),take=Math.min(need,left[k]||0);left[k]=(left[k]||0)-take;
+          const k=v8641C(r.id),need=r.g*v8641F(r.id),take=dn?need:Math.min(need,left[k]||0);if(!dn)left[k]=(left[k]||0)-take;
           cov.push({id:r.id,role:f.r,g:r.g,need,take});}
         const main=cov.filter(x=>x.role==='P'||x.role==='C'||(s.type==='snack'&&x.role==='F'));
         const st=main.every(x=>x.take>=x.need*.9)?'ok':main.some(x=>x.take>0)?'half':'buy';
@@ -185,7 +185,7 @@
       const adj=c.adj;
       for(const day of V8641_DAYS){const date=addDaysStr(W0.ws,day-1);if(date<from||date>=wsNow)continue;const h=c.home[day]||{};
         const sl=[];if(h.a&&L0[day])sl.push({day,date,type:'almuerzo',id:L0[day]});if(h.s&&S0[day])sl.push({day,date,type:'snack',id:S0[day]});if(h.c!==false&&W0.d[day])sl.push({day,date,type:'cena',id:W0.d[day]});
-        for(const sx of sl){let rows;if(sx.type==='snack')rows=v8641Fixed(sx.id).rows;else{const A=adj&&adj.ws===W0.ws?(adj.m[sx.date+sx.type]||{}):{},M=(data.meals||[]).find(m=>m.date===sx.date&&m.type===sx.type&&m.pesada);
+        for(const sx of sl){if(window.v8666Done&&window.v8666Done(sx))continue;let rows;if(sx.type==='snack')rows=v8641Fixed(sx.id).rows;else{const A=adj&&adj.ws===W0.ws?(adj.m[sx.date+sx.type]||{}):{},M=(data.meals||[]).find(m=>m.date===sx.date&&m.type===sx.type&&m.pesada);
             rows=M?M.pesada:v8641Dish(sx.id).foods.map(id=>({id,g:A[id]||((v8633Food(id)?.dg)||150)}))}
           for(const r of rows){if(!(r.g>0))continue;const k=v8641C(r.id);if(left[k]!=null)left[k]=Math.max(0,left[k]-r.g*v8641F(r.id))}}}
       const seen={};c.pan.items=c.pan.items.map(x=>{if(!x.id)return x;const k=v8641C(x.id);if(seen[k])return null;seen[k]=1;return {...x,id:k,g:Math.round(left[k]||0)}}).filter(x=>x&&(!x.id||x.g>4));
@@ -194,6 +194,7 @@
     // v8633WeekPlan arma la semana nueva y borra la vieja: antes de eso se descuenta lo de la semana pasada.
     {const _wp8641=v8633WeekPlan;let busy=false;
       v8633WeekPlan=function(ws){try{const c=v8633Cfg(),w=ws||weekStartStr(today());if(!busy&&c.week?.ws&&c.week.ws<w&&w===weekStartStr(today())){busy=true;try{v8641SettleOldWeek()}finally{busy=false}}}catch(e){console.error(e)}return _wp8641.apply(this,arguments)}}
+    window.v8666Api={C:id=>v8641C(id),F:id=>v8641F(id),cfg:()=>v8641Cfg()};
     function v8641Settle(){
       const c=v8641Cfg(),t=today();if(c.pan.at>=t)return;
       const {left}=v8641AllocUntil(t);
@@ -202,7 +203,7 @@
     function v8641AllocUntil(t){
       const c=v8641Cfg(),ws=v8633WeekPlan().ws,from=c.pan.at>ws?c.pan.at:ws,left={};
       c.pan.items.forEach(x=>{if(x.id){const k=v8641C(x.id);left[k]=(left[k]||0)+(Number(x.g)||0)}});
-      for(const s of v8641Slots().filter(s=>s.date>=from&&s.date<t)){for(const r of v8641Plan(s).rows){if(!(r.g>0))continue;const k=v8641C(r.id);left[k]=Math.max(0,(left[k]||0)-r.g*v8641F(r.id))}
+      for(const s of v8641Slots().filter(s=>s.date>=from&&s.date<t&&!(window.v8666Done&&window.v8666Done(s)))){for(const r of v8641Plan(s).rows){if(!(r.g>0))continue;const k=v8641C(r.id);left[k]=Math.max(0,(left[k]||0)-r.g*v8641F(r.id))}
         if(s.type!=='snack'&&left.limon>0&&v8641Dish(s.id).foods.some(f=>f==='papacriolla'||v8641Grp(f)==='carnes'))left.limon=Math.max(0,left.limon-20)} // ½ limón por comida ácida
       return {left};
     }

@@ -371,6 +371,11 @@ vale solo cuando Jaider las vuelva a activar.
   quita «🔀 Otra semana» de `v8633WeekHtml`; plan de la semana que viene en `settings.v8664.next {ws,d,l}` (lo guarda la vista
   previa de v8662, que se editó para usar `window.v8664NextGet/NextSet/Start/Dishes`); botón `data-v8665-reroll`;
   `v8633WeekPlan` envuelto: al llegar esa semana adopta `next` (week, lw y `v8641.opt=ws` para que el ahorro no lo cambie).
+- `fuente/v8666_despensa_real.js` (8.6.66, **solo app de Jaider**; justo antes de `initV7();`, después de v8665): `v8666Sync()` (al
+  inicio de `renderFood`) descuenta de `settings.v8641.pan.items` los gramos reales de cada comida con `pesada` (fecha ≥ `pan.at`),
+  con `settings.v8666.ded {mealId:{date,type,k,sig}}` para ajustar ediciones y devolver lo borrado. `window.v8666Done(slot)`;
+  en v8641 (fuente e index) se editó: `window.v8666Api`, y `v8641AllocUntil`, `v8641SettleOldWeek` y `v8641Alloc` saltan
+  (o dan por cubiertos) los slots ya descontados.
 - `fuente/v8622_pesar_comida.js` (8.6.22, ya no va en el index desde 8.6.26; reemplazado por v8633, **solo app de Jaider**; la libre lo trae apagado por `MP_PUBLICA`/`V88_APP`; justo
   antes de `initV7();`, después de v8619): Comida → «⚖️ Pesar comida» (ventana `#v8622`, role=dialog para que v88 la cierre con
   volver). La primera vez fija `data.settings.nutritionGoals` en 2400 kcal / 140 g (copia anterior en `settings.v8622.prev`).
