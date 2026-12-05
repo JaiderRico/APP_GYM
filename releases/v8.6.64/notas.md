@@ -1,0 +1,2 @@
+- 7 platos nuevos (costilla, res, pescado, pollo con maduro, molida con yuca)
+- La semana evita repetir platos y carnes; verduras y ensalada cambian cada semana

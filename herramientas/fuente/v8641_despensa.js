@@ -278,7 +278,7 @@
     // 8.6.54: «Verduras» y «Ensalada» se desglosan en qué comprar: [nombre, parte, g por unidad (0 = por peso), unidad]
     const V8641_MIX={verduras:[['Zanahoria',.5,80,'zanahoria'],['Habichuela',.5,0]],ensalada:[['Tomate',.6,120,'tomate'],['Cebolla cabezona',.2,150,'cebolla'],['Repollo o lechuga',.2,0]]};
     function v8641MixHtml(id,g){
-      return V8641_MIX[id].map(([n,sh,uw,u])=>{const x=g*sh;const a=uw?`${Math.max(1,Math.round(x/uw))} ${u}${Math.max(1,Math.round(x/uw))===1?'':(/[aeiou]$/.test(u)?'s':'es')}`:x<=150?'un pedazo pequeño':`≈ ${Math.round(x/50)*50} g`;
+      return ((window.v8664Mix&&window.v8664Mix(id))||V8641_MIX[id]).map(([n,sh,uw,u])=>{const x=g*sh;const a=uw?`${Math.max(1,Math.round(x/uw))} ${u}${Math.max(1,Math.round(x/uw))===1?'':(/[aeiou]$/.test(u)?'s':'es')}`:x<=150?'un pedazo pequeño':`≈ ${Math.round(x/50)*50} g`;
         return `<div class="v8633-rr v8641-mix"><span>${esc(n)}</span><span>${esc(a)}</span></div>`}).join('');
     }
     // 8.6.58: en cada cosa de la lista «✓» (ya lo compré, solo eso) y «⇄» (compré otra cosa u otra cantidad)
@@ -428,6 +428,7 @@
         let C=0;const meats=new Set([...Object.keys(need),...Object.keys(have).filter(f=>v8641Grp(f)==='carnes'&&have[f]>0)]);
         for(const f of meats){const n=need[f]||0,h=have[f]||0,buy=Math.max(0,n-h),packs=buy>10?Math.ceil((buy-10)/500):0,waste=packs*500-buy,unused=Math.max(0,h-n);C+=packs*3+(packs?2:0)+waste/50+unused/60}
         const cnt={};pick.forEach((id,i)=>{if(!id){C+=20;return}cnt[id]=(cnt[id]||0)+1;if(i&&pick[i-1]===id)C+=1.5});for(const k in cnt)if(cnt[k]>2)C+=(cnt[k]-2)*4;
+        if(window.v8664Var)C+=window.v8664Var(pick,need);
         return C};
       let best=cost();
       for(let pass=0;pass<4;pass++){let imp=false;

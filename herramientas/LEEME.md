@@ -363,6 +363,10 @@ vale solo cuando Jaider las vuelva a activar.
   Casa→Metro). (4) Meta fija una vez (`settings.v8633.v8662fix`): modo manual, 2200 kcal / 150 g. (5) `papaaire` = 93 kcal,
   2,5 g prot por 100 g (sin aceite).
 - `fuente/v8663_calorias.js` (8.6.63, **solo app de Jaider**; justo antes de `initV7();`, después de v8662): corrige `V8633_DB` (arepa 150, platano 135, yuca 150 kcal/100 g) tras revisar con USDA y etiquetas colombianas. Si cambias un valor, hazlo aquí (o en un bloque nuevo) y avisa en Novedades.
+- `fuente/v8664_variedad.js` (8.6.64, **solo app de Jaider**; justo antes de `initV7();`, después de v8663): 7 platos nuevos en
+  `V8633_CENAS` con receta en `V8635_REC`; `window.v8664Var(pick,need)` (lo llama `v8641Ahorro` dentro de su `cost`: repetir plato
+  +3, menos de 3 carnes +5 c/u, platos de la semana anterior +2; historial en `settings.v8664.hist`); `window.v8664Mix(id)` (lo
+  lee `v8641MixHtml`: verduras/ensalada que rotan por semana). Esas dos llamadas se agregaron EN v8641 (fuente e index).
 - `fuente/v8622_pesar_comida.js` (8.6.22, ya no va en el index desde 8.6.26; reemplazado por v8633, **solo app de Jaider**; la libre lo trae apagado por `MP_PUBLICA`/`V88_APP`; justo
   antes de `initV7();`, después de v8619): Comida → «⚖️ Pesar comida» (ventana `#v8622`, role=dialog para que v88 la cierre con
   volver). La primera vez fija `data.settings.nutritionGoals` en 2400 kcal / 140 g (copia anterior en `settings.v8622.prev`).
