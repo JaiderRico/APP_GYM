@@ -48,14 +48,18 @@
         const fake=new RD(ws+'T12:00:00').getTime();
         window.Date=class extends RD{constructor(...a){if(a.length===0)super(fake);else super(...a)}static now(){return fake}};
         persist=function(){};
-        v8633WeekPlan();v8641Fit();
-        html=_sh8662();
+        const sv=window.v8664NextGet?window.v8664NextGet(ws):null;
+        if(sv){data.settings.v8633.week={ws,d:{...sv.d}};data.settings.v8641.lw={ws,d:{...sv.l}};data.settings.v8641.opt=ws}
+        else if(window.v8664Start)window.v8664Start(ws);
+        v8633WeekPlan();if(!sv)v8641Fit();
+        if(!sv&&window.v8664NextSet)window.v8664NextSet(ws,data.settings.v8633.week.d,data.settings.v8641.lw?.d||{});
+        html=(window.v8664Dishes?window.v8664Dishes(ws):'')+_sh8662();
       }catch(e){console.error(e);html='<p class="small">No pude armar la lista de la semana que viene. Inténtalo el lunes.</p>'}
-      finally{window.Date=RD;persist=rp;data.settings.v8633=s33;data.settings.v8641=s41}
+      finally{window.Date=RD;persist=rp;data.settings.v8633=s33;data.settings.v8641=s41;try{persist(true)}catch{}}
       const box=document.createElement('div');box.innerHTML=html;
-      box.querySelectorAll('.v8641-ib,.v8641-swf,[data-v8641-bought],.v8641-hx').forEach(x=>x.remove());
+      box.querySelectorAll('.v8641-ib,.v8641-swf,[data-v8641-bought],.v8641-hx').forEach(x=>{if(!x.closest('.v8664-nd'))x.remove()});
       box.querySelectorAll('p.small').forEach(x=>{if(/✓ = ya compré|que quedan esta semana|📦 Todo va/.test(x.textContent))x.remove()});
-      return `<p class="small">📅 Vista previa de la semana del ${esc(ws.slice(8))}/${esc(ws.slice(5,7))}: lo que habría que comprar para las comidas en casa de esa semana, descontando lo que te sobra de esta. Es solo para mirar; el lunes se arma igual (puede cambiar si cambias platos antes).</p>${box.innerHTML}`;
+      return `<p class="small">📅 Vista previa de la semana del ${esc(ws.slice(8))}/${esc(ws.slice(5,7))}: lo que habría que comprar para las comidas en casa de esa semana, descontando lo que te sobra de esta. Si no te gustan los platos, toca «🔀 Cambiar platos de esa semana»: el lunes la semana arranca con lo que quede aquí.</p>${box.innerHTML}`;
     }
     const _sh8662=v8633ShopHtml;
     v8633ShopHtml=function(){

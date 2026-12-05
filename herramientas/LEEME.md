@@ -367,6 +367,10 @@ vale solo cuando Jaider las vuelva a activar.
   `V8633_CENAS` con receta en `V8635_REC`; `window.v8664Var(pick,need)` (lo llama `v8641Ahorro` dentro de su `cost`: repetir plato
   +3, menos de 3 carnes +5 c/u, platos de la semana anterior +2; historial en `settings.v8664.hist`); `window.v8664Mix(id)` (lo
   lee `v8641MixHtml`: verduras/ensalada que rotan por semana). Esas dos llamadas se agregaron EN v8641 (fuente e index).
+- `fuente/v8665_semana_siguiente.js` (8.6.65, **solo app de Jaider**; justo antes de `initV7();`, después de v8664): 10 platos más;
+  quita «🔀 Otra semana» de `v8633WeekHtml`; plan de la semana que viene en `settings.v8664.next {ws,d,l}` (lo guarda la vista
+  previa de v8662, que se editó para usar `window.v8664NextGet/NextSet/Start/Dishes`); botón `data-v8665-reroll`;
+  `v8633WeekPlan` envuelto: al llegar esa semana adopta `next` (week, lw y `v8641.opt=ws` para que el ahorro no lo cambie).
 - `fuente/v8622_pesar_comida.js` (8.6.22, ya no va en el index desde 8.6.26; reemplazado por v8633, **solo app de Jaider**; la libre lo trae apagado por `MP_PUBLICA`/`V88_APP`; justo
   antes de `initV7();`, después de v8619): Comida → «⚖️ Pesar comida» (ventana `#v8622`, role=dialog para que v88 la cierre con
   volver). La primera vez fija `data.settings.nutritionGoals` en 2400 kcal / 140 g (copia anterior en `settings.v8622.prev`).

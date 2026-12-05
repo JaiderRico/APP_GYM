@@ -1,0 +1,2 @@
+- 10 platos nuevos
+- La semana actual ya no se cambia entera; los platos de la semana que viene se ven y se cambian en su lista de compras
