@@ -1,0 +1,1 @@
+- La semana que viene no repite platos, máximo 2 veces la misma carne y siempre trae res
