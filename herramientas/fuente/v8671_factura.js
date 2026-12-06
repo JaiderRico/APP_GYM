@@ -4,18 +4,45 @@
   // En «🧺 Lo que tengo»: «🧾 Leer la factura (foto)». La IA pasa la factura a {items:[{nombre,cantidad,unidad,factura}]} (solo comida);
   // cada línea se reconoce con v8641Parse y queda en una lista para revisar (marcar, nombre, gramos: lo que pesó en la casa).
   // «Sumar a lo que ya tengo» o «Poner esta cantidad (ya pesé todo)»; guarda en settings.v8641.pan.items igual que ＋.
-  // Estado de la revisión solo en memoria (v8671R); no hay claves de datos nuevas.
+  // Estado de la revisión solo en memoria.
+  // 8.6.72: (a) aprende de las correcciones: si cambia el nombre que leyó la IA, guarda settings.v8671.alias {clave del texto de la
+  //     factura: nombre} y la próxima factura lo usa solo (máx. 200). (b) «mitad verde mitad maduro» (o «2 maduros y 2 verdes») se
+  //     guarda como dos cosas: plátano maduro y plátano verde (al guardar la factura, con ＋ y lo que ya estaba en «Lo que tengo»).
+  //     (c) El prompt conoce las facturas con columnas # CÓD DESCRIPCIÓN U.M CANT TOTAL (WS = pesado en kilos; TOTAL es plata).
   if(V8661_ON){
     let R=null; // {items:[{t,g,inc,f}], mode:'add'|'set', busy, msg}
     const A=()=>window.v8666Api;
     const num=x=>{const n=Number(String(x??'').replace(',','.'));return isFinite(n)?n:0};
     function match(t,g){try{const P=A().Parse(`${g>0?Math.round(g):100} g de ${t}`);return P.err?null:P.id}catch{return null}}
+    const cfg71=()=>{const c=data.settings.v8671=data.settings.v8671||{};c.alias=c.alias&&typeof c.alias==='object'?c.alias:{};return c};
+    const fkey=f=>A().Norm(f).replace(/^\s*\d+\s*/,'').replace(/[0-9]+([.,][0-9]+)?/g,' ').replace(/\b(kilos?|kg|kl|ws|und|un|gr|lb)\b/g,' ').replace(/[^a-z ñ]/g,' ').replace(/\s+/g,' ').trim();
+    // «mitad verde mitad maduro», «2 maduros y 2 verdes» → [{t,g},{t,g}]
+    function splitMix(t,g){
+      const n=A().Norm(t);if(!(/platano|patacon/.test(n)&&/verde/.test(n)&&/madur/.test(n))||!(g>0))return null;
+      const cm=n.match(/(\d+)\s*(?:platanos?\s*)?madur/),cv=n.match(/(\d+)\s*(?:platanos?\s*)?verde/);
+      const fm=cm&&cv?Number(cm[1])/(Number(cm[1])+Number(cv[1])):.5,gm=Math.round(g*fm);
+      return [{t:'Plátano maduro',g:gm},{t:'Plátano verde',g:Math.round(g-gm)}];
+    }
+    window.v8671Split=splitMix;
+    // Guarda un renglón en «Lo que tengo» (como el ＋). mode 'set' reemplaza la cantidad la primera vez que ve ese alimento.
+    function addPan(t,g,mode,seen){
+      const api=A(),cfg=api.cfg(),P=api.Parse(`${g} g de ${t}`),id=!P.err&&P.id?api.C(P.id):null;
+      const it=id?cfg.pan.items.find(y=>y.id===id):cfg.pan.items.find(y=>!y.id&&api.Norm(y.t)===api.Norm(t));
+      const key=id||('t:'+api.Norm(t));
+      if(it){if(mode==='set'&&!seen.has(key))it.g=g;else it.g=Math.round(it.g+g);
+        // verduras/ensalada juntan varias cosas en un solo renglón: se guardan los nombres (v8670 los usa primero)
+        if((id==='ensalada'||id==='verduras')&&!api.Norm(it.t).includes(api.Norm(t)))it.t=`${it.t}, ${t.toLowerCase()}`}
+      else cfg.pan.items.push({t,id,g});
+      seen.add(key);return id;
+    }
     function lineToItem(x){
       const name=String(x.nombre||x.name||'').trim();if(!name)return null;
       const n=num(x.cantidad),u=String(x.unidad||'').toLowerCase();let g=0;
       if(/^k/.test(u))g=n*1000;else if(/^g/.test(u))g=n;else if(/^(l|lb|libra)/.test(u))g=n*500;
       else if(n>0){try{const P=A().Parse(`${n} ${name}`);if(!P.err)g=P.g}catch{}}
-      return {t:name.charAt(0).toUpperCase()+name.slice(1),g:Math.round(g),inc:true,f:String(x.factura||'').slice(0,60),n:/^(k|g|l)/.test(u)?0:n};
+      const f=String(x.factura||'').slice(0,60);let t=name.charAt(0).toUpperCase()+name.slice(1);
+      try{const al=cfg71().alias[fkey(f)];if(f&&al)t=al}catch{}
+      return {t,t0:t,g:Math.round(g),inc:true,f,n:/^(k|g|l)/.test(u)?0:n};
     }
     function boxHtml(){
       let h=`<div class="v8671" style="margin:10px 0 4px"><label class="secondary filebtn" style="display:block;text-align:center">🧾 Leer la factura (foto)<input type="file" accept="image/*" data-v8671-file hidden></label>`;
@@ -49,7 +76,8 @@ Reglas:
 - Si la línea trae peso (KG, KL, GR, LB o un número con decimales que es el peso), usa ese peso: "cantidad" y "unidad" (kg, g o lb).
 - Si es un empaque con contenido (ej. "ARROZ 1000G", "x500g", "LENTEJA 500 GR") y lleva varias unidades, cantidad = unidades × contenido, en g.
 - Si solo dice unidades (ej. 2 UN de pimentón, 30 huevos), usa "und" con el número de unidades.
-- "factura": el texto de la línea tal como se lee.
+- "factura": el texto de la DESCRIPCIÓN tal como se lee (sin código, cantidad ni total).
+- Facturas con columnas "# CÓD DESCRIPCIÓN U.M CANT TOTAL": ignora el número de línea y el código (a veces va pegado al nombre: "003178PLATANO MADURO" → "plátano maduro"). Si U.M es WS, KG o KL la CANT son kilos (1.41 → 1.41 kg; 0.18 → 0.18 kg). La columna TOTAL es plata: nunca es la cantidad. La palabra KILO en la descripción es cómo se vende, no parte del nombre.
 - No inventes nada que no se lea en la foto. Si una línea no se lee bien, déjala fuera.`;
     function parseJson(t){t=String(t||'').replace(/<think>[\s\S]*?<\/think>/g,'').replace(/```[a-z]*\n?|```/g,'').trim();
       const i=t.indexOf('{'),j=t.lastIndexOf('}');if(i<0||j<i)throw new Error('La IA no devolvió la lista. Prueba con una foto más nítida.');
@@ -78,17 +106,27 @@ Reglas:
         const sel=R.items.filter(x=>x.inc&&x.t);const sinPeso=sel.filter(x=>!(x.g>0));
         if(sinPeso.length){toast(`Falta el peso de: ${sinPeso.map(x=>x.t.toLowerCase()).join(', ')}. Pésalo o desmárcalo.`);return}
         if(!sel.length){toast('No hay nada marcado.');return}
-        try{const api=A(),cfg=api.cfg();api.Settle();const seen=new Set();let ok=0,nr=0;
-          for(const x of sel){const P=api.Parse(`${x.g} g de ${x.t}`);const t=x.t,id=!P.err&&P.id?api.C(P.id):null;
-            const it=id?cfg.pan.items.find(y=>y.id===id):cfg.pan.items.find(y=>!y.id&&api.Norm(y.t)===api.Norm(t));
-            const key=id||('t:'+api.Norm(t));
-            if(it){if(R.mode==='set'&&!seen.has(key))it.g=x.g;else it.g=Math.round(it.g+x.g);
-              // verduras/ensalada juntan varias cosas en un solo renglón: se guardan los nombres (v8670 los usa primero)
-              if((id==='ensalada'||id==='verduras')&&!api.Norm(it.t).includes(api.Norm(t)))it.t=`${it.t}, ${t.toLowerCase()}`}else cfg.pan.items.push({t,id,g:x.g});
-            seen.add(key);if(id)ok++;else nr++}
+        try{const api=A();api.Settle();const seen=new Set();let ok=0,nr=0;
+          const al=cfg71().alias;for(const x of sel)if(x.f&&x.t&&x.t!==x.t0&&!splitMix(x.t,100))al[fkey(x.f)]=x.t; // aprende la corrección (no las mezclas de una vez)
+          const ks=Object.keys(al);if(ks.length>200)for(const k of ks.slice(0,ks.length-200))delete al[k];
+          for(const x of sel){for(const y of (splitMix(x.t,x.g)||[{t:x.t,g:x.g}])){if(addPan(y.t,y.g,R.mode,seen))ok++;else nr++}}
           R=null;persist(true);api.Refresh();
           toast(`Guardado en «Lo que tengo»: ${ok} cosas${nr?` (${nr} sin reconocer: no cuentan en el plan)`:''} ✓`);
         }catch(err){console.error(err);toast('No se pudo guardar. Intenta otra vez.')}
         return}
     },true);
+    // ＋ con «mitad verde mitad maduro»: se guarda como dos (va antes que v8641)
+    window.addEventListener('click',e=>{
+      if(!e.target.closest?.('[data-v8641-add]'))return;const inp=document.querySelector('#v8641T'),txt=inp?.value||'';
+      try{const P=A().Parse(txt);if(P.err)return;const sp=splitMix(txt,P.g);if(!sp)return;
+        e.preventDefault();e.stopPropagation();A().Settle();const seen=new Set();for(const y of sp)addPan(y.t,y.g,'add',seen);
+        inp.value='';persist(true);A().Refresh();toast(`Anotado: ${sp.map(y=>`${y.t.toLowerCase()} ${y.g} g`).join(' y ')} ✓`)}catch(err){console.error(err)}
+    },true);
+    // Lo que ya estaba anotado así (p. ej. «Plátano mitad de verde mitad maduro 1410 g») se separa una vez al abrir Comida
+    const _rf8672=renderFood;
+    renderFood=function(){
+      try{const api=A(),c=api&&api.cfg();if(c&&c.pan&&c.pan.items.some(x=>splitMix(x.t,x.g))){const seen=new Set(),old=c.pan.items.filter(x=>splitMix(x.t,x.g));
+          c.pan.items=c.pan.items.filter(x=>!old.includes(x));for(const x of old)for(const y of splitMix(x.t,x.g))addPan(y.t,y.g,'add',seen);
+          try{api.Ajuste()}catch{}persist(true)}}catch(e){console.error(e)}
+      return _rf8672.apply(this,arguments)};
   }

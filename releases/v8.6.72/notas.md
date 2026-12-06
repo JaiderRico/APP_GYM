@@ -1,0 +1,2 @@
+- Plátano mitad verde mitad maduro se guarda como dos
+- La lectura de factura aprende de tus correcciones y entiende mejor el formato U.M / CANT
