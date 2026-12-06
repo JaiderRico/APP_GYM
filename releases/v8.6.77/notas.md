@@ -1,0 +1,1 @@
+- Puente con Claude: lo que le digas a Claude en el chat (creatina, comidas, compras) llega solo a la app

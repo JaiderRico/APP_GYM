@@ -415,6 +415,15 @@ vale solo cuando Jaider las vuelva a activar.
   (`[data-v8633-wswap]` cenas, `[data-v8641-aswap]` almuerzos; snacks no) rota solo entre platos con P y C en «Lo que tengo» (≥ 60 %,
   descontando las comidas anteriores desde hoy), ordenados por gramos × `v8666Api.Per`. Sin opciones: toast y queda el 🔄 viejo.
   `window.v8676Opciones(slot)`. Escucha en `window` (captura).
+- `fuente/v8677_claude.js` (8.6.77, **solo app de Jaider**; justo antes de `initV7();`, después de v8676) + **backend v26**: puente con
+  Claude. Claude (herramienta de Drive: solo puede CREAR archivos) deja órdenes .json en la carpeta `Claude_Bandeja`
+  (id `1gWjaHEKgmOO5euPpWsZ5PuYoT5rnX_bk`, dentro de la carpeta de la app). `gas('claude_bandeja',{done})` las lee y manda a la
+  papelera las aplicadas; la app revisa al abrir, al volver y cada 90 s. Órdenes (`id` único obligatorio):
+  `creatina {fecha, accion:marcar|desmarcar}`, `comida {fecha, comida, items:[{id|nombre, g (cocido, como en Pesar), k?, p?}], nota?}`,
+  `borrar_comida {mealId}`, `despensa {items:[{texto:"500 g de …"}], modo:sumar|poner}`. Aplicadas: `settings.v8677.done` (300) y
+  `settings.v8677.log` (30). `gas('claude_estado',{payload})` guarda `claude_estado_jaider.json` (comidas 14 días con ids, creatina 30
+  días, metas, despensa, plan desde hoy, catálogo de alimentos con id/kcal/macros por 100 g, claudeLog) ≥ 8 s después de cada
+  `persist` y como mucho 1 vez por minuto. Las comidas de Claude llevan `claude:true`.
 - `fuente/v8622_pesar_comida.js` (8.6.22, ya no va en el index desde 8.6.26; reemplazado por v8633, **solo app de Jaider**; la libre lo trae apagado por `MP_PUBLICA`/`V88_APP`; justo
   antes de `initV7();`, después de v8619): Comida → «⚖️ Pesar comida» (ventana `#v8622`, role=dialog para que v88 la cierre con
   volver). La primera vez fija `data.settings.nutritionGoals` en 2400 kcal / 140 g (copia anterior en `settings.v8622.prev`).

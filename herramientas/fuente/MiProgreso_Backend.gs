@@ -38,6 +38,7 @@
 // Carpeta "Mi Progreso v8.0":
 // https://drive.google.com/drive/folders/1hUkPHwACKs533vFBA0_D4VymitggIXKD
 //
+// v26: puente con Claude: claude_bandeja (lee/borra la carpeta Claude_Bandeja) y claude_estado (claude_estado_jaider.json).
 // v22: autorizarIA(): ejecútala UNA vez desde el editor (▶ Ejecutar) para darle al script el permiso de conectarse
 //      a internet (UrlFetchApp), que necesita la IA desde v19. Sin ese permiso la IA responde un aviso claro.
 //      health devuelve iaPermiso (true/false) y la automatización de GitHub avisa si falta.
@@ -99,6 +100,8 @@
 //   delete_message { code, id }                   -> borra un mensaje                  (solo admin)
 //   get_her_data   { code }                       -> progreso_ella.json                (Ella o admin)
 //   sync_my_data   { code, payload }              -> guarda progreso_jaider.json       (solo admin)
+//   claude_estado  { code, payload }              -> guarda claude_estado_jaider.json  (solo admin, v26)
+//   claude_bandeja { code, done:[ids] }           -> lee Claude_Bandeja/* y manda a la papelera los done (solo admin, v26)
 //   send_reply     { code, id, emoji, text }      -> Ella reacciona/responde un mensaje (Ella o admin)
 //   send_routine   { code, routine }              -> rutina para la app de Ella        (solo admin)
 //   get_routines   { code }                       -> rutinas pendientes / todas        (Ella o admin)
@@ -154,7 +157,7 @@ function prop_(k, respaldo) {
 const CODIGO_ELLA  = prop_('CODIGO_ELLA',  "TU_CODIGO_SECRETO_AQUI");
 const CODIGO_ADMIN = prop_('CODIGO_ADMIN', "TU_CODIGO_ADMIN");
 const GROQ_API_KEY = prop_('GROQ_API_KEY', "TU_API_KEY_DE_GROQ");
-const BACKEND_VERSION = 'v25';
+const BACKEND_VERSION = 'v26';
 // Todas las claves de Groq configuradas, sin repetir y en orden (la principal primero).
 function groqKeys_() {
   const out = [];
@@ -268,6 +271,8 @@ const MASTER_FILE = 'MiProgreso_Respaldo_Auto.json';
 const HISTORY_DIR = 'Historial_Respaldos';
 const HER_FILE    = 'progreso_ella.json';
 const MY_FILE     = 'progreso_jaider.json';
+const CLAUDE_ESTADO = 'claude_estado_jaider.json';   // v26
+const CLAUDE_BANDEJA = 'Claude_Bandeja';               // v26
 const MSG_FILE    = 'mensajes_motivacion.json';
 const ROUTINE_FILE = 'rutinas_para_ella.json';
 const MAX_RUTINAS = 60;
@@ -824,6 +829,35 @@ const ACTIONS = {
     if (body.payload == null) throw new Error('Falta payload');
     const f = withLock(function () { return upsertFile(folder, MY_FILE, toContent(body.payload)); });
     return { ok: true, fileId: f.getId(), updatedAt: new Date().toISOString() };
+  },
+
+  // v26: puente con Claude (solo admin). Claude crea archivos en la carpeta «Claude_Bandeja» (dentro de la carpeta de la app) con
+  // la herramienta de Drive (solo puede crear, no editar). claude_bandeja los lee y, con done:[ids], los manda a la papelera.
+  // claude_estado guarda un resumen de la app (comidas, creatina, despensa, plan) en claude_estado_jaider.json para que Claude lo lea.
+  claude_estado: function (body, folder) {
+    requireRole(body, 'admin');
+    if (body.payload == null) throw new Error('Falta payload');
+    const f = withLock(function () { return upsertFile(folder, CLAUDE_ESTADO, toContent(body.payload)); });
+    return { ok: true, fileId: f.getId(), updatedAt: new Date().toISOString() };
+  },
+
+  claude_bandeja: function (body, folder) {
+    requireRole(body, 'admin');
+    const it = folder.getFoldersByName(CLAUDE_BANDEJA);
+    if (!it.hasNext()) return { ok: true, items: [] };
+    const bandeja = it.next(), done = {};
+    (Array.isArray(body.done) ? body.done : []).forEach(function (id) { done[String(id)] = 1; });
+    const out = [], fs = bandeja.getFiles();
+    while (fs.hasNext()) {
+      const f = fs.next();
+      if (done[f.getId()]) { try { f.setTrashed(true); } catch (e) {} continue; }
+      if (out.length >= 40) continue;
+      let cmd = null, err = '';
+      try { cmd = JSON.parse(f.getBlob().getDataAsString('UTF-8')); } catch (e) { err = 'JSON inválido'; }
+      out.push({ fid: f.getId(), name: f.getName(), created: f.getDateCreated().toISOString(), cmd: cmd, error: err });
+    }
+    out.sort(function (a, b) { return a.created < b.created ? -1 : 1; });
+    return { ok: true, items: out };
   },
 
   get_my_data: function (body, folder) {
