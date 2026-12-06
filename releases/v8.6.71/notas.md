@@ -1,0 +1,2 @@
+- Leer la factura con una foto y guardarla en «Lo que tengo» (revisas y pones el peso real)
+- Reconoce pimentón, coliflor, espinaca, remolacha y rábano

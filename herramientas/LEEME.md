@@ -388,6 +388,12 @@ vale solo cuando Jaider las vuelva a activar.
   (+4 c/u), yuca +50. (3) Reemplaza `window.v8664Mix`: 3 verduras / 3 de ensalada por semana desde listas de 8 (cambian cada semana),
   lo que está en «Lo que tengo» (texto de `pan.items`) entra primero y el pepino va siempre en la ensalada; cada `V8635_REC` se
   envuelve para nombrar esas verduras. `dg` de ensalada y verduras = 150 g. (4) Borra una vez `settings.v8664.next` (marca `v8670`).
+- `fuente/v8671_factura.js` (8.6.71, **solo app de Jaider**; justo antes de `initV7();`, después de v8670): «🧾 Leer la factura
+  (foto)» dentro de `.v8641-pan` (se monta tras `renderFood`). Usa `readImage` + `aiVision` (el mismo lector del menú) y pide JSON
+  `{items:[{nombre,cantidad,unidad:kg|g|lb|und,factura}]}` solo con comida. Revisión en memoria (marcar, nombre, gramos; «und» sin
+  peso conocido pide pesarlo) y modo «Sumar» o «Poner esta cantidad». Guarda en `settings.v8641.pan.items` como el ＋ (en
+  verduras/ensalada junta los nombres en `t`, que v8670 usa para elegir las verduras). **En v8641 (fuente e index)**: `v8666Api`
+  trae `Parse, Name, Settle, Norm`, y `V8641_KW` reconoce pimentón, coliflor, espinaca (verduras), remolacha y rábano (ensalada).
 - `fuente/v8622_pesar_comida.js` (8.6.22, ya no va en el index desde 8.6.26; reemplazado por v8633, **solo app de Jaider**; la libre lo trae apagado por `MP_PUBLICA`/`V88_APP`; justo
   antes de `initV7();`, después de v8619): Comida → «⚖️ Pesar comida» (ventana `#v8622`, role=dialog para que v88 la cierre con
   volver). La primera vez fija `data.settings.nutritionGoals` en 2400 kcal / 140 g (copia anterior en `settings.v8622.prev`).

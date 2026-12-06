@@ -25,7 +25,7 @@
       ['pollomolido',/pollo molido|molido de pollo/],['pollopierna',/pierna|pernil|contramuslo|muslo/],['pollo',/pechuga|pollo/],['molida',/molida/],['res',/\bres\b|carne|bistec|posta|sobrebarriga|murillo/],
       ['pescado',/pescado|tilapia|bagre|mojarra|merluza/],['atun',/atun/],['sardina',/sardina/],['huevo',/huevo/],['queso',/queso/],['arepa',/arepa/],['arroz',/arroz/],['lentejas',/lenteja/],
       ['frijol',/frijol/],['pasta',/pasta|espagueti|spaguetti|macarron|fideo/],['papacriolla',/criolla/],['papa',/papa/],['yuca',/yuca/],['pataconaire',/patacon|platanos? verdes?/],['platano',/platano/],
-      ['limon',/limon/],['ajo',/\bajos?\b/],['verduras',/zanahoria|habichuela|brocoli|verdura|ahuyama|calabac/],['ensalada',/tomate|lechuga|repollo|pepino|ensalada|cebolla/],['avena',/avena/],['pan',/\bpan\b/],['leche',/leche/],
+      ['limon',/limon/],['ajo',/\bajos?\b/],['verduras',/zanahoria|habichuela|brocoli|verdura|ahuyama|calabac|pimenton|coliflor|espinaca/],['ensalada',/tomate|lechuga|repollo|pepino|ensalada|cebolla|remolacha|rabano/],['avena',/avena/],['pan',/\bpan\b/],['leche',/leche/],
       ['uvas',/\buvas?\b/],['banano',/banano|guineo/],['manzana',/manzana/],['mandarina',/mandarina/],['papaya',/papaya|pina\b/],['yogur',/yogur/],['aguacate',/aguacate/],
       ['clara',/clara/],['mozzarella',/mozzarella|mozarela/],['chorizo',/chorizo/],['whey',/whey|proteina en polvo/],['mani',/mani\b|mantequilla de mani/],['croissant',/croissant|croasan/],['gelatina',/gelatina/],['chocolate',/chocolate/]];
     const v8641Norm=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
@@ -194,7 +194,7 @@
     // v8633WeekPlan arma la semana nueva y borra la vieja: antes de eso se descuenta lo de la semana pasada.
     {const _wp8641=v8633WeekPlan;let busy=false;
       v8633WeekPlan=function(ws){try{const c=v8633Cfg(),w=ws||weekStartStr(today());if(!busy&&c.week?.ws&&c.week.ws<w&&w===weekStartStr(today())){busy=true;try{v8641SettleOldWeek()}finally{busy=false}}}catch(e){console.error(e)}return _wp8641.apply(this,arguments)}}
-    window.v8666Api={C:id=>v8641C(id),F:id=>v8641F(id),cfg:()=>v8641Cfg(),Slots:()=>v8641Slots(),Plan:s=>v8641Plan(s),Refresh:()=>v8641Refresh(),Ajuste:()=>v8641Ajuste()};
+    window.v8666Api={C:id=>v8641C(id),F:id=>v8641F(id),cfg:()=>v8641Cfg(),Slots:()=>v8641Slots(),Plan:s=>v8641Plan(s),Refresh:()=>v8641Refresh(),Ajuste:()=>v8641Ajuste(),Parse:t=>v8641Parse(t),Name:id=>v8641Name(id),Settle:()=>v8641Settle(),Norm:t=>v8641Norm(t)};
     function v8641Settle(){
       const c=v8641Cfg(),t=today();if(c.pan.at>=t)return;
       const {left}=v8641AllocUntil(t);
