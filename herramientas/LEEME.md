@@ -398,6 +398,10 @@ vale solo cuando Jaider las vuelva a activar.
   cuando Jaider corrige el nombre; máx. 200; no aprende mezclas). `v8671Split` / «mitad verde mitad maduro» o «N maduros y N verdes»
   → plátano maduro + plátano verde (al guardar la factura, en el ＋ con escucha en `window` antes que v8641, y una vez sobre lo que
   ya estaba en `pan.items` al abrir Comida). El prompt conoce el formato `# CÓD DESCRIPCIÓN U.M CANT TOTAL` (WS = kilos).
+  8.6.73: `V8641_KW` (v8641, fuente e index) con más cortes: entrada `res` nueva ANTES de `cerdo` (lomo fino/de res, punta de anca,
+  falda, desmechar, morrillo…; sin `\bres\b` para que «carne molida de res» siga siendo molida), `cerdo` + cañón/solomito/bondiola/
+  tocino/panceta, `pollopierna` + alas, `pescado` + salmón/trucha/basa/corvina/etc. En v8671 (`renderFood`): los `pan.items` sin id
+  se reintentan una vez (`kw73`).
 - `fuente/v8622_pesar_comida.js` (8.6.22, ya no va en el index desde 8.6.26; reemplazado por v8633, **solo app de Jaider**; la libre lo trae apagado por `MP_PUBLICA`/`V88_APP`; justo
   antes de `initV7();`, después de v8619): Comida → «⚖️ Pesar comida» (ventana `#v8622`, role=dialog para que v88 la cierre con
   volver). La primera vez fija `data.settings.nutritionGoals` en 2400 kcal / 140 g (copia anterior en `settings.v8622.prev`).

@@ -125,6 +125,10 @@ Reglas:
     // Lo que ya estaba anotado así (p. ej. «Plátano mitad de verde mitad maduro 1410 g») se separa una vez al abrir Comida
     const _rf8672=renderFood;
     renderFood=function(){
+      // 8.6.73: lo que quedó «No lo reconozco» se vuelve a intentar (V8641_KW aprendió cortes nuevos: cañón, falda, salmón…)
+      try{const api=A(),c=api&&api.cfg();let ch=false;if(c&&c.pan)for(const x of c.pan.items){if(x.id||!x.t||!(x.g>0)||x.kw73===73)continue;
+          const P=api.Parse(`${Math.round(x.g)} g de ${x.t}`);x.kw73=73;if(!P.err&&P.id){const k=api.C(P.id),o=c.pan.items.find(y=>y!==x&&y.id===k);if(o){o.g=Math.round(o.g+x.g);x.g=0}else x.id=k;ch=true}}
+        if(c&&c.pan){c.pan.items=c.pan.items.filter(x=>x.id||x.g>0);if(ch){try{api.Ajuste()}catch{}persist(true)}}}catch(e){console.error(e)}
       try{const api=A(),c=api&&api.cfg();if(c&&c.pan&&c.pan.items.some(x=>splitMix(x.t,x.g))){const seen=new Set(),old=c.pan.items.filter(x=>splitMix(x.t,x.g));
           c.pan.items=c.pan.items.filter(x=>!old.includes(x));for(const x of old)for(const y of splitMix(x.t,x.g))addPan(y.t,y.g,'add',seen);
           try{api.Ajuste()}catch{}persist(true)}}catch(e){console.error(e)}

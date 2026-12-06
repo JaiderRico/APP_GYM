@@ -1,0 +1,1 @@
+- Reconoce más carnes: cañón, falda, carne para desmechar, lomo fino, alitas, salmón y más
