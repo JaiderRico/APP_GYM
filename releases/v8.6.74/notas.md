@@ -1,0 +1,2 @@
+- La semana se arma primero con lo que tienes (no pide carne nueva si te queda)
+- 6 platos más con cerdo, costilla, res y molida con criolla, patacón y maduro

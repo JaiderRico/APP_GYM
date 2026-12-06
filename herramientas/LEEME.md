@@ -402,6 +402,11 @@ vale solo cuando Jaider las vuelva a activar.
   falda, desmechar, morrillo…; sin `\bres\b` para que «carne molida de res» siga siendo molida), `cerdo` + cañón/solomito/bondiola/
   tocino/panceta, `pollopierna` + alas, `pescado` + salmón/trucha/basa/corvina/etc. En v8671 (`renderFood`): los `pan.items` sin id
   se reintentan una vez (`kw73`).
+- `fuente/v8674_usar_lo_que_tengo.js` (8.6.74, **solo app de Jaider**; justo antes de `initV7();`, después de v8671): envuelve otra vez
+  `window.v8664Var`: comprar una carne mientras queda > 150 g de carne de la despensa sin usar = +30 (+1 c/40 g); acompañantes
+  (`cap` = g/180, arroz/pasta g/70) pedir uno que no tiene mientras sobran otros +8, y repetir uno que tiene no paga el +4 de v8670.
+  6 platos nuevos (lomocriolla, rescriolla, costillapatacon, cerdopatacon, costillamaduro, molidapatacon) con REC. Borra una vez
+  `settings.v8664.next` (marca `v8674`).
 - `fuente/v8622_pesar_comida.js` (8.6.22, ya no va en el index desde 8.6.26; reemplazado por v8633, **solo app de Jaider**; la libre lo trae apagado por `MP_PUBLICA`/`V88_APP`; justo
   antes de `initV7();`, después de v8619): Comida → «⚖️ Pesar comida» (ventana `#v8622`, role=dialog para que v88 la cierre con
   volver). La primera vez fija `data.settings.nutritionGoals` en 2400 kcal / 140 g (copia anterior en `settings.v8622.prev`).
