@@ -1,0 +1,1 @@
+- «Lo que tengo» resta todo lo que comiste esta semana (pesado o escrito a mano en casa)

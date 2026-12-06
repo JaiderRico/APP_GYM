@@ -377,6 +377,7 @@ vale solo cuando Jaider las vuelva a activar.
   en v8641 (fuente e index) se editó: `window.v8666Api`, y `v8641AllocUntil`, `v8641SettleOldWeek` y `v8641Alloc` saltan
   (o dan por cubiertos) los slots ya descontados.
 - `fuente/v8667_variedad_fuerte.js` (8.6.67, **solo app de Jaider**; justo antes de `initV7();`, después de v8666): envuelve `window.v8664Var` con castigos fuertes (plato repetido +15, carne >2 veces +6, animal >4 +5, sin res +8, sin pescado/atún/sardina +4) y borra una vez `settings.v8664.next` (marca `v8667`).
+- 8.6.68 (editado dentro de `fuente/v8666_despensa_real.js`): `v8666Sync` también toma las comidas de la semana actual anteriores a `pan.at` (devuelve lo que restó el plan para ese slot, guardado en `ded[id].b`, y resta lo real) y las escritas a mano en casa (`v8666Rows`: estima con la lista de alimentos; salta `rest`/`menu`). `v8666Api` ahora trae `Slots` y `Plan` (editado en v8641).
 - `fuente/v8622_pesar_comida.js` (8.6.22, ya no va en el index desde 8.6.26; reemplazado por v8633, **solo app de Jaider**; la libre lo trae apagado por `MP_PUBLICA`/`V88_APP`; justo
   antes de `initV7();`, después de v8619): Comida → «⚖️ Pesar comida» (ventana `#v8622`, role=dialog para que v88 la cierre con
   volver). La primera vez fija `data.settings.nutritionGoals` en 2400 kcal / 140 g (copia anterior en `settings.v8622.prev`).
