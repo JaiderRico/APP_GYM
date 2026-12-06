@@ -22,9 +22,9 @@
           const rows=A.Plan({...s,id}).rows;let ok=true,meat=0,carb=0,any=false;
           for(const r of rows){const f=v8633Food(r.id);if(!f||!(r.g>0)||!'PC'.includes(f.r))continue;any=true;
             const k=A.C(r.id),need=r.g*A.F(r.id),h=left[k]||0;if(h<need*.6){ok=false;break}
-            if(MEAT.includes(k))meat+=Math.min(need,h);else carb+=Math.min(need,h)}
+            const per=A.Per?A.Per(k):(MEAT.includes(k)?3:1);if(MEAT.includes(k))meat+=Math.min(need,h)*per;else carb+=Math.min(need,h)*per}
           if(!ok||!any)continue;
-          const sc=meat*3+carb+(id===s.id?5:0);
+          const sc=meat+carb+(id===s.id?5:0); // 8.6.75: pesa lo que se daña más rápido (v8641Per: plátano > molida > carne…)
           if(!best||sc>best.sc)best={id,sc,rows};
         }
         if(!best)continue;

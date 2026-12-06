@@ -1,0 +1,1 @@
+- Lo que se daña rápido (plátano maduro y verde, molida) va primero en la semana

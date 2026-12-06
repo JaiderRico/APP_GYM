@@ -194,7 +194,7 @@
     // v8633WeekPlan arma la semana nueva y borra la vieja: antes de eso se descuenta lo de la semana pasada.
     {const _wp8641=v8633WeekPlan;let busy=false;
       v8633WeekPlan=function(ws){try{const c=v8633Cfg(),w=ws||weekStartStr(today());if(!busy&&c.week?.ws&&c.week.ws<w&&w===weekStartStr(today())){busy=true;try{v8641SettleOldWeek()}finally{busy=false}}}catch(e){console.error(e)}return _wp8641.apply(this,arguments)}}
-    window.v8666Api={C:id=>v8641C(id),F:id=>v8641F(id),cfg:()=>v8641Cfg(),Slots:()=>v8641Slots(),Plan:s=>v8641Plan(s),Refresh:()=>v8641Refresh(),Ajuste:()=>v8641Ajuste(),Parse:t=>v8641Parse(t),Name:id=>v8641Name(id),Settle:()=>v8641Settle(),Norm:t=>v8641Norm(t)};
+    window.v8666Api={C:id=>v8641C(id),F:id=>v8641F(id),cfg:()=>v8641Cfg(),Slots:()=>v8641Slots(),Plan:s=>v8641Plan(s),Refresh:()=>v8641Refresh(),Ajuste:()=>v8641Ajuste(),Parse:t=>v8641Parse(t),Name:id=>v8641Name(id),Settle:()=>v8641Settle(),Norm:t=>v8641Norm(t),Per:id=>v8641Per(id)};
     function v8641Settle(){
       const c=v8641Cfg(),t=today();if(c.pan.at>=t)return;
       const {left}=v8641AllocUntil(t);
@@ -396,7 +396,10 @@
     // 8.6.55: orden de gasto. Con los platos ya escogidos, los reparte en los días para que primero (los días más cercanos)
     // vayan los que usan lo que ya tiene, empezando por lo que se daña más rápido (carne > verdura/fruta > papa > granos);
     // lo que hay que comprar queda para después, así llega fresco. El caldo del jueves no se mueve.
-    const v8641Per=id=>{const g=v8641Grp(id);return id==='molida'||id==='pollomolido'||id==='pescado'?4:g==='carnes'?3:g==='frutas'||id==='ensalada'||id==='verduras'?2:['huevo','queso','arepa'].includes(id)?1.5:g==='verduras'?1.2:.4};
+    // 8.6.75: plátano maduro y verde se ponen negros en pocos días (van primero, antes que la carne, que se puede congelar);
+    // brócoli/habichuela antes que el tomate; la criolla dura un poco menos que la papa.
+    const V8641_PER={platano:4.5,molida:4,pollomolido:4,pescado:4,pataconaire:3.5,aguacate:3,verduras:2.5,ensalada:2,papacriolla:1.3};
+    const v8641Per=id=>{if(V8641_PER[id]!=null)return V8641_PER[id];const g=v8641Grp(id);return g==='carnes'?3:g==='frutas'?2:['huevo','queso','arepa'].includes(id)?1.5:g==='verduras'?1.2:.4};
     function v8641Orden(W,L,S,c){
       const t=today(),left={};let n=0;
       const {left:l0}=v8641AllocUntil(t);Object.assign(left,l0);

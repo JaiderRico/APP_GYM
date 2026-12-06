@@ -407,6 +407,10 @@ vale solo cuando Jaider las vuelva a activar.
   (`cap` = g/180, arroz/pasta g/70) pedir uno que no tiene mientras sobran otros +8, y repetir uno que tiene no paga el +4 de v8670.
   6 platos nuevos (lomocriolla, rescriolla, costillapatacon, cerdopatacon, costillamaduro, molidapatacon) con REC. Borra una vez
   `settings.v8664.next` (marca `v8674`).
+- 8.6.75 (editado en `fuente/v8641_despensa.js` y `fuente/v8669_armar_con_lo_que_tengo.js`, fuente e index): `v8641Per` usa
+  `V8641_PER` (platano 4,5 · molida/pollomolido/pescado 4 · pataconaire 3,5 · aguacate 3 · otras carnes 3 · verduras 2,5 · ensalada/
+  frutas 2 · huevo/queso/arepa 1,5 · papacriolla 1,3 · papa y demás tubérculos 1,2 · granos 0,4); `v8666Api.Per`. v8669Armar puntúa cada
+  plato con gramos × `Per` (antes carne × 3 + carbohidrato).
 - `fuente/v8622_pesar_comida.js` (8.6.22, ya no va en el index desde 8.6.26; reemplazado por v8633, **solo app de Jaider**; la libre lo trae apagado por `MP_PUBLICA`/`V88_APP`; justo
   antes de `initV7();`, después de v8619): Comida → «⚖️ Pesar comida» (ventana `#v8622`, role=dialog para que v88 la cierre con
   volver). La primera vez fija `data.settings.nutritionGoals` en 2400 kcal / 140 g (copia anterior en `settings.v8622.prev`).
