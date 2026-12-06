@@ -379,6 +379,15 @@ vale solo cuando Jaider las vuelva a activar.
 - `fuente/v8667_variedad_fuerte.js` (8.6.67, **solo app de Jaider**; justo antes de `initV7();`, después de v8666): envuelve `window.v8664Var` con castigos fuertes (plato repetido +15, carne >2 veces +6, animal >4 +5, sin res +8, sin pescado/atún/sardina +4) y borra una vez `settings.v8664.next` (marca `v8667`).
 - 8.6.68 (editado dentro de `fuente/v8666_despensa_real.js`): `v8666Sync` también toma las comidas de la semana actual anteriores a `pan.at` (devuelve lo que restó el plan para ese slot, guardado en `ded[id].b`, y resta lo real) y las escritas a mano en casa (`v8666Rows`: estima con la lista de alimentos; salta `rest`/`menu`). `v8666Api` ahora trae `Slots` y `Plan` (editado en v8641).
 - `fuente/v8669_armar_con_lo_que_tengo.js` (8.6.69, **solo app de Jaider**; justo antes de `initV7();`, después de v8668): el botón `[data-v8641-fit]` (escucha en `window`, captura, antes que v8641) corre `v8669Armar()`: almuerzos/cenas desde hoy sin registrar, solo platos cuyos alimentos P/C están en la despensa (≥ 60 %), primero carne; luego `v8641Ajuste`. `v8666Api` trae también `Refresh` y `Ajuste`.
+- `fuente/v8670_variedad_verduras.js` (8.6.70, **solo app de Jaider**; justo antes de `initV7();`, después de v8669): variedad de
+  acompañantes y verduras. (1) `pataconaire` en `V8633_DB` (plátano verde en freidora sin aceite, 140 kcal/100 g; `patacon` es el frito
+  del restaurante y no se toca), con PREP/RAW; **en v8641 (fuente e index)** se editó `V8641_KW` («patacón / plátano verde» →
+  pataconaire) y `V8641_GRP` (verduras). 10 platos nuevos (papa negra, maduro, patacón, al horno) con REC. **Sin yuca** (no le gusta):
+  `molidayuca` y `pescadoyuca` conservan el id pero ahora llevan maduro / papa criolla. (2) Envuelve `window.v8664Var`: acompañante
+  repetido > 2 (+4 c/u), arroz en más de la mitad, falta papa/criolla/maduro/patacón (+3 c/u), < 2 platos con verduras, cerdo > 3
+  (+4 c/u), yuca +50. (3) Reemplaza `window.v8664Mix`: 3 verduras / 3 de ensalada por semana desde listas de 8 (cambian cada semana),
+  lo que está en «Lo que tengo» (texto de `pan.items`) entra primero y el pepino va siempre en la ensalada; cada `V8635_REC` se
+  envuelve para nombrar esas verduras. `dg` de ensalada y verduras = 150 g. (4) Borra una vez `settings.v8664.next` (marca `v8670`).
 - `fuente/v8622_pesar_comida.js` (8.6.22, ya no va en el index desde 8.6.26; reemplazado por v8633, **solo app de Jaider**; la libre lo trae apagado por `MP_PUBLICA`/`V88_APP`; justo
   antes de `initV7();`, después de v8619): Comida → «⚖️ Pesar comida» (ventana `#v8622`, role=dialog para que v88 la cierre con
   volver). La primera vez fija `data.settings.nutritionGoals` en 2400 kcal / 140 g (copia anterior en `settings.v8622.prev`).

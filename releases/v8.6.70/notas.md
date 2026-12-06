@@ -1,0 +1,3 @@
+- Comidas más variadas: papa normal, maduro, patacones en freidora y platos al horno; sin yuca
+- Verduras y ensalada distintas cada semana, con pepino siempre y más cantidad (150 g)
+- Usa primero lo que ya tienes (como el repollo)

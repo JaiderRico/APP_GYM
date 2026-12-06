@@ -24,7 +24,7 @@
     const V8641_KW=[['espinazo',/espinazo/],['costilla',/costilla/],['piernacerdo',/(pierna|pernil|brazo).*(cerdo|marrano)|(cerdo|marrano).*(pierna|pernil)/],['cerdo',/cerdo|marrano|lomo|chuleta/],
       ['pollomolido',/pollo molido|molido de pollo/],['pollopierna',/pierna|pernil|contramuslo|muslo/],['pollo',/pechuga|pollo/],['molida',/molida/],['res',/\bres\b|carne|bistec|posta|sobrebarriga|murillo/],
       ['pescado',/pescado|tilapia|bagre|mojarra|merluza/],['atun',/atun/],['sardina',/sardina/],['huevo',/huevo/],['queso',/queso/],['arepa',/arepa/],['arroz',/arroz/],['lentejas',/lenteja/],
-      ['frijol',/frijol/],['pasta',/pasta|espagueti|spaguetti|macarron|fideo/],['papacriolla',/criolla/],['papa',/papa/],['yuca',/yuca/],['platano',/platano/],
+      ['frijol',/frijol/],['pasta',/pasta|espagueti|spaguetti|macarron|fideo/],['papacriolla',/criolla/],['papa',/papa/],['yuca',/yuca/],['pataconaire',/patacon|platanos? verdes?/],['platano',/platano/],
       ['limon',/limon/],['ajo',/\bajos?\b/],['verduras',/zanahoria|habichuela|brocoli|verdura|ahuyama|calabac/],['ensalada',/tomate|lechuga|repollo|pepino|ensalada|cebolla/],['avena',/avena/],['pan',/\bpan\b/],['leche',/leche/],
       ['uvas',/\buvas?\b/],['banano',/banano|guineo/],['manzana',/manzana/],['mandarina',/mandarina/],['papaya',/papaya|pina\b/],['yogur',/yogur/],['aguacate',/aguacate/],
       ['clara',/clara/],['mozzarella',/mozzarella|mozarela/],['chorizo',/chorizo/],['whey',/whey|proteina en polvo/],['mani',/mani\b|mantequilla de mani/],['croissant',/croissant|croasan/],['gelatina',/gelatina/],['chocolate',/chocolate/]];
@@ -99,7 +99,7 @@
     const V8641_GRP=[
       ['carnes','🥩 Carnes',['pollopierna','pollo','pollomolido','molida','res','cerdo','piernacerdo','espinazo','pescado','costilla','chorizo']],
       ['granos','🌾 Granos y harinas',['arroz','lentejas','frijol','frijolant','pasta','arepa','avena','pan','panint','fideos']],
-      ['verduras','🥬 Verduras y tubérculos',['ensalada','verduras','papa','papaaire','papacriolla','yuca','platano','aguacate','caldo']],
+      ['verduras','🥬 Verduras y tubérculos',['ensalada','verduras','papa','papaaire','papacriolla','yuca','platano','patacon','pataconaire','aguacate','caldo']],
       ['frutas','🍎 Frutas',['uvas','banano','manzana','mandarina','papaya']],
     ];
     const v8641Grp=id=>(V8641_GRP.find(g=>g[2].includes(id))||['otros'])[0];
