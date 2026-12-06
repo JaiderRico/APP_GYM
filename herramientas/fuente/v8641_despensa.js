@@ -194,7 +194,7 @@
     // v8633WeekPlan arma la semana nueva y borra la vieja: antes de eso se descuenta lo de la semana pasada.
     {const _wp8641=v8633WeekPlan;let busy=false;
       v8633WeekPlan=function(ws){try{const c=v8633Cfg(),w=ws||weekStartStr(today());if(!busy&&c.week?.ws&&c.week.ws<w&&w===weekStartStr(today())){busy=true;try{v8641SettleOldWeek()}finally{busy=false}}}catch(e){console.error(e)}return _wp8641.apply(this,arguments)}}
-    window.v8666Api={C:id=>v8641C(id),F:id=>v8641F(id),cfg:()=>v8641Cfg(),Slots:()=>v8641Slots(),Plan:s=>v8641Plan(s)};
+    window.v8666Api={C:id=>v8641C(id),F:id=>v8641F(id),cfg:()=>v8641Cfg(),Slots:()=>v8641Slots(),Plan:s=>v8641Plan(s),Refresh:()=>v8641Refresh(),Ajuste:()=>v8641Ajuste()};
     function v8641Settle(){
       const c=v8641Cfg(),t=today();if(c.pan.at>=t)return;
       const {left}=v8641AllocUntil(t);
