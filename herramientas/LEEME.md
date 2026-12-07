@@ -424,6 +424,21 @@ vale solo cuando Jaider las vuelva a activar.
   `settings.v8677.log` (30). `gas('claude_estado',{payload})` guarda `claude_estado_jaider.json` (comidas 14 días con ids, creatina 30
   días, metas, despensa, plan desde hoy, catálogo de alimentos con id/kcal/macros por 100 g, claudeLog) ≥ 8 s después de cada
   `persist` y como mucho 1 vez por minuto. Las comidas de Claude llevan `claude:true`.
+- `fuente/v8678_ideas_opengym.js` (8.6.78, **solo app de Jaider**; justo antes de `initV7();`, después de v8677): ideas de
+  openGym (AGPL) escritas desde cero, sin copiar su código. (1) `muscleHtml` envuelto: silueta SVG frente/espalda (`V78_SHAPES`)
+  antes de `.mlist`, coloreada con `muscleSetsDone`/`MUSCLE_RANGE` o, en modo «Descanso» (`v78MapMode`), por días desde el último
+  entreno de cada músculo (`v78LastTrained`). (2) Historial → «✍️ Escribir un entreno pasado» (`#v78TxtBtn`, ventana foodModal):
+  `v78ParseLine` (peso x reps, «100 5x5», «pc», «lb», «por lado», «r2», coma decimal), `v78Match` (catálogo + propios +
+  historial, bono por uso; dudoso → pide elegir), sin kg/lb usa la unidad/modo de la última vez; guarda `w.written=true`.
+  (3) Editor (`openEditWorkout` envuelto): «＋ Serie», ⧉, ✕, «Quitar ejercicio», «＋ Agregar ejercicio», ↩ Deshacer y deslizar la
+  etiqueta S1/S2…; antes de cada cambio aplica lo escrito con el `saveEditedWorkout` original con `persist/closeEdit/toast/rebuildPRs`
+  apagados (`v78ApplyEdit`). Copia al abrir (`v78EB`): un MutationObserver de `#editModal` la restaura si se cierra sin «Guardar».
+  (4) `seriesGuidance` envuelto: «💡 Por qué este peso» (targets de la vez pasada + `plannedReps`). (5) Logros: `#v78Ach` después de
+  `#achWeekly` con «📅 Tu año» (mapa de calor) y (8) «💪 Fuerza relativa» (Epley ≤12 reps, 90 días, ÷ peso del día interpolado
+  `v78BodyKg`, total levantado). (6) `renderAnalytics` envuelto + escucha de `#statsPeriod`: `#v78Cmp` compara con el periodo
+  anterior a la misma altura. (7) `openPhotoView` envuelto: «Deslizar» antes/después (`#v78BA`). (9) `renderTrainExtras` envuelto:
+  «¿Cómo llegas hoy?» en `data.settings.v78.check[fecha] {s,e,d,at}` o `{skip}` (máx. 120 días); `fatigueAssessment` envuelto
+  sube a media y aconseja RIR 2–3 si s=mal, e=baja o d=mucho; el Historial lo muestra en cada entreno.
 - `fuente/v8622_pesar_comida.js` (8.6.22, ya no va en el index desde 8.6.26; reemplazado por v8633, **solo app de Jaider**; la libre lo trae apagado por `MP_PUBLICA`/`V88_APP`; justo
   antes de `initV7();`, después de v8619): Comida → «⚖️ Pesar comida» (ventana `#v8622`, role=dialog para que v88 la cierre con
   volver). La primera vez fija `data.settings.nutritionGoals` en 2400 kcal / 140 g (copia anterior en `settings.v8622.prev`).

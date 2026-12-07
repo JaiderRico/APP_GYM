@@ -1,0 +1,3 @@
+- Mapa del cuerpo por músculo, «Tu año» y fuerza relativa en Logros
+- Escribir un entreno pasado en texto y editar entrenos con agregar/copiar/quitar series y ejercicios
+- «Por qué este peso» en cada serie, chequeo «¿Cómo llegas hoy?», comparación con la semana o mes pasado y fotos antes/después deslizando
