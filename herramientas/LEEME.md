@@ -424,6 +424,17 @@ vale solo cuando Jaider las vuelva a activar.
   `settings.v8677.log` (30). `gas('claude_estado',{payload})` guarda `claude_estado_jaider.json` (comidas 14 días con ids, creatina 30
   días, metas, despensa, plan desde hoy, catálogo de alimentos con id/kcal/macros por 100 g, claudeLog) ≥ 8 s después de cada
   `persist` y como mucho 1 vez por minuto. Las comidas de Claude llevan `claude:true`.
+- `fuente/v8679_salsas_suplementos_nube.js` (8.6.79, **solo app de Jaider**; justo antes de `initV7();`, después de v8678):
+  (1) «🧂 Salsas y especias» en `settings.v8679.salsas [{k,n,kc}]` (kc = kcal por cucharadita, catálogo `V79_SAL`), tarjeta
+  `.v79-card` debajo de `.v8641-pan` (misma pestaña v8639, se sincroniza con un listener en captura). `window.v8666Api.Parse`
+  envuelto: salsas/especias y «Suplemento: …» se guardan aquí (devuelve `err` con «guardada en …», así la orden de despensa de
+  Claude lo registra); al resto le quita paréntesis, «:» y «tajadas» antes del Parse original. (2) Cada `V8635_REC[id]` y
+  `V8635_PREP[id][1]` (proteínas, papa/plátano en freidora) envuelto con `v79Tips(ids)`: paso «🧂 Salsas: …» solo con las salsas
+  que tiene, en cdtas y con kcal. (3) «💊 Suplementos» en `settings.v8679.sup [{id,tipo,n,total,porc,abierto,usos}]`: creatina
+  descuenta 1 porción por día marcado en `creatineDays()` desde `abierto`; otros con «＋ Porción hoy». Aviso con ≤ 10 porciones.
+  (4) `gas()` envuelto: a `claude_estado` le suma `v79Extra()` → `planDetalle` (cada comida desde hoy con gramos, kcal,
+  proteína y receta vía `v8641Rec`), `salsas`, `suplementos`, `entrenos` (21 días), `pesos`, `chequeo`; y corrige el nombre de
+  los snacks en `plan`.
 - `fuente/v8678_ideas_opengym.js` (8.6.78, **solo app de Jaider**; justo antes de `initV7();`, después de v8677): ideas de
   openGym (AGPL) escritas desde cero, sin copiar su código. (1) `muscleHtml` envuelto: silueta SVG frente/espalda (`V78_SHAPES`)
   antes de `.mlist`, coloreada con `muscleSetsDone`/`MUSCLE_RANGE` o, en modo «Descanso» (`v78MapMode`), por días desde el último

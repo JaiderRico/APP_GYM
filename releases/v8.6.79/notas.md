@@ -1,0 +1,3 @@
+- Salsas y especias: las recetas te dicen cuál usar, en cucharaditas y con sus calorías
+- Suplementos: cuánto te queda de creatina, proteína o preentreno
+- Claude ve en Drive cada comida con gramos y receta, para guiarte en una llamada
