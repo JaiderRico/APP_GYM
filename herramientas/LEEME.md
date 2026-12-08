@@ -505,6 +505,15 @@ en GitHub Pages, **https://jaiderrico.github.io/APP_GYM/**, que se instala desde
   (4) `gas()` envuelto: a `claude_estado` le suma `v79Extra()` → `planDetalle` (cada comida desde hoy con gramos, kcal,
   proteína y receta vía `v8641Rec`), `salsas`, `suplementos`, `entrenos` (21 días), `pesos`, `chequeo`; y corrige el nombre de
   los snacks en `plan`.
+- `fuente/v8680_arroz.js` (8.6.80, **solo app de Jaider**; justo antes de `initV7();`, después de v8679): Jaider ama el arroz y lo
+  quiere siempre. (1) A cada plato de `V8633_CENAS` con carbohidrato y sin arroz (menos caldo, arepa, atun, molidapasta y los de
+  pasta) se le agrega `'arroz'` a `foods` justo después del primer carbohidrato (marca `arroz80:true`); v8633PlanRows reparte las
+  kcal de carbohidrato entre los dos. Nombre «…, arroz y …» (o «… y arroz»; v8641NameOf lo quita si ese día queda < 40 g) y cada
+  `V8635_REC[id]` envuelto con «Haz el arroz (N g crudo); sirve N g.» al inicio si la receta no lo nombra. (2) `window.v8664Var`
+  envuelto: devuelve el castigo de v8670 por arroz en más de la mitad y suma +3 por plato sin arroz (menos caldo). (3) Una vez
+  (`settings.v8680.ok`): borra `settings.v8641.adj`, `settings.v8641.opt` y `settings.v8664.next` para reajustar con arroz, y en
+  `pan.items` pasa a `ensalada` lo leído como pollo por decir «repollo». **En v8641 (fuente e index)**: `V8641_KW` pollo =
+  `/pechuga|(?<!re)pollo/`. Si agregas un plato nuevo a `V8633_CENAS` después de este bloque, ponle arroz tú mismo.
 - `fuente/v8678_ideas_opengym.js` (8.6.78, **solo app de Jaider**; justo antes de `initV7();`, después de v8677): ideas de
   openGym (AGPL) escritas desde cero, sin copiar su código. (1) `muscleHtml` envuelto: silueta SVG frente/espalda (`V78_SHAPES`)
   antes de `.mlist`, coloreada con `muscleSetsDone`/`MUSCLE_RANGE` o, en modo «Descanso» (`v78MapMode`), por días desde el último

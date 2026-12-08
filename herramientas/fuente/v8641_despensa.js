@@ -22,7 +22,7 @@
     const V8641_CANON={papaaire:'papa',huevofrito:'huevo',frijolant:'frijol',atunac:'atun'};
     const v8641C=id=>V8641_CANON[id]||id;
     const V8641_KW=[['espinazo',/espinazo/],['costilla',/costilla/],['piernacerdo',/(pierna|pernil|brazo).*(cerdo|marrano)|(cerdo|marrano).*(pierna|pernil)/],['res',/lomo (fino|ancho|de res|de vaca)|punta de anca|falda|desmech|morrillo|bola de (res|pierna)|muchacho|cadera|colita de cuadril|pecho de res|carne de res/],['cerdo',/cerdo|marrano|lomo|chuleta|canon|solomito|bondiola|tocino|panceta/],
-      ['pollomolido',/pollo molido|molido de pollo/],['pollopierna',/pierna|pernil|contramuslo|muslo|\balas?\b|alitas/],['pollo',/pechuga|pollo/],['molida',/molida/],['res',/\bres\b|carne|bistec|posta|sobrebarriga|murillo|churrasco/],
+      ['pollomolido',/pollo molido|molido de pollo/],['pollopierna',/pierna|pernil|contramuslo|muslo|\balas?\b|alitas/],['pollo',/pechuga|(?<!re)pollo/],['molida',/molida/],['res',/\bres\b|carne|bistec|posta|sobrebarriga|murillo|churrasco/],
       ['pescado',/pescado|tilapia|bagre|mojarra|merluza|salmon|trucha|basa|robalo|corvina|cachama|pargo|sierra|bocachico/],['atun',/atun/],['sardina',/sardina/],['huevo',/huevo/],['queso',/queso/],['arepa',/arepa/],['arroz',/arroz/],['lentejas',/lenteja/],
       ['frijol',/frijol/],['pasta',/pasta|espagueti|spaguetti|macarron|fideo/],['papacriolla',/criolla/],['papa',/papa/],['yuca',/yuca/],['pataconaire',/patacon|platanos? verdes?/],['platano',/platano/],
       ['limon',/limon/],['ajo',/\bajos?\b/],['verduras',/zanahoria|habichuela|brocoli|verdura|ahuyama|calabac|pimenton|coliflor|espinaca/],['ensalada',/tomate|lechuga|repollo|pepino|ensalada|cebolla|remolacha|rabano/],['avena',/avena/],['pan',/\bpan\b/],['leche',/leche/],

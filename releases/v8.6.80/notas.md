@@ -1,0 +1,2 @@
+- 🍚 Los almuerzos y cenas del plan vuelven a llevar arroz (junto a la papa, criolla, maduro o patacón)
+- 🥬 «Repollo» en Lo que tengo ya no se cuenta como pollo

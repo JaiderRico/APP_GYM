@@ -54,6 +54,10 @@
   // a: j = Mi Progreso (Jaider), e = Ella, l = Libre. Al publicar una versión, agrega arriba su entrada.
   const V88_APP=(typeof MP_PUBLICA!=='undefined'&&MP_PUBLICA)?'l':(MP_APK_IS_ELLA?'e':'j');
   const V88_NOV=[
+    {v:'8.6.80',f:'2026-12-08',i:[
+      ['j','🍚 Volvió el arroz: los almuerzos y cenas del plan ahora llevan arroz junto a la papa, la criolla, el maduro o el patacón (menos caldo, pasta y arepa). Las porciones se reparten para seguir en tu meta, y la receta te dice cuánto arroz crudo medir.'],
+      ['j','🥬 Arreglado: «repollo» en «Lo que tengo» ya no se cuenta como pollo.'],
+    ]},
     {v:'8.5.24',f:'2026-11-17',i:[
       ['j','🔒 Si un día no registras desayuno, almuerzo o cena, al día siguiente la app se bloquea hasta que anotes lo que faltó (o marques "No la hice" si de verdad no la comiste).'],
       ['j','💊 Si a las 7 pm no has marcado la creatina, te llegan avisos cada 30 minutos hasta las 11:30 pm. Paran cuando la marcas como tomada o cuando dices por qué no te la vas a tomar.'],
