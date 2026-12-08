@@ -63,6 +63,10 @@ def armar(t, v):
     # 4) Compartir: enlace de la web además del de Android
     t = rep(t, 'Descárgala aquí (Android):\\n${V85_PUBLIC_URL}`',
             'Android:\\n${V85_PUBLIC_URL}\\n\\niPhone (ábrela en Safari y toca Compartir → Agregar a inicio):\\n' + URL_WEB + '`')
+    # 5b) Descansos libres desde el arranque (el mínimo de 3/4 min es solo de la app de Jaider). Tiene que ir en la regla
+    #     original: rebuildRoutines → normalizeRoutineRests la usa al iniciar y escribe el resultado en las rutinas guardadas.
+    t = rep(t, "function restRule(name,requested=0){if(/pantorrilla/i.test(name||''))return 120;if(/\\bprensa\\b|peso muerto rumano/i.test(name||''))return Math.max(240,Number(requested)||0);return Math.max(180,Number(requested)||0)}",
+            "function restRule(name,requested=0){const r=Number(requested)||0;if(r>=15)return r;if(/pantorrilla/i.test(name||''))return 120;if(/\\bprensa\\b|peso muerto rumano/i.test(name||''))return 240;return 180}")
     # 5) Ya no registra el SW en "load" (boot.js lo hace antes)
     t = rep(t, "if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));", '')
     return t

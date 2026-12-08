@@ -49,6 +49,12 @@ en GitHub Pages, **https://jaiderrico.github.io/APP_GYM/**, que se instala desde
   acepta **, #, -, «:») y debajo un ejercicio por línea (`mwParse`, «3x10»). Desde «Mis rutinas» crea `customRoutines.mw<día>`
   (NO `pub`, así «Borrar la rutina de la app» no las toca), reemplaza las de esos días (menos las de Jaider) con copia previa.
   Desde el cuestionario solo llena `pubOn.a.mr` para revisar.
+- **Descansos libres**: `web_iphone.py` reemplaza `restRule` de la base (que subía todo a 3 min / 4 en prensa) por una que
+  respeta el descanso pedido (Ajustes fijos por ejercicio, rutina; `restCustom` sigue mandando). Va en el armado y no solo en el
+  bloque porque `rebuildRoutines → normalizeRoutineRests` corre al iniciar y guarda el resultado en las rutinas.
+- **Sin restaurante**: la base sembraba el menú del restaurante de Jaider (`jaiderFood2`); el bloque borra `restaurantMenu`,
+  deja `settings.menuMeals=[]`, `menuDay` → null, `openMenuEditor` → aviso y esconde los botones/avisos del menú.
+  La creatina en Comida se esconde si dijo que no la toma (`mw-no-crea`).
 - **Borrar la rutina de la app** (`mwPubDel`): borra todas las `customRoutines` con `pub:true` (pub1..pub7, también los
   «Descanso»), guarda copia con `saveBackupVersion` y deja `mwRutina='ninguna'` si no era propia. Botón en «Mis rutinas»
   (`#mwPubCard`, envuelve `renderRoutineModal`) y en Ajustes → Mi plan.

@@ -23,6 +23,23 @@
     const MW_TIME={30:['⏱️','30 minutos',4],45:['⏱️','45 minutos',5],60:['⏱️','1 hora',6],90:['⏱️','1 hora y media o más',8]};
     function mwSecs(){const p=pubPrefs();const s=Object.assign({food:true,body:true,photos:true,prs:true,warmup:true,tips:true,screen:true},p.mwSec||{});return s}
 
+    /* ---------- Descansos libres: el mínimo de 3 min (4 en prensa) es solo de la app de Jaider ----------
+       Manda, en orden: el descanso propio (restCustom), el que pidió (Ajustes fijos por ejercicio, rutina), y si no hay nada,
+       el de la app. Antes restRule subía todo a 180 s y por eso «se volvía a poner en 3 minutos». */
+    const _restMw=restRule;
+    restRule=function(name,requested=0){
+      const o=Number(data?.settings?.restCustom?.[name]);if(o>=15)return o;
+      const r=Number(requested)||0;if(r>=15)return r;
+      return _restMw(name,0);
+    };
+    try{normalizeRoutineRests()}catch{}
+
+    /* ---------- Comida sin restaurante: la base traía el menú del restaurante de Jaider (octubre) y sus días ----------
+       Se borra el menú y los días de restaurante, menuDay nunca devuelve menú y se esconden los botones/avisos del menú. */
+    if(data.restaurantMenu||(data.settings.menuMeals||[]).length){delete data.restaurantMenu;data.settings.menuMeals=[];persist(true)}
+    menuDay=function(){return null};
+    openMenuEditor=function(){toast('Esta versión no usa menú de restaurante.')};
+
     /* ---------- Pasos del cuestionario ---------- */
     PUB_STEPS.splice(0,PUB_STEPS.length,'hi','name','perfil','goal','level','rutina','mirutina','days','place','prio','tiempo','evitar','secciones','creatina','done');
     function mwSkip(k){const a=pubOn.a||{};if(k==='mirutina')return a.rutina!=='propia';if(['days','place','prio','tiempo'].includes(k))return a.rutina==='propia';return false}
@@ -214,7 +231,7 @@
     /* ---------- Secciones que usa (se aplica en cada arranque) ---------- */
     function mwApply(){
       const s=mwSecs(),b=document.body;
-      for(const [k] of MW_SEC)b.classList.toggle('mw-no-'+k,!s[k]);
+      for(const [k] of MW_SEC)b.classList.toggle('mw-no-'+k,!s[k]);b.classList.toggle('mw-no-crea',!pubPrefs().creatina);
       try{localStorage.setItem(WARMUP_PREF_KEY,s.warmup?'1':'0');const w=$('#autoWarmup');if(w)w.checked=!!s.warmup}catch{}
       if(data.settings.screen!==!!s.screen){data.settings.screen=!!s.screen;persist(true)}
       const nav=$('.navin');if(nav)nav.style.gridTemplateColumns=`repeat(${[...nav.children].filter(x=>getComputedStyle(x).display!=='none').length},1fr)`;
@@ -395,8 +412,10 @@
 
     document.head.insertAdjacentHTML('beforeend',`<style>
       .mw-hide{display:none!important}
+      [data-menu-edit],[data-menu-update],[data-menu-toggle],.menu-toggle,#menuPhotoBox,.nag-card:has([data-menu-update]){display:none!important}
       body.mw-no-food .navbtn[data-screen="food"],body.mw-no-food [data-go="food"]{display:none!important}
       body.mw-no-photos #achPhotos{display:none!important}
+      body.mw-no-crea [data-creatine-day]{display:none!important}
       #pubGate .pub-opts.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
       #pubGate .field label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
       #pubGate input,#pubGate textarea{width:100%;box-sizing:border-box}
