@@ -39,6 +39,12 @@ en GitHub Pages, **https://jaiderrico.github.io/APP_GYM/**, que se instala desde
 - **Secciones** (`mwApply`, al arrancar y al guardar): clases `mw-no-<sección>` en `<body>` (Comida fuera de la barra y `go('food')`
   → Resumen; Peso/medidas y Fotos escondidos; `celebrate` apagado sin récords; consejo del día; calentamiento →
   `WARMUP_PREF_KEY`; pantalla → `data.settings.screen`; recordatorio de fotos y medidas = body||photos).
+- **Rutina desde fotos** (2026-12-08): en el paso «Tu rutina» botón «📷 Leer mi rutina de una foto» (`#mwFotoIn`, hasta 6 fotos):
+  `readImage` + `aiVision` (va por el servidor con el código; **necesita el permiso «IA»** del código en 👥 Personas, si no se
+  muestra un aviso) → JSON `{dias:[{dia|null,titulo,ejercicios:[{nombre,series,reps}]}]}` → llena `mr` (día de la foto o el
+  siguiente libre: lun/mié/vie si son ≤ 3) para revisar. `mwAiSync()` al arrancar pone/quita la marca `gsk_servidor` según
+  `perms.ia` (boot.js guarda el código sin pasar por `pubProKeys`). Ajustes → Mi plan → «✍️ Cambiar mi rutina» abre el
+  cuestionario en ese paso. `boot.js`: `verify_code` con tope de 25 s.
 - **Tutorial** `mwTuto(i)` (11 pantallas, según secciones): sale al terminar el cuestionario (`localStorage mw_tuto_v1`) y en
   Ajustes → 🎯 Mi plan → «📘 Cómo se usa la app» (ahí también «🧩 Qué secciones uso»).
 - **Quitado en iPhone**: buscar actualizaciones (`checkUpdate` vacío), grupos Actualizaciones, Widgets, Música, Recordatorios y

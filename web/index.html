@@ -59,13 +59,15 @@
 
   /* ---------- Código de ingreso ---------- */
   function verificar(code){
-    return fetch(URL_GAS,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'verify_code',code:code,app:'ella'})})
+    var ctl=window.AbortController?new AbortController():null,to=setTimeout(function(){try{ctl&&ctl.abort()}catch(e){}},25000);
+    return fetch(URL_GAS,{method:'POST',signal:ctl?ctl.signal:undefined,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'verify_code',code:code,app:'ella'})})
+      .then(function(r){clearTimeout(to);return r},function(e){clearTimeout(to);throw e})
       .then(function(r){return r.text()}).then(function(t){
         var j;try{j=JSON.parse(t)}catch(e){var er=new Error('El servidor no respondió bien. Intenta de nuevo.');er.red=true;throw er}
         if(!j.ok){var e2=new Error(j.error||'Código inválido');e2.auth=true;throw e2}
         if(!j.name||j.user==='ella'||j.user==='prueba'){var e3=new Error('Ese código no es para esta app. Pídele a Jaider tu código personal.');e3.auth=true;throw e3}
         return j;
-      },function(){var e=new Error('Sin conexión. Conéctate a internet para entrar la primera vez.');e.red=true;throw e});
+      },function(e0){if(e0&&e0.auth)throw e0;var e=new Error('No pude conectar con el servidor (revisa el internet e intenta otra vez).');e.red=true;throw e});
   }
   function guardar(code,j){
     var g={code:code,name:j.name||'',user:j.user||'',app:j.app||'',perms:j.perms||{},expiresAt:Number(j.expiresAt)||0,verifiedAt:Date.now()};
@@ -7483,7 +7485,7 @@ ${pr('<b>Descarga:</b> solo cuando hay fatiga alta y estancamiento; programarla 
         ${mwField('mwEdad','Edad (años)',a.edad,'25','numeric','maxlength="3"')}${mwField('mwTalla','Estatura (cm)',a.talla,'170','numeric','maxlength="3"')}${mwField('mwPeso','Peso (kg)',a.peso,'70','decimal','maxlength="5"')}
         <p class="small" id="mwErr" style="color:#ffb4a2;min-height:18px;margin:0 0 6px"></p><button class="pub-btn" data-mw-perfil>Continuar</button>`;
       if(k==='rutina')h=`<div class="pub-q">📋</div><h1>¿Ya tienes una rutina?</h1><p>Si ya sabes qué haces cada día, escríbela y la app la usa tal cual. Si no, te armo una.</p>${pubOpts('rutina',{propia:['✍️','Sí, tengo mi rutina','La escribo día por día'],app:['✨','No, ármame una','Con tu objetivo, días y lugar']})}`;
-      if(k==='mirutina')h=`<div class="pub-q">✍️</div><h1>Tu rutina</h1><p>Toca los días que entrenas y escribe los ejercicios. No tiene que ser exacto: si un ejercicio no está en la lista de la app, lo crea.</p>${mwMrHtml()}<p class="small" id="mwErr" style="color:#ffb4a2;min-height:18px;margin:6px 0"></p><button class="pub-btn" data-mw-mr>Continuar</button>`;
+      if(k==='mirutina')h=`<div class="pub-q">✍️</div><h1>Tu rutina</h1><p>Toca los días que entrenas y escribe los ejercicios, o tómale foto a tu rutina (papel, pantallazo, tablero del gym) y la leo. Si un ejercicio no está en la lista de la app, lo crea.</p>${mwFotoHtml()}${mwMrHtml()}<p class="small" id="mwErr" style="color:#ffb4a2;min-height:18px;margin:6px 0"></p><button class="pub-btn" data-mw-mr>Continuar</button>`;
       if(k==='tiempo')h=`<div class="pub-q">⏱️</div><h1>¿Cuánto tiempo tienes por entreno?</h1><p>Así no te armo más ejercicios de los que alcanzas a hacer.</p>${pubOpts('tiempo',Object.fromEntries(Object.entries(MW_TIME).map(([m,[ic,t,n]])=>[m,[ic,t,`Unos ${n} ejercicios`]])))}`;
       if(k==='evitar')h=`<div class="pub-q">🩹</div><h1>¿Algo que quieras evitar?</h1><p>Marca si tienes molestias en alguna zona (opcional).</p><div class="pub-chips">${Object.entries(MW_AVOID).map(([v,[ic,t]])=>`<button data-mw-avoid="${v}" class="${a.avoid.includes(v)?'on':''}">${ic} ${esc(t)}</button>`).join('')}</div>
         <div class="field" style="text-align:left;margin-top:12px"><label for="mwNoEx">Ejercicios que no quieres hacer</label><textarea id="mwNoEx" rows="3" placeholder="Ej.: sentadilla libre, peso muerto">${esc(a.noEx||'')}</textarea></div>
@@ -7522,6 +7524,42 @@ ${pr('<b>Descarga:</b> solo cuando hay fatiga alta y estancamiento; programarla 
       const av=t.closest('[data-mw-avoid]');if(av){mwSave();const L=pubOn.a.avoid,v=av.dataset.mwAvoid,i=L.indexOf(v);if(i>=0)L.splice(i,1);else L.push(v);pubRender();return}
       const sc=t.closest('[data-mw-sec]');if(sc&&!t.closest('#mwSecModal')){mwSave();const k=sc.dataset.mwSec;pubOn.a.sec[k]=!pubOn.a.sec[k];pubRender();return}
     },true);
+
+    /* ---------- Rutina desde fotos (IA por el servidor; necesita el permiso «IA» del código) ---------- */
+    function mwIaOn(){try{const s=JSON.parse(localStorage.getItem('mp_pro_v1')||'{}');return !!(s.persona&&s.code&&s.perms&&s.perms.ia)}catch{return false}}
+    function mwAiSync(){try{const on=mwIaOn(),k=aiCfg().key||'';if(on&&!k)pubProKeys({});else if(!on&&k==='gsk_servidor')pubProKeys(null)}catch(e){console.warn(e)}}
+    mwAiSync();
+    let mwFotoBusy=false,mwFotoMsg='';
+    function mwFotoHtml(){
+      if(!mwIaOn())return `<p class="small mw-fotomsg">📷 Para leer tu rutina desde fotos, pídele a Jaider que active la <b>IA</b> en tu código. Mientras tanto, escríbela abajo.</p>`;
+      return `<label class="pub-btn mw-foto ${mwFotoBusy?'busy':''}" style="display:block;text-align:center;margin:0 0 6px">${mwFotoBusy?'⏳ Leyendo la foto…':'📷 Leer mi rutina de una foto'}<input type="file" accept="image/*" multiple id="mwFotoIn" style="display:none" ${mwFotoBusy?'disabled':''}></label><p class="small mw-fotomsg" style="min-height:18px;margin:0 0 10px">${mwFotoMsg||'Puedes elegir varias fotos. Luego revisa y corrige lo que haga falta.'}</p>`;
+    }
+    const MW_DIA={lunes:1,martes:2,miercoles:3,jueves:4,viernes:5,sabado:6,domingo:7};
+    const MW_FOTO_SYS='Lees rutinas de gimnasio en fotos (hojas, pantallazos, tableros). Respondes solo JSON válido, sin comentarios.';
+    const MW_FOTO_PROMPT='Pasa la rutina de esta foto a JSON con este formato exacto: {"dias":[{"dia":"lunes|martes|miercoles|jueves|viernes|sabado|domingo|null","titulo":"nombre corto del día, ej. Pecho y tríceps","ejercicios":[{"nombre":"nombre del ejercicio en español","series":4,"reps":"8-10"}]}]}. Reglas: un objeto por cada día o bloque (Día 1, Día A, Lunes…); "dia" solo si la foto dice el día de la semana, si no null; series y reps solo si aparecen (si no, null); no inventes ejercicios; corrige ortografía obvia; ignora calentamiento y cardio si están aparte.';
+    function mwFotoJson(out){const s=String(out||'');const i=s.indexOf('{'),j=s.lastIndexOf('}');if(i<0||j<i)throw new Error('No entendí la foto.');return JSON.parse(s.slice(i,j+1))}
+    async function mwFotoLeer(files){
+      if(mwFotoBusy||!files.length)return;mwSave();mwFotoBusy=true;mwFotoMsg='';pubRender();
+      const a=pubOn.a,leidos=[];let err='';
+      try{
+        for(const f of files){
+          try{const url=await readImage(f,1800,.85);const j=mwFotoJson(await aiVision(MW_FOTO_SYS,MW_FOTO_PROMPT,url));for(const d of (j.dias||[]))if(d&&Array.isArray(d.ejercicios)&&d.ejercicios.length)leidos.push(d)}
+          catch(e){err=e.message||String(e)}
+        }
+        if(!leidos.length)throw new Error(err||'No encontré ejercicios en la foto.');
+        // Días: el que diga la foto; si no, el siguiente libre (lun, mié, vie… si son ≤3; seguidos si son más)
+        const sinDia=leidos.filter(d=>!MW_DIA[mwNorm(d.dia)]).length,orden=sinDia<=3?[1,3,5,2,4,6,7]:[1,2,3,4,5,6,7];
+        const usados=new Set(leidos.map(d=>MW_DIA[mwNorm(d.dia)]).filter(Boolean));
+        for(const d of leidos){
+          let n=MW_DIA[mwNorm(d.dia)];if(!n){n=orden.find(x=>!usados.has(x));if(!n)continue;usados.add(n)}
+          const lin=d.ejercicios.map(e=>{const nm=String(e?.nombre||'').trim();if(!nm)return '';const s=Number(e.series),r=String(e.reps??'').trim();return nm+(s>0?` ${s}x${r&&r!=='null'?r:'10'}`:'')}).filter(Boolean);
+          const r=a.mr[n]=a.mr[n]||{};r.on=true;r.title=String(d.titulo||r.title||'').slice(0,40);r.text=lin.join('\n');
+        }
+        mwFotoMsg=`✓ Leí ${leidos.length} día${leidos.length>1?'s':''}. Revisa los días y corrige lo que esté mal.`+(err?' (Una foto no se pudo leer.)':'');
+      }catch(e){mwFotoMsg='⚠ '+(e.message||'No se pudo leer la foto.')+' Intenta con una foto más clara o escríbela.'}
+      finally{mwFotoBusy=false;pubRender()}
+    }
+    document.addEventListener('change',e=>{if(e.target&&e.target.id==='mwFotoIn'){const fs=[...(e.target.files||[])].slice(0,6);e.target.value='';mwFotoLeer(fs)}});
 
     /* ---------- Rutina propia: "Press de banca 4x8-10" ---------- */
     function mwParse(text){
@@ -7636,6 +7674,7 @@ ${pr('<b>Descarga:</b> solo cuando hay fatiga alta y estancamiento; programarla 
         if(t.closest('[data-mw-sec-close]')){M.remove();return}
         if(t.closest('[data-mw-sec-save]')){pubPrefs().mwSec=M.__sec;persist(true);M.remove();mwApply();try{renderSettings()}catch{}toast('✓ Listo');return}}
       if(t.closest('[data-mw-sec-open]')){try{closeM('settingsModal')}catch{}mwSecOpen();return}
+      if(t.closest('[data-mw-rut-open]')){try{closeM('settingsModal')}catch{}pubShowOnboarding();pubOn.a.rutina='propia';pubOn.i=PUB_STEPS.indexOf('mirutina');pubRender();return}
       if(t.closest('[data-mw-tuto]')){try{closeM('settingsModal')}catch{}mwTuto(0);return}
       if(t.closest('[data-mw-salir]')){if(confirm('¿Cerrar sesión en este teléfono? Tus datos se quedan guardados aquí; para volver a entrar necesitas tu código.')){try{localStorage.removeItem('mp_web_gate_v1')}catch{}location.reload()}return}
     });
@@ -7681,7 +7720,7 @@ ${pr('<b>Descarga:</b> solo cuando hay fatiga alta y estancamiento; programarla 
         if(sec&&!sec.querySelector('[data-mw-tuto]')){
           const dat=p.mwEdad?`<p class="small" style="margin:0 0 8px">${p.mwSexo==='mujer'?'Mujer':'Hombre'} · ${p.mwEdad} años · ${p.mwTalla} cm · ${p.mwPeso} kg${p.mwRutina==='propia'?' · rutina propia':''}${p.mwTiempo?` · ${MW_TIME[p.mwTiempo]?.[1]||''} por entreno`:''}</p>`:'';
           sec.insertAdjacentHTML('afterbegin',dat);
-          sec.insertAdjacentHTML('beforeend',`<button class="secondary" data-mw-sec-open style="width:100%;margin-top:8px">🧩 Qué secciones uso</button><button class="secondary" data-mw-tuto style="width:100%;margin-top:8px">📘 Cómo se usa la app</button>`);
+          sec.insertAdjacentHTML('beforeend',`<button class="secondary" data-mw-rut-open style="width:100%;margin-top:8px">✍️ Cambiar mi rutina (escrita o con fotos)</button><button class="secondary" data-mw-sec-open style="width:100%;margin-top:8px">🧩 Qué secciones uso</button><button class="secondary" data-mw-tuto style="width:100%;margin-top:8px">📘 Cómo se usa la app</button>`);
         }
         const info=[...box.querySelectorAll('.version-chip')][0];
         if(info&&!box.querySelector('[data-mw-salir]')){const g=window.__mpWebGate?.estado()||{};info.insertAdjacentHTML('afterend',`<div class="settings-section" style="margin-top:10px"><p class="small" style="margin:0 0 8px">📱 Versión para iPhone${g.name?' · '+esc(g.name):''}. Se actualiza sola cuando abres la app con internet.</p><button class="secondary danger" data-mw-salir style="width:100%">Cerrar sesión en este teléfono</button></div>`)}

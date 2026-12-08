@@ -46,13 +46,15 @@
 
   /* ---------- Código de ingreso ---------- */
   function verificar(code){
-    return fetch(URL_GAS,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'verify_code',code:code,app:'ella'})})
+    var ctl=window.AbortController?new AbortController():null,to=setTimeout(function(){try{ctl&&ctl.abort()}catch(e){}},25000);
+    return fetch(URL_GAS,{method:'POST',signal:ctl?ctl.signal:undefined,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'verify_code',code:code,app:'ella'})})
+      .then(function(r){clearTimeout(to);return r},function(e){clearTimeout(to);throw e})
       .then(function(r){return r.text()}).then(function(t){
         var j;try{j=JSON.parse(t)}catch(e){var er=new Error('El servidor no respondió bien. Intenta de nuevo.');er.red=true;throw er}
         if(!j.ok){var e2=new Error(j.error||'Código inválido');e2.auth=true;throw e2}
         if(!j.name||j.user==='ella'||j.user==='prueba'){var e3=new Error('Ese código no es para esta app. Pídele a Jaider tu código personal.');e3.auth=true;throw e3}
         return j;
-      },function(){var e=new Error('Sin conexión. Conéctate a internet para entrar la primera vez.');e.red=true;throw e});
+      },function(e0){if(e0&&e0.auth)throw e0;var e=new Error('No pude conectar con el servidor (revisa el internet e intenta otra vez).');e.red=true;throw e});
   }
   function guardar(code,j){
     var g={code:code,name:j.name||'',user:j.user||'',app:j.app||'',perms:j.perms||{},expiresAt:Number(j.expiresAt)||0,verifiedAt:Date.now()};
