@@ -7473,12 +7473,12 @@ ${pr('<b>Descarga:</b> solo cuando hay fatiga alta y estancamiento; programarla 
     }
 
     /* ---------- Pasos del cuestionario ---------- */
-    PUB_STEPS.splice(0,PUB_STEPS.length,'hi','name','perfil','goal','level','rutina','mirutina','days','place','prio','tiempo','evitar','secciones','creatina','done');
+    PUB_STEPS.splice(0,PUB_STEPS.length,'hi','name','perfil','actividad','goal','level','rutina','mirutina','days','place','prio','tiempo','evitar','secciones','creatina','done');
     function mwSkip(k){const a=pubOn.a||{};if(k==='mirutina')return a.rutina!=='propia';if(['days','place','prio','tiempo'].includes(k))return a.rutina==='propia';return false}
     const _pubShow=pubShowOnboarding;
     pubShowOnboarding=function(){
       _pubShow.apply(this,arguments);const p=pubPrefs();
-      Object.assign(pubOn.a,{sexo:p.mwSexo||'',edad:p.mwEdad||'',talla:p.mwTalla||'',peso:p.mwPeso||'',rutina:p.mwRutina||'',
+      Object.assign(pubOn.a,{sexo:p.mwSexo||'',edad:p.mwEdad||'',talla:p.mwTalla||'',peso:p.mwPeso||'',trabajo:p.mwTrabajo||'',camMin:p.mwCamMin||'',camDias:p.mwCamDias||'',rutina:p.mwRutina||'',
         mr:JSON.parse(JSON.stringify(p.mwMr||{})),tiempo:p.mwTiempo||0,avoid:(p.mwAvoid||[]).slice(),noEx:p.mwNoEx||'',sec:Object.assign({},mwSecs())});
       pubRender();
     };
@@ -7491,6 +7491,7 @@ ${pr('<b>Descarga:</b> solo cuando hay fatiga alta y estancamiento; programarla 
     function mwSave(){
       const a=pubOn.a;if(!a)return;const v=id=>($('#'+id)?.value||'').trim();
       if($('#mwEdad')){a.edad=v('mwEdad');a.talla=v('mwTalla');a.peso=v('mwPeso').replace(',','.')}
+      if($('#mwCamMin')){a.camMin=v('mwCamMin');a.camDias=v('mwCamDias')}
       document.querySelectorAll('[data-mw-rt]').forEach(i=>{const d=i.dataset.mwRt;(a.mr[d]=a.mr[d]||{}).title=i.value.trim().slice(0,40)});
       document.querySelectorAll('[data-mw-rx]').forEach(i=>{const d=i.dataset.mwRx;(a.mr[d]=a.mr[d]||{}).text=i.value});
       if($('#mwNoEx'))a.noEx=$('#mwNoEx').value;
@@ -7498,7 +7499,7 @@ ${pr('<b>Descarga:</b> solo cuando hay fatiga alta y estancamiento; programarla 
     const _pubRender=pubRender;
     pubRender=function(){
       const k=PUB_STEPS[pubOn.i],a=pubOn.a;
-      const mine={hi:1,perfil:1,rutina:1,mirutina:1,tiempo:1,evitar:1,secciones:1,done:1};
+      const mine={hi:1,perfil:1,actividad:1,rutina:1,mirutina:1,tiempo:1,evitar:1,secciones:1,done:1};
       if(!mine[k])return _pubRender.apply(this,arguments);
       const vis=PUB_STEPS.filter(x=>!mwSkip(x)),pos=vis.indexOf(k);
       const dots=`<div class="pub-dots">${vis.map((_,i)=>`<i class="${i<=pos?'on':''}"></i>`).join('')}</div>`;
@@ -7508,6 +7509,10 @@ ${pr('<b>Descarga:</b> solo cuando hay fatiga alta y estancamiento; programarla 
         <div class="pub-opts row2">${[['hombre','👨','Hombre'],['mujer','👩','Mujer']].map(([v,ic,t])=>`<button data-mw-pick="sexo" data-v="${v}" class="${a.sexo===v?'on':''}"><span style="font-size:22px">${ic}</span><span><b>${t}</b></span></button>`).join('')}</div>
         ${mwField('mwEdad','Edad (años)',a.edad,'25','numeric','maxlength="3"')}${mwField('mwTalla','Estatura (cm)',a.talla,'170','numeric','maxlength="3"')}${mwField('mwPeso','Peso (kg)',a.peso,'70','decimal','maxlength="5"')}
         <p class="small" id="mwErr" style="color:#ffb4a2;min-height:18px;margin:0 0 6px"></p><button class="pub-btn" data-mw-perfil>Continuar</button>`;
+      if(k==='actividad')h=`<div class="pub-q">🚶</div><h1>Tu día a día</h1><p>Con esto calculo cuántas calorías gastas y ajusto tus metas de comida.</p>${mwActHtml(a.trabajo)}
+        <div class="mw-two">${mwField('mwCamMin','Caminas al día (min)',a.camMin,'30','numeric','maxlength="3"')}${mwField('mwCamDias','¿Cuántos días a la semana?',a.camDias,'5','numeric','maxlength="1"')}</div>
+        <p class="small" style="margin:0 0 8px">Cuenta solo caminatas seguidas (ir al trabajo, al metro, al gym). Si no caminas, déjalo vacío.</p>
+        <p class="small" id="mwErr" style="color:#ffb4a2;min-height:18px;margin:0 0 6px"></p><button class="pub-btn" data-mw-act>Continuar</button>`;
       if(k==='rutina')h=`<div class="pub-q">📋</div><h1>¿Ya tienes una rutina?</h1><p>Si ya sabes qué haces cada día, escríbela y la app la usa tal cual. Si no, te armo una.</p>${pubOpts('rutina',{propia:['✍️','Sí, tengo mi rutina','La escribo día por día'],app:['✨','No, ármame una','Con tu objetivo, días y lugar']})}`;
       if(k==='mirutina')h=`<div class="pub-q">✍️</div><h1>Tu rutina</h1><p>Toca los días que entrenas y escribe los ejercicios, o tómale foto a tu rutina (papel, pantallazo, tablero del gym) y la leo. Si un ejercicio no está en la lista de la app, lo crea.</p><button class="secondary" data-mw-txt-open style="display:block;width:100%;margin:0 0 8px">📋 Pegar toda la rutina (texto o .txt)</button>${mwFotoHtml()}${mwMrHtml()}<p class="small" id="mwErr" style="color:#ffb4a2;min-height:18px;margin:6px 0"></p><button class="pub-btn" data-mw-mr>Continuar</button>`;
       if(k==='tiempo')h=`<div class="pub-q">⏱️</div><h1>¿Cuánto tiempo tienes por entreno?</h1><p>Así no te armo más ejercicios de los que alcanzas a hacer.</p>${pubOpts('tiempo',Object.fromEntries(Object.entries(MW_TIME).map(([m,[ic,t,n]])=>[m,[ic,t,`Unos ${n} ejercicios`]])))}`;
@@ -7539,6 +7544,9 @@ ${pr('<b>Descarga:</b> solo cuando hay fatiga alta y estancamiento; programarla 
         if(!(ed>=12&&ed<=90)){E.textContent='Escribe tu edad (entre 12 y 90).';return}
         if(!(ta>=120&&ta<=230)){E.textContent='Escribe tu estatura en centímetros (ej. 170).';return}
         if(!(pe>=30&&pe<=250)){E.textContent='Escribe tu peso en kg (ej. 70).';return}
+        pubNext();return}
+      if(t.closest('[data-mw-act]')){mwSave();const a=pubOn.a,E=$('#mwErr');if(!a.trabajo){E.textContent='Elige cómo es tu trabajo o tu día.';return}
+        const m=Number(a.camMin)||0,d=Number(a.camDias)||0;if(m<0||m>300){E.textContent='Escribe los minutos de caminata (0 a 300).';return}if(m&&!(d>=1&&d<=7)){E.textContent='¿Cuántos días a la semana caminas? (1 a 7)';return}
         pubNext();return}
       const dy=t.closest('[data-mw-day]');if(dy){mwSave();const d=dy.dataset.mwDay,r=pubOn.a.mr[d]=pubOn.a.mr[d]||{};r.on=!r.on;pubRender();if(r.on)setTimeout(()=>$(`[data-mw-rt="${d}"]`)?.focus(),50);return}
       if(t.closest('[data-mw-mr]')){mwSave();const on=MW_DAYS.filter(d=>pubOn.a.mr[d]?.on);
@@ -7642,9 +7650,9 @@ ${pr('<b>Descarga:</b> solo cuando hay fatiga alta y estancamiento; programarla 
     const _pubFinish=pubFinish;
     pubFinish=function(){
       mwSave();const a=pubOn.a,p=pubPrefs();
-      Object.assign(p,{mwSexo:a.sexo,mwEdad:Number(a.edad)||0,mwTalla:Number(a.talla)||0,mwPeso:Number(a.peso)||0,mwRutina:a.rutina||'app',mwMr:a.mr,mwTiempo:a.tiempo||0,mwAvoid:a.avoid,mwNoEx:a.noEx,mwSec:a.sec});
+      Object.assign(p,{mwSexo:a.sexo,mwEdad:Number(a.edad)||0,mwTalla:Number(a.talla)||0,mwPeso:Number(a.peso)||0,mwTrabajo:a.trabajo||'',mwCamMin:Number(a.camMin)||0,mwCamDias:Number(a.camDias)||0,mwRutina:a.rutina||'app',mwMr:a.mr,mwTiempo:a.tiempo||0,mwAvoid:a.avoid,mwNoEx:a.noEx,mwSec:a.sec});
       if(a.rutina==='propia'){a.days=MW_DAYS.filter(d=>a.mr[d]?.on).length;a.place=a.place||'gym'}
-      for(const k of ['sexo','edad','talla','peso','rutina','mr','tiempo','avoid','noEx','sec'])delete a[k];
+      for(const k of ['sexo','edad','talla','peso','trabajo','camMin','camDias','rutina','mr','tiempo','avoid','noEx','sec'])delete a[k];
       // Peso de hoy y metas de comida (si no tenía)
       const kg=Number(p.mwPeso);data.bodyWeights=Array.isArray(data.bodyWeights)?data.bodyWeights:[];
       if(kg&&!data.bodyWeights.some(w=>w.date===today()))data.bodyWeights.push({id:uid(),date:today(),kg:Number(kg.toFixed(1))});
@@ -7654,12 +7662,84 @@ ${pr('<b>Descarga:</b> solo cuando hay fatiga alta y estancamiento; programarla 
       return r;
     };
     // Mifflin-St Jeor × actividad por días de entreno; objetivo ajusta calorías y proteína.
-    function mwMetas(p){
-      const kg=Number(p.mwPeso),cm=Number(p.mwTalla),ed=Number(p.mwEdad);if(!kg||!cm||!ed)return null;
-      const bmr=10*kg+6.25*cm-5*ed+(p.mwSexo==='mujer'?-161:5),dias=Number(p.days)||3,act=dias>=5?1.55:dias>=3?1.45:1.35;
-      const f={musculo:1.07,fuerza:1.05,grasa:0.85,salud:1}[p.goal]||1,prot={musculo:2,fuerza:1.8,grasa:2.2,salud:1.6}[p.goal]||1.8;
-      return {kcal:Math.round(bmr*act*f/10)*10,protein:Math.round(kg*prot/5)*5};
+    // Gasto del día = Mifflin-St Jeor × base del trabajo + gimnasio (MET 5, neto 4) + caminatas (5 km/h ≈ 0,042 kcal/kg/min neto),
+    // promediados en la semana. Objetivo: músculo +7 %/2 g·kg, fuerza +5 %/1,8, grasa −15 %/2,2, salud 0 %/1,6.
+    const MW_TRAB={sentado:['🪑','Sentado casi todo el día','Oficina, estudio, conducir',1.2],pie:['🧍','De pie o moviéndome','Tienda, enseñar, atender',1.35],fisico:['🏗️','Trabajo físico','Cargar, construcción, mensajería a pie',1.5]};
+    function mwActHtml(sel){return `<div class="pub-opts">${Object.entries(MW_TRAB).map(([k,[ic,t,s]])=>`<button data-mw-pick="trabajo" data-v="${k}" class="${sel===k?'on':''}"><span style="font-size:22px">${ic}</span><span><b>${esc(t)}</b><span>${esc(s)}</span></span></button>`).join('')}</div>`}
+    function mwPesoActual(p){const w=(data.bodyWeights||[]).filter(x=>x&&Number(x.kg)>0).sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0];return Number(w?.kg)||Number(p.mwPeso)||0}
+    function mwCalc(p,kg){
+      kg=Number(kg)||mwPesoActual(p);const cm=Number(p.mwTalla),ed=Number(p.mwEdad);if(!kg||!cm||!ed)return null;
+      const bmr=10*kg+6.25*cm-5*ed+(p.mwSexo==='mujer'?-161:5),base=(MW_TRAB[p.mwTrabajo]||[])[3]||1.25;
+      const diasGym=Object.values(data.customRoutines||{}).filter(r=>r&&Number(r.day)>=1&&(r.items||[]).length).length||Number(p.days)||3;
+      const minGym=Number(p.mwTiempo)||60,gym=diasGym*4*kg*minGym/60/7;
+      const walk=(Number(p.mwCamMin)||0)*(Number(p.mwCamDias)||0)/7*kg*0.042;
+      const tdee=bmr*base+gym+walk,f={musculo:1.07,fuerza:1.05,grasa:0.85,salud:1}[p.goal]||1,pr={musculo:2,fuerza:1.8,grasa:2.2,salud:1.6}[p.goal]||1.8;
+      return {kg,bmr,base,body:bmr*base,gym,diasGym,minGym,walk,tdee,f,kcal:Math.round(tdee*f/10)*10,protein:Math.round(kg*pr/5)*5};
     }
+    function mwMetas(p){const c=mwCalc(p,Number(p.mwPeso));return c?{kcal:c.kcal,protein:c.protein}:null}
+    function mwWhy(c,p){if(!c)return '';const r=x=>Math.round(x).toLocaleString('es-CO');const pct=Math.round((c.f-1)*100);
+      return `Cuerpo y día a día ${r(c.body)} + 🏋️ gimnasio ${r(c.gym)} (${c.diasGym} días × ${c.minGym} min) + 🚶 caminatas ${r(c.walk)} = <b>${r(c.tdee)} kcal</b> que gastas en promedio. ${esc(PUB_GOALS[p.goal]?.[1]||'Tu objetivo')}: ${pct>0?'+':''}${pct} % → <b>${r(c.kcal)} kcal</b> y <b>${c.protein} g</b> de proteína (${c.kg} kg).`}
+    // Metas automáticas: se recalculan con el último peso (y si cambian sus días de gym). Guardar «Metas diarias» a mano las deja fijas.
+    function mwAutoGoals(){const p=pubPrefs();if(!p.mwGoalsAuto)return;const c=mwCalc(p);if(!c)return;const g=data.settings.nutritionGoals||{};
+      if(Number(g.kcal)!==c.kcal||Number(g.protein)!==c.protein){data.settings.nutritionGoals={kcal:c.kcal,protein:c.protein};persist(true)}}
+    const _rfMw=renderFood;renderFood=function(){try{mwAutoGoals()}catch{}return _rfMw.apply(this,arguments)};
+    document.addEventListener('click',e=>{if(e.target.closest?.('[data-goals-save]')){const p=pubPrefs();if(p.mwGoalsAuto){p.mwGoalsAuto=false;setTimeout(()=>toast('Metas fijas. Para volver a las automáticas: Ajustes → Mis datos y metas.'),900)}}},true);
+
+    /* ---------- Ajustes → «🧍 Mis datos y metas» ---------- */
+    function mwDatosOpen(){
+      const p=pubPrefs();$('#mwDatos')?.remove();
+      const st={sexo:p.mwSexo||'',trabajo:p.mwTrabajo||'',goal:p.goal||'musculo',auto:p.mwGoalsAuto!==false};
+      document.body.insertAdjacentHTML('beforeend',`<div class="pub-gate" id="mwDatos" role="dialog" aria-modal="true" style="z-index:9600"><div class="pub-card"><div class="pub-q">🧍</div><h1>Mis datos y metas</h1><p>Cámbialos cuando quieras: tus metas de comida se ajustan a esto.</p>
+        ${mwField('mwdNombre','Nombre',p.name,'Tu nombre','text','maxlength="30"')}
+        <div class="pub-opts row2" id="mwdSexo"></div>
+        <div class="mw-two">${mwField('mwdEdad','Edad',p.mwEdad,'25','numeric','maxlength="3"')}${mwField('mwdTalla','Estatura (cm)',p.mwTalla,'170','numeric','maxlength="3"')}</div>
+        ${mwField('mwdPeso','Peso (kg)',mwPesoActual(p)||'','70','decimal','maxlength="5"')}
+        <p class="small" style="margin:-4px 0 10px">Si cambias el peso, se anota como el peso de hoy.</p>
+        <div id="mwdTrab"></div>
+        <div class="mw-two">${mwField('mwdCamMin','Caminas al día (min)',p.mwCamMin||'','30','numeric','maxlength="3"')}${mwField('mwdCamDias','Días a la semana',p.mwCamDias||'','5','numeric','maxlength="1"')}</div>
+        <div class="field" style="text-align:left;margin-bottom:10px"><label for="mwdGoal">Objetivo</label><select id="mwdGoal">${Object.entries(PUB_GOALS).map(([k,[ic,t]])=>`<option value="${k}">${ic} ${esc(t)}</option>`).join('')}</select></div>
+        <label class="toggle-row" style="text-align:left;margin:4px 0 8px"><input type="checkbox" id="mwdAuto"> <span><b>Calcular mis metas de comida con esto</b><br><span class="small">Si lo apagas, quedan las que pongas a mano en Comida.</span></span></label>
+        <div class="card mw-why" id="mwdWhy" style="text-align:left;font-size:13px;margin:6px 0 10px"></div>
+        <p class="small" id="mwdErr" style="color:#ffb4a2;min-height:18px;margin:0 0 6px"></p>
+        <button class="pub-btn" data-mwd-save>Guardar</button><button class="pub-ghost" data-mwd-close>Cancelar</button></div></div>`);
+      const M=$('#mwDatos');M.__st=st;$('#mwdGoal').value=st.goal;$('#mwdAuto').checked=st.auto;mwDatosPaint();
+    }
+    function mwDatosVals(){const M=$('#mwDatos'),st=M.__st,v=id=>($('#'+id)?.value||'').trim();
+      return {name:v('mwdNombre').slice(0,30),mwSexo:st.sexo,mwEdad:Number(v('mwdEdad'))||0,mwTalla:Number(v('mwdTalla'))||0,peso:Number(v('mwdPeso').replace(',','.'))||0,
+        mwTrabajo:st.trabajo,mwCamMin:Number(v('mwdCamMin'))||0,mwCamDias:Number(v('mwdCamDias'))||0,goal:$('#mwdGoal').value,auto:$('#mwdAuto').checked}}
+    function mwDatosPaint(){
+      const M=$('#mwDatos');if(!M)return;const st=M.__st;
+      $('#mwdSexo').innerHTML=[['hombre','👨','Hombre'],['mujer','👩','Mujer']].map(([v,ic,t])=>`<button data-mwd-sexo="${v}" class="${st.sexo===v?'on':''}"><span style="font-size:22px">${ic}</span><span><b>${t}</b></span></button>`).join('');
+      $('#mwdTrab').innerHTML=mwActHtml(st.trabajo).replace(/data-mw-pick="trabajo"/g,'data-mwd-trab');
+      mwDatosWhy();
+    }
+    // Solo el recuadro del cálculo (al escribir no se redibujan los botones: si no, se pierde el toque que sigue)
+    function mwDatosWhy(){
+      if(!$('#mwDatos'))return;const x=mwDatosVals(),p={...pubPrefs(),...x,days:pubPrefs().days};const c=mwCalc(p,x.peso);
+      $('#mwdWhy').innerHTML=c?(x.auto?'🎯 '+mwWhy(c,p):`Con tus datos serían <b>${c.kcal} kcal</b> y <b>${c.protein} g</b> de proteína, pero tienes las metas a mano.`):'Completa edad, estatura y peso para calcular tus metas.';
+    }
+    document.addEventListener('input',e=>{if(e.target.closest?.('#mwDatos'))mwDatosWhy()});
+    document.addEventListener('change',e=>{if(e.target.closest?.('#mwDatos'))mwDatosWhy()});
+    document.addEventListener('click',e=>{
+      const t=e.target;if(!t.closest)return;
+      if(t.closest('[data-mw-datos]')){try{closeM('settingsModal')}catch{}mwDatosOpen();return}
+      const M=t.closest('#mwDatos');if(!M)return;
+      const sx=t.closest('[data-mwd-sexo]');if(sx){M.__st.sexo=sx.dataset.mwdSexo;mwDatosPaint();return}
+      const tb=t.closest('[data-mwd-trab]');if(tb){M.__st.trabajo=tb.dataset.v;mwDatosPaint();return}
+      if(t.closest('[data-mwd-close]')){M.remove();return}
+      if(t.closest('[data-mwd-save]')){
+        const x=mwDatosVals(),E=$('#mwdErr');
+        if(!(x.mwEdad>=12&&x.mwEdad<=90)){E.textContent='Escribe tu edad (12 a 90).';return}
+        if(!(x.mwTalla>=120&&x.mwTalla<=230)){E.textContent='Escribe tu estatura en cm (ej. 170).';return}
+        if(!(x.peso>=30&&x.peso<=250)){E.textContent='Escribe tu peso en kg (ej. 70).';return}
+        if(x.mwCamMin&&!(x.mwCamDias>=1&&x.mwCamDias<=7)){E.textContent='¿Cuántos días a la semana caminas? (1 a 7)';return}
+        const p=pubPrefs(),antes=mwPesoActual(p);
+        Object.assign(p,{name:x.name,mwSexo:x.mwSexo,mwEdad:x.mwEdad,mwTalla:x.mwTalla,mwPeso:x.peso,mwTrabajo:x.mwTrabajo,mwCamMin:x.mwCamMin,mwCamDias:x.mwCamDias,goal:x.goal,mwGoalsAuto:x.auto});
+        if(Math.abs(x.peso-antes)>=0.05){data.bodyWeights=Array.isArray(data.bodyWeights)?data.bodyWeights:[];const w=data.bodyWeights.find(b=>b.date===today());if(w)w.kg=Number(x.peso.toFixed(1));else data.bodyWeights.push({id:uid(),date:today(),kg:Number(x.peso.toFixed(1))})}
+        if(x.auto){const c=mwCalc(p);if(c)data.settings.nutritionGoals={kcal:c.kcal,protein:c.protein}}
+        persist();M.remove();try{renderFood()}catch{}try{pubHome()}catch{}
+        toast(x.auto&&data.settings.nutritionGoals?`✓ Guardado · meta ${data.settings.nutritionGoals.kcal} kcal y ${data.settings.nutritionGoals.protein} g de proteína`:'✓ Guardado');return}
+    });
 
     /* ---------- Secciones que usa (se aplica en cada arranque) ---------- */
     function mwApply(){
@@ -7820,9 +7900,9 @@ ${pr('<b>Descarga:</b> solo cuando hay fatiga alta y estancamiento; programarla 
         const p=pubPrefs(),plan=[...box.querySelectorAll('details.settings-group')].find(d=>/mi plan/i.test(d.querySelector('summary')?.textContent||''));
         const sec=plan?.querySelector('.settings-section');
         if(sec&&!sec.querySelector('[data-mw-tuto]')){
-          const dat=p.mwEdad?`<p class="small" style="margin:0 0 8px">${p.mwSexo==='mujer'?'Mujer':'Hombre'} · ${p.mwEdad} años · ${p.mwTalla} cm · ${p.mwPeso} kg${p.mwRutina==='propia'?' · rutina propia':''}${p.mwTiempo?` · ${MW_TIME[p.mwTiempo]?.[1]||''} por entreno`:''}</p>`:'';
+          const dat=p.mwEdad?`<p class="small" style="margin:0 0 8px">${p.mwSexo==='mujer'?'Mujer':'Hombre'} · ${p.mwEdad} años · ${p.mwTalla} cm · ${p.mwPeso} kg${p.mwRutina==='propia'?' · rutina propia':''}${p.mwTiempo?` · ${MW_TIME[p.mwTiempo]?.[1]||''} por entreno`:''}${p.mwCamMin?` · camina ${p.mwCamMin} min × ${p.mwCamDias} días`:''}${p.mwGoalsAuto&&data.settings.nutritionGoals?` · meta ${data.settings.nutritionGoals.kcal} kcal`:''}</p>`:'';
           sec.insertAdjacentHTML('afterbegin',dat);
-          sec.insertAdjacentHTML('beforeend',`<button class="secondary" data-mw-rut-open style="width:100%;margin-top:8px">✍️ Cambiar mi rutina (escrita o con fotos)</button>${mwPubIds().length?'<button class="secondary danger" data-mw-del-pub style="width:100%;margin-top:8px">🗑 Borrar la rutina que armó la app</button>':''}<button class="secondary" data-mw-sec-open style="width:100%;margin-top:8px">🧩 Qué secciones uso</button><button class="secondary" data-mw-tuto style="width:100%;margin-top:8px">📘 Cómo se usa la app</button>`);
+          sec.insertAdjacentHTML('beforeend',`<button class="secondary" data-mw-datos style="width:100%;margin-top:8px">🧍 Mis datos y metas</button><button class="secondary" data-mw-rut-open style="width:100%;margin-top:8px">✍️ Cambiar mi rutina (escrita o con fotos)</button>${mwPubIds().length?'<button class="secondary danger" data-mw-del-pub style="width:100%;margin-top:8px">🗑 Borrar la rutina que armó la app</button>':''}<button class="secondary" data-mw-sec-open style="width:100%;margin-top:8px">🧩 Qué secciones uso</button><button class="secondary" data-mw-tuto style="width:100%;margin-top:8px">📘 Cómo se usa la app</button>`);
         }
         const info=[...box.querySelectorAll('.version-chip')][0];
         if(info&&!box.querySelector('[data-mw-salir]')){const g=window.__mpWebGate?.estado()||{};info.insertAdjacentHTML('afterend',`<div class="settings-section" style="margin-top:10px"><p class="small" style="margin:0 0 8px">📱 Versión para iPhone${g.name?' · '+esc(g.name):''}. Se actualiza sola cuando abres la app con internet.</p><button class="secondary danger" data-mw-salir style="width:100%">Cerrar sesión en este teléfono</button></div>`)}
@@ -7842,11 +7922,19 @@ ${pr('<b>Descarga:</b> solo cuando hay fatiga alta y estancamiento; programarla 
     };
     ['#exportBtn','#backupTop'].forEach(s=>$(s)?.addEventListener('click',mwShareBackup,true));
 
+    // Primera vez: no mostrar la ventana de Novedades (son cambios de antes, no le dicen nada a alguien nuevo)
+    try{if(!pubPrefs().done)localStorage.setItem('mp_nov_seen_v1',APP_VERSION)}catch{}
     // Novedades de la versión
     try{V88_NOV[0]?.i?.unshift(['l','📱 Ahora también para iPhone: se instala desde Safari (Compartir → Agregar a inicio), entra con tu código y te pregunta todo al empezar.'])}catch{}
 
     document.head.insertAdjacentHTML('beforeend',`<style>
       .mw-hide{display:none!important}
+      #v8611SimCard{display:none!important}
+      .mw-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+      #mwDatos .pub-opts.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+      #mwDatos .field label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+      #mwDatos input:not([type=checkbox]),#mwDatos select{width:100%;box-sizing:border-box}
+      .mw-why b{color:var(--text)}
       [data-menu-edit],[data-menu-update],[data-menu-toggle],.menu-toggle,#menuPhotoBox,.nag-card:has([data-menu-update]){display:none!important}
       body.mw-no-food .navbtn[data-screen="food"],body.mw-no-food [data-go="food"]{display:none!important}
       body.mw-no-photos #achPhotos{display:none!important}

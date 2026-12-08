@@ -1,6 +1,6 @@
 /* Mi Progreso (iPhone): funciona sin internet y se actualiza solo.
    La página se pide primero a internet (así siempre llega la versión nueva) y si no hay conexión sale de la caché. */
-const CACHE='mp-web-8.6.29-85c8452c5d4d';
+const CACHE='mp-web-8.6.29-36b9c9f0e057';
 const ARCHIVOS=['./','./index.html','./manifest.webmanifest','./apple-touch-icon.png','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ARCHIVOS)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('mp-web-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
