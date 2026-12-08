@@ -614,3 +614,7 @@ en GitHub Pages, **https://jaiderrico.github.io/APP_GYM/**, que se instala desde
   queda amarrado; otro teléfono recibe "ya está en uso en otro teléfono". Jaider lo libera con "Liberar teléfono"
   (`pro_update {release:true}`) cuando la persona cambia de teléfono.
 - Backend: edítalo en `herramientas/fuente/MiProgreso_Backend.gs`, pruébalo (node --check y, si puedes, con un simulador de DriveApp) y haz push; revisa que "Actualizar Apps Script" termine en verde. Nunca escribas claves reales en el archivo. Mantén compatibles las acciones que ya usan las apps instaladas.
+
+### iPhone: RIR y análisis con IA (2026-12-08)
+- `fuente/web_iphone.js`: al abrirse `#focusWorkout` por primera vez sale la explicación del RIR (`#mwRir`, clave `mw_rir_v1`) y se agrega el botón `#mwRirHelp` "❓ ¿Qué es el RIR?" para verla de nuevo.
+- `aiAsk` se envuelve: en "Analizar mis entrenos con IA" se reemplazan las REGLAS FIJAS por reglas para este usuario: estricto y directo con el volumen alto (más de ~20–25 series por sesión), exige RIR 0–2, nunca sugiere más volumen y respeta los descansos elegidos (no fuerza 3 min).

@@ -531,4 +531,44 @@
       #mwTuto p b{color:var(--text)}
     </style>`);
     setTimeout(mwApply,80);
+
+    /* ---------- RIR: explicación la primera vez que entrena + botón de ayuda ---------- */
+    function mwRirOpen(primera){
+      $('#mwRir')?.remove();
+      document.body.insertAdjacentHTML('beforeend',`<div class="pub-gate" id="mwRir" role="dialog" aria-modal="true" style="z-index:9700"><div class="pub-card"><div class="pub-q">🎯</div><h1>¿Qué es el RIR?</h1>
+        <p>Es cuántas repeticiones <b>más</b> habrías podido hacer al terminar la serie, antes de no poder ni una más.</p>
+        <p><b>0</b> = no podías ni una más (al fallo)<br><b>1</b> = te quedaba 1<br><b>2</b> = te quedaban 2<br><b>3 o más</b> = ibas muy cómodo</p>
+        <p>Casi todas tus series de trabajo deben quedar en <b>0–2</b>. Si siempre marcas 3 o 4, no estás entrenando lo bastante duro: más series no lo arreglan, súbele intensidad y cuida la técnica.</p>
+        <p>Cómo marcarlo: al terminar la serie escribe el peso y las repeticiones, elige el RIR y toca <b>Terminé esta serie</b>. Sé honesto: es para ti.</p>
+        <button class="pub-btn" data-mw-rir-ok>${primera?'Entendido, a entrenar 💪':'Cerrar'}</button></div></div>`);
+    }
+    document.addEventListener('click',e=>{
+      if(e.target.closest('[data-mw-rir-ok]')){try{localStorage.setItem('mw_rir_v1','1')}catch{}$('#mwRir')?.remove();return}
+      if(e.target.closest('#mwRirHelp'))mwRirOpen(false);
+    });
+    (function(){
+      const fw=$('#focusWorkout');if(!fw)return;
+      new MutationObserver(()=>{
+        try{
+          if(fw.classList.contains('hidden'))return;
+          if(!$('#mwRirHelp')){const pb=$('#pauseWorkout');if(pb){const b=document.createElement('button');b.id='mwRirHelp';b.className='secondary';b.type='button';b.style.cssText='margin:0 0 8px';b.textContent='❓ ¿Qué es el RIR?';pb.after(b)}}
+          if(!localStorage.getItem('mw_rir_v1')&&!$('#mwRir'))setTimeout(()=>{if(!$('#mwRir')&&!localStorage.getItem('mw_rir_v1'))mwRirOpen(true)},350);
+        }catch{}
+      }).observe(fw,{attributes:true,attributeFilter:['class']});
+    })();
+
+    /* ---------- Análisis con IA: directo con el volumen y sin forzar 3 min de descanso ---------- */
+    (function(){
+      const _ai=aiAsk;
+      aiAsk=function(o){
+        try{
+          if(o&&typeof o.system==='string'&&o.system.includes('Analiza el registro de las últimas 5 semanas')){
+            o=Object.assign({},o,{system:o.system
+              .replace(/REGLAS FIJAS[\s\S]*$/,'')
+              +`REGLAS PARA ESTE USUARIO, un hombre (lleva casi un año entrenando sin el progreso esperado; quien lo acompaña piensa que el problema es la intensidad y la técnica, no la falta de series): 1) VOLUMEN: sé estricto y directo. Cuenta las series de trabajo por sesión y por músculo/semana. Si pasa de unas 20–25 series por sesión o de unas 10–20 series por músculo a la semana, o repite músculos casi todos los días (hombro, bíceps, tríceps), dilo claro en «## ⚙️ Qué ajustar» con la frase «el volumen es demasiado alto» y por qué: más allá de eso casi no hay ganancia extra y se acumula cansancio que baja el rendimiento. Propón recortar a 2–3 ejercicios por músculo por sesión y quitar repetidos entre días, con ejercicios y series concretos. No suavices ni felicites el volumen alto. 2) INTENSIDAD Y TÉCNICA: mira el RIR registrado; si casi siempre es 3 o más, dilo sin rodeos: no se acerca lo bastante al fallo, y eso se arregla subiendo intensidad (RIR 0–2) y cuidando la técnica, no con más series. Si no hay RIR anotado, dile que lo anote. 3) NUNCA recomiendes aumentar volumen ni agregar series ni ejercicios. Prioriza doble progresión (más repeticiones y luego más carga). 4) DESCANSOS: respeta los descansos que él eligió (por ejemplo 2 min); no le exijas más ni menos salvo que los acorte en ejercicios pesados de piernas o espalda. 5) Los cambios deben ser concretos (ejercicio, carga, repeticiones o RIR). Tono: cercano pero firme, sin regaños.`});
+          }
+        }catch{}
+        return _ai.call(this,o);
+      };
+    })();
   }
