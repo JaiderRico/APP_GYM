@@ -45,6 +45,9 @@ en GitHub Pages, **https://jaiderrico.github.io/APP_GYM/**, que se instala desde
   siguiente libre: lun/mié/vie si son ≤ 3) para revisar. `mwAiSync()` al arrancar pone/quita la marca `gsk_servidor` según
   `perms.ia` (boot.js guarda el código sin pasar por `pubProKeys`). Ajustes → Mi plan → «✍️ Cambiar mi rutina» abre el
   cuestionario en ese paso. `boot.js`: `verify_code` con tope de 25 s.
+- **Borrar la rutina de la app** (`mwPubDel`): borra todas las `customRoutines` con `pub:true` (pub1..pub7, también los
+  «Descanso»), guarda copia con `saveBackupVersion` y deja `mwRutina='ninguna'` si no era propia. Botón en «Mis rutinas»
+  (`#mwPubCard`, envuelve `renderRoutineModal`) y en Ajustes → Mi plan.
 - **Tutorial** `mwTuto(i)` (11 pantallas, según secciones): sale al terminar el cuestionario (`localStorage mw_tuto_v1`) y en
   Ajustes → 🎯 Mi plan → «📘 Cómo se usa la app» (ahí también «🧩 Qué secciones uso»).
 - **Quitado en iPhone**: buscar actualizaciones (`checkUpdate` vacío), grupos Actualizaciones, Widgets, Música, Recordatorios y

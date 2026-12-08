@@ -237,6 +237,26 @@
     const _phMw=pubHome;pubHome=function(){const r=_phMw.apply(this,arguments);if(!mwSecs().tips)$('#pubTipCard')?.remove();return r};
     const _goMw=go;go=function(s){if(s==='food'&&!mwSecs().food)s='home';return _goMw.call(this,s)};
 
+    /* ---------- Borrar de una vez la rutina que armó la app (pub1..pub7, incluidos los «Descanso») ---------- */
+    function mwPubIds(){return Object.entries(data.customRoutines||{}).filter(([,r])=>r&&r.pub).map(([id])=>id)}
+    function mwPubDel(){
+      const ids=mwPubIds();if(!ids.length){toast('No hay rutinas armadas por la app.');return false}
+      const n=ids.filter(id=>(data.customRoutines[id].items||[]).length).length;
+      if(!confirm(`¿Borrar la rutina que armó la app (${n} día${n===1?'':'s'} de entreno)? Tus rutinas propias, las de Jaider y tu historial no se tocan.`))return false;
+      try{saveBackupVersion('Antes de borrar la rutina de la app')}catch{}
+      for(const id of ids)delete data.customRoutines[id];
+      const p=pubPrefs();if(p.mwRutina!=='propia')p.mwRutina='ninguna';
+      rebuildRoutines();persist();try{setRoutineForDate($('#workoutDate')?.value||today())}catch{}
+      toast('🗑 Listo. Crea la tuya en Entrenar → “Crear o editar mis rutinas”.');return true;
+    }
+    const _rrmMw=renderRoutineModal;
+    renderRoutineModal=function(){
+      const r=_rrmMw.apply(this,arguments);
+      try{const bar=$('#routineModalBody .aibar');const n=mwPubIds().length;
+        if(bar&&n&&!$('#mwPubCard'))bar.insertAdjacentHTML('afterend',`<div class="card" id="mwPubCard" style="margin:10px 0;border-style:dashed"><strong>🤖 Rutina que armó la app</strong><p class="small" style="margin:4px 0 8px">Si no la vas a usar, bórrala completa (también los días de «Descanso»).</p><button class="secondary danger" data-mw-del-pub style="width:100%">🗑 Borrar la rutina de la app</button></div>`)}catch(e){console.warn(e)}
+      return r;
+    };
+
     /* ---------- Editor rápido de secciones (Ajustes) ---------- */
     function mwSecOpen(){
       $('#mwSecModal')?.remove();const sec=Object.assign({},mwSecs());
@@ -248,6 +268,7 @@
       if(M){const sc=t.closest('[data-mw-sec]');if(sc){const k=sc.dataset.mwSec;M.__sec[k]=!M.__sec[k];$('#mwSecBody').innerHTML=mwSecHtml(M.__sec);return}
         if(t.closest('[data-mw-sec-close]')){M.remove();return}
         if(t.closest('[data-mw-sec-save]')){pubPrefs().mwSec=M.__sec;persist(true);M.remove();mwApply();try{renderSettings()}catch{}toast('✓ Listo');return}}
+      if(t.closest('[data-mw-del-pub]')){if(mwPubDel()){try{renderRoutineModal()}catch{}try{renderSettings()}catch{}}return}
       if(t.closest('[data-mw-sec-open]')){try{closeM('settingsModal')}catch{}mwSecOpen();return}
       if(t.closest('[data-mw-rut-open]')){try{closeM('settingsModal')}catch{}pubShowOnboarding();pubOn.a.rutina='propia';pubOn.i=PUB_STEPS.indexOf('mirutina');pubRender();return}
       if(t.closest('[data-mw-tuto]')){try{closeM('settingsModal')}catch{}mwTuto(0);return}
@@ -295,7 +316,7 @@
         if(sec&&!sec.querySelector('[data-mw-tuto]')){
           const dat=p.mwEdad?`<p class="small" style="margin:0 0 8px">${p.mwSexo==='mujer'?'Mujer':'Hombre'} · ${p.mwEdad} años · ${p.mwTalla} cm · ${p.mwPeso} kg${p.mwRutina==='propia'?' · rutina propia':''}${p.mwTiempo?` · ${MW_TIME[p.mwTiempo]?.[1]||''} por entreno`:''}</p>`:'';
           sec.insertAdjacentHTML('afterbegin',dat);
-          sec.insertAdjacentHTML('beforeend',`<button class="secondary" data-mw-rut-open style="width:100%;margin-top:8px">✍️ Cambiar mi rutina (escrita o con fotos)</button><button class="secondary" data-mw-sec-open style="width:100%;margin-top:8px">🧩 Qué secciones uso</button><button class="secondary" data-mw-tuto style="width:100%;margin-top:8px">📘 Cómo se usa la app</button>`);
+          sec.insertAdjacentHTML('beforeend',`<button class="secondary" data-mw-rut-open style="width:100%;margin-top:8px">✍️ Cambiar mi rutina (escrita o con fotos)</button>${mwPubIds().length?'<button class="secondary danger" data-mw-del-pub style="width:100%;margin-top:8px">🗑 Borrar la rutina que armó la app</button>':''}<button class="secondary" data-mw-sec-open style="width:100%;margin-top:8px">🧩 Qué secciones uso</button><button class="secondary" data-mw-tuto style="width:100%;margin-top:8px">📘 Cómo se usa la app</button>`);
         }
         const info=[...box.querySelectorAll('.version-chip')][0];
         if(info&&!box.querySelector('[data-mw-salir]')){const g=window.__mpWebGate?.estado()||{};info.insertAdjacentHTML('afterend',`<div class="settings-section" style="margin-top:10px"><p class="small" style="margin:0 0 8px">📱 Versión para iPhone${g.name?' · '+esc(g.name):''}. Se actualiza sola cuando abres la app con internet.</p><button class="secondary danger" data-mw-salir style="width:100%">Cerrar sesión en este teléfono</button></div>`)}
