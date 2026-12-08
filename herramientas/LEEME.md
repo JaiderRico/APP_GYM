@@ -7,6 +7,47 @@ Para publicar: `mp.py extraer` y `mp.py publicar` exigen la APK de Ella de la ve
 `mp.APPS` reducido a `{'jaider': ...}` (como en 8.6.13–8.6.28) y **no** corras `mp.py libre`. Lo de abajo sobre "tres apps"
 vale solo cuando Jaider las vuelva a activar.
 
+## 📱 Versión para iPhone (web app, desde 2026-12-08)
+Jaider pidió una versión para **otra persona con iPhone**. No hay .ipa (exigiría cuenta de Apple Developer): es una **web app**
+en GitHub Pages, **https://jaiderrico.github.io/APP_GYM/**, que se instala desde Safari (Compartir → Agregar a inicio).
+- **Base**: la app libre (`publica/v8.6.29/…apk` → `assets/index.html`). No trae nada de la app de Jaider (8.6.30+).
+- **Armar**: `python3 herramientas/web_iphone.py` → deja el sitio en `web/` (index.html, sw.js, manifest, íconos, version.json).
+  Hace: el script principal pasa de `(() => {…})();` a `window.__mpStart=() => {…};`, pega `herramientas/web_iphone/boot.js`
+  en `<head>`, pega `fuente/web_iphone.js` justo antes del último `initV7();` (después de publica.js), cambia el título y el
+  texto de compartir (enlace Android + iPhone). Si falla diciendo que no encontró un texto, cambió la base: ajusta `armar()`.
+- **Publicar**: commit de `web/` + push a main → workflow **Publicar web iPhone** copia `web/` a la rama `gh-pages` y activa
+  Pages (si el token no puede, Jaider lo hace una vez: Settings → Pages → Deploy from a branch → gh-pages / root).
+  La app se actualiza sola: `sw.js` pide la página a internet primero (caché `mp-web-<base>-<huella>`), sin internet usa la caché.
+- **Código de ingreso** (`boot.js`): solo entra con un código de persona `PE-XXXX-XXXX` (Jaider lo crea en su app → Ajustes →
+  👥 Personas; mejor con app «libre»). Se valida con `verify_code` (app:'ella'); se rechazan Ella/prueba y el código de
+  administrador (sin `name`). Se guarda en `localStorage mp_web_gate_v1 {code,name,user,app,perms,expiresAt,verifiedAt}`;
+  revisa al abrir, al volver (si pasaron 6 h) y cada 6 h; desactivado o vencido → pantalla de código otra vez (los datos NO se
+  borran). Sin internet entra si la última revisión tiene < 7 días. También llena `mp_pro_v1` (persona) para que la libre quede
+  "conectada con Jaider" con los permisos de ese código (chat, IA, copia en la nube… lo que Jaider active en Personas).
+  Ajustes → Info → «Cerrar sesión en este teléfono» borra solo el código.
+- **Fotos**: Safari deja ~5 MB en localStorage, así que `boot.js` define `window.NativeStore` solo con
+  `savePhoto/loadPhoto/deletePhoto` (memoria + IndexedDB `mp_web`/`fotos`, se cargan antes de arrancar). Ids `__…` y `kv_…`
+  devuelven false (son de Android). Sin `saveData`, así que `IN_APK` sigue en false y los datos van en localStorage como en la web.
+- **Cuestionario** (`fuente/web_iphone.js`, envuelve `pubShowOnboarding/pubRender/pubNext/pubBuildPlan/pubApplyPlan/pubFinish`):
+  `PUB_STEPS` = hi, name, perfil (sexo, edad, estatura, peso), goal, level, rutina (propia/app), mirutina (días + ejercicios,
+  una línea cada uno, «4x8-10» o «4 series de 8»; nombre igual al catálogo o se crea con `createCustomExercise`), days/place/prio/
+  tiempo (solo si la arma la app; tiempo = tope de ejercicios 4/5/6/8), evitar (rodilla → sin `cuad2`, espalda baja → sin
+  `bisagra`, hombro → sin `hombro`; texto de ejercicios que no quiere), secciones, creatina, done. Guarda en
+  `data.settings.publica`: `mwSexo, mwEdad, mwTalla, mwPeso, mwRutina, mwMr {1..7:{on,title,text}}, mwTiempo, mwAvoid, mwNoEx,
+  mwSec {food, body, photos, prs, warmup, tips, screen}, mwGoalsAuto`. Al terminar: peso de hoy en `bodyWeights` y, si no
+  tenía metas, `nutritionGoals` (Mifflin-St Jeor × 1,35/1,45/1,55 según días; músculo +7 %/2 g·kg, fuerza +5 %/1,8, grasa −15 %/2,2).
+- **Secciones** (`mwApply`, al arrancar y al guardar): clases `mw-no-<sección>` en `<body>` (Comida fuera de la barra y `go('food')`
+  → Resumen; Peso/medidas y Fotos escondidos; `celebrate` apagado sin récords; consejo del día; calentamiento →
+  `WARMUP_PREF_KEY`; pantalla → `data.settings.screen`; recordatorio de fotos y medidas = body||photos).
+- **Tutorial** `mwTuto(i)` (11 pantallas, según secciones): sale al terminar el cuestionario (`localStorage mw_tuto_v1`) y en
+  Ajustes → 🎯 Mi plan → «📘 Cómo se usa la app» (ahí también «🧩 Qué secciones uso»).
+- **Quitado en iPhone**: buscar actualizaciones (`checkUpdate` vacío), grupos Actualizaciones, Widgets, Música, Recordatorios y
+  la pestaña Avisos, botones de alarma nativa. Respaldo: `navigator.share` con el archivo .json (Guardar en Archivos).
+- **Límites de iPhone** (decírselos si pregunta): el sonido del descanso solo con la app abierta (pantalla encendida), sin
+  avisos con la app cerrada, sin ventana flotante ni widgets. Los datos de la app instalada son aparte de los de Safari.
+- Prueba: servir `web/` con `python3 -m http.server` y abrir con Chrome sin cabeza en 390×844 (user agent de iPhone),
+  interceptando `script.google.com` para simular `verify_code`.
+
 ## Qué hay aquí
 **Son TRES apps** y cada cambio va en las tres, salvo que se pida otra cosa: **Mi Progreso** (Jaider), **Mi Progreso Ella** y
 **Mi Progreso Libre** (pública). En cada versión: `mp.py publicar` (Jaider + Ella) **y** `mp.py libre` con el mismo número.

@@ -1,0 +1,62 @@
+# Publica "Mi Progreso para iPhone" (web app) desde la carpeta web/ en GitHub Pages:
+#   https://jaiderrico.github.io/APP_GYM/
+# web/ se arma con: python3 herramientas/web_iphone.py  (ver herramientas/LEEME.md → "Versión para iPhone").
+# Copia web/ a la rama gh-pages (solo esa carpeta) y se asegura de que Pages sirva esa rama.
+name: Publicar web iPhone
+
+on:
+  push:
+    branches: [main]
+    paths: ['web/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: publicar-web
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Revisar web/
+        run: |
+          set -euo pipefail
+          for f in index.html sw.js manifest.webmanifest apple-touch-icon.png icon-192.png icon-512.png; do
+            [ -f "web/$f" ] || { echo "::error::Falta web/$f"; exit 1; }
+          done
+          grep -q 'window.__mpStart' web/index.html || { echo "::error::web/index.html no trae el arranque con código"; exit 1; }
+          if grep -Eq 'gsk_[A-Za-z0-9]{20,}' web/index.html; then echo "::error::Hay una clave de IA dentro de la web"; exit 1; fi
+
+      - name: Subir a la rama gh-pages
+        run: |
+          set -euo pipefail
+          D="$RUNNER_TEMP/sitio"; rm -rf "$D"; cp -r web "$D"
+          cd "$D"
+          git init -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Web iPhone desde ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
+          echo "Rama gh-pages actualizada."
+
+      - name: Activar GitHub Pages (rama gh-pages)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+          if gh api "repos/${GITHUB_REPOSITORY}/pages" --jq '.html_url' 2>/dev/null; then
+            gh api -X PUT "repos/${GITHUB_REPOSITORY}/pages" -f 'source[branch]=gh-pages' -f 'source[path]=/' >/dev/null 2>&1 || true
+            gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" >/dev/null 2>&1 || true
+          elif gh api -X POST "repos/${GITHUB_REPOSITORY}/pages" -f 'source[branch]=gh-pages' -f 'source[path]=/' --jq '.html_url'; then
+            echo "Pages activado."
+          else
+            echo "::warning::No pude activar Pages con el token del workflow. Hazlo una vez: Settings → Pages → Deploy from a branch → gh-pages / (root) → Save."
+          fi
+          echo "Web: https://jaiderrico.github.io/APP_GYM/"
