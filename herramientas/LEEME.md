@@ -45,6 +45,10 @@ en GitHub Pages, **https://jaiderrico.github.io/APP_GYM/**, que se instala desde
   siguiente libre: lun/mié/vie si son ≤ 3) para revisar. `mwAiSync()` al arrancar pone/quita la marca `gsk_servidor` según
   `perms.ia` (boot.js guarda el código sin pasar por `pubProKeys`). Ajustes → Mi plan → «✍️ Cambiar mi rutina» abre el
   cuestionario en ese paso. `boot.js`: `verify_code` con tope de 25 s.
+- **Pegar rutina** (`mwTxtOpen/mwTxtParse/mwTxtApply`): texto o archivo .txt; cada día empieza con su nombre («Lunes · Pecho»,
+  acepta **, #, -, «:») y debajo un ejercicio por línea (`mwParse`, «3x10»). Desde «Mis rutinas» crea `customRoutines.mw<día>`
+  (NO `pub`, así «Borrar la rutina de la app» no las toca), reemplaza las de esos días (menos las de Jaider) con copia previa.
+  Desde el cuestionario solo llena `pubOn.a.mr` para revisar.
 - **Borrar la rutina de la app** (`mwPubDel`): borra todas las `customRoutines` con `pub:true` (pub1..pub7, también los
   «Descanso»), guarda copia con `saveBackupVersion` y deja `mwRutina='ninguna'` si no era propia. Botón en «Mis rutinas»
   (`#mwPubCard`, envuelve `renderRoutineModal`) y en Ajustes → Mi plan.

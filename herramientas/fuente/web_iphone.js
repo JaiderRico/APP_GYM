@@ -60,7 +60,7 @@
         ${mwField('mwEdad','Edad (años)',a.edad,'25','numeric','maxlength="3"')}${mwField('mwTalla','Estatura (cm)',a.talla,'170','numeric','maxlength="3"')}${mwField('mwPeso','Peso (kg)',a.peso,'70','decimal','maxlength="5"')}
         <p class="small" id="mwErr" style="color:#ffb4a2;min-height:18px;margin:0 0 6px"></p><button class="pub-btn" data-mw-perfil>Continuar</button>`;
       if(k==='rutina')h=`<div class="pub-q">📋</div><h1>¿Ya tienes una rutina?</h1><p>Si ya sabes qué haces cada día, escríbela y la app la usa tal cual. Si no, te armo una.</p>${pubOpts('rutina',{propia:['✍️','Sí, tengo mi rutina','La escribo día por día'],app:['✨','No, ármame una','Con tu objetivo, días y lugar']})}`;
-      if(k==='mirutina')h=`<div class="pub-q">✍️</div><h1>Tu rutina</h1><p>Toca los días que entrenas y escribe los ejercicios, o tómale foto a tu rutina (papel, pantallazo, tablero del gym) y la leo. Si un ejercicio no está en la lista de la app, lo crea.</p>${mwFotoHtml()}${mwMrHtml()}<p class="small" id="mwErr" style="color:#ffb4a2;min-height:18px;margin:6px 0"></p><button class="pub-btn" data-mw-mr>Continuar</button>`;
+      if(k==='mirutina')h=`<div class="pub-q">✍️</div><h1>Tu rutina</h1><p>Toca los días que entrenas y escribe los ejercicios, o tómale foto a tu rutina (papel, pantallazo, tablero del gym) y la leo. Si un ejercicio no está en la lista de la app, lo crea.</p><button class="secondary" data-mw-txt-open style="display:block;width:100%;margin:0 0 8px">📋 Pegar toda la rutina (texto o .txt)</button>${mwFotoHtml()}${mwMrHtml()}<p class="small" id="mwErr" style="color:#ffb4a2;min-height:18px;margin:6px 0"></p><button class="pub-btn" data-mw-mr>Continuar</button>`;
       if(k==='tiempo')h=`<div class="pub-q">⏱️</div><h1>¿Cuánto tiempo tienes por entreno?</h1><p>Así no te armo más ejercicios de los que alcanzas a hacer.</p>${pubOpts('tiempo',Object.fromEntries(Object.entries(MW_TIME).map(([m,[ic,t,n]])=>[m,[ic,t,`Unos ${n} ejercicios`]])))}`;
       if(k==='evitar')h=`<div class="pub-q">🩹</div><h1>¿Algo que quieras evitar?</h1><p>Marca si tienes molestias en alguna zona (opcional).</p><div class="pub-chips">${Object.entries(MW_AVOID).map(([v,[ic,t]])=>`<button data-mw-avoid="${v}" class="${a.avoid.includes(v)?'on':''}">${ic} ${esc(t)}</button>`).join('')}</div>
         <div class="field" style="text-align:left;margin-top:12px"><label for="mwNoEx">Ejercicios que no quieres hacer</label><textarea id="mwNoEx" rows="3" placeholder="Ej.: sentadilla libre, peso muerto">${esc(a.noEx||'')}</textarea></div>
@@ -237,6 +237,59 @@
     const _phMw=pubHome;pubHome=function(){const r=_phMw.apply(this,arguments);if(!mwSecs().tips)$('#pubTipCard')?.remove();return r};
     const _goMw=go;go=function(s){if(s==='food'&&!mwSecs().food)s='home';return _goMw.call(this,s)};
 
+    /* ---------- Pegar toda la rutina (texto o .txt): «Lunes · Pecho» y debajo un ejercicio por línea ---------- */
+    const MW_HDR=/^[\s*#>_\-•]*(lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo)\b[\s*_]*[·:\-–—,.]?\s*(.*)$/i;
+    function mwTxtParse(txt){
+      const out={};let cur=null;
+      for(let l of String(txt||'').replace(/\r/g,'').split('\n')){
+        l=l.replace(/`+/g,'').trim();if(!l)continue;
+        const h=l.match(MW_HDR);
+        if(h&&!/\d\s*[x×]\s*\d/i.test(l)){cur=MW_DIA[mwNorm(h[1])];const tt=h[2].replace(/\*+/g,'').replace(/\(.*?\)/g,'').replace(/^[·:\-–—\s]+|[·:\-–—\s]+$/g,'').trim();
+          out[cur]={on:true,title:tt.slice(0,40),text:''};continue}
+        if(!cur||/^(\*\*)?(superseries?|nota|notas|dudas?)\b/i.test(l))continue;
+        if(/^\*\*.*\*\*$/.test(l))continue;
+        out[cur].text+=(out[cur].text?'\n':'')+l.replace(/^[-•*]\s*/,'');
+      }
+      for(const d of Object.keys(out))if(!mwParse(out[d].text).length)delete out[d];
+      return out;
+    }
+    function mwTxtOpen(fromOnb){
+      $('#mwTxt')?.remove();
+      document.body.insertAdjacentHTML('beforeend',`<div class="pub-gate" id="mwTxt" role="dialog" aria-modal="true" style="z-index:9600" data-onb="${fromOnb?1:''}"><div class="pub-card"><div class="pub-q">📋</div><h1>Pegar tu rutina</h1><p>Pega toda la rutina o elige el archivo .txt. Cada día empieza con su nombre (<b>Lunes · Pecho</b>) y debajo va un ejercicio por línea (si quieres, con <b>3x10</b>).</p>
+        <label class="secondary" style="display:block;text-align:center;padding:12px;border-radius:14px;margin:0 0 8px">📄 Elegir archivo .txt<input type="file" accept=".txt,text/plain" id="mwTxtFile" style="display:none"></label>
+        <textarea id="mwTxtArea" rows="10" placeholder="Lunes · Pecho y bíceps\nPress plano con barra 4x8\nAperturas en pec deck\n\nMartes · Hombro\nPress militar 3x10"></textarea>
+        <p class="small" id="mwTxtMsg" style="min-height:18px;margin:8px 0"></p><button class="pub-btn" data-mw-txt-go>${fromOnb?'Usar esta rutina':'Crear las rutinas'}</button><button class="pub-ghost" data-mw-txt-close>Cancelar</button></div></div>`);
+      const area=$('#mwTxtArea'),msg=$('#mwTxtMsg');
+      const prev=()=>{const r=mwTxtParse(area.value),ds=Object.keys(r).map(Number).sort();msg.style.color='';msg.textContent=ds.length?'Encontré: '+ds.map(d=>`${DAY_NAMES[d]} (${mwParse(r[d].text).length})`).join(' · '):''};
+      area.addEventListener('input',prev);
+      $('#mwTxtFile').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;try{area.value=await f.text();prev()}catch{msg.textContent='No pude leer ese archivo.'}});
+    }
+    function mwTxtApply(mr){
+      // Rutinas propias por día (no son «de la app»: el botón de borrar la de la app no las toca)
+      const p=pubPrefs(),dias=Object.keys(mr).map(Number);
+      const plan=mwOwnPlan({goal:p.goal,place:p.place,mr},true);
+      data.customRoutines=data.customRoutines||{};
+      for(const [id,r] of Object.entries(data.customRoutines))if(r&&dias.includes(Number(r.day))&&!r.fromJaider)delete data.customRoutines[id];
+      for(const r of plan)data.customRoutines['mw'+r.day]={title:r.title,day:String(r.day),items:r.items,prescription:r.prescription,createdAt:Date.now()};
+      p.mwRutina='propia';p.mwMr=Object.assign({},p.mwMr||{},mr);
+      data.settings.hideBuiltinRoutines=true;rebuildRoutines();persist();try{setRoutineForDate($('#workoutDate')?.value||today())}catch{}
+      return plan.length;
+    }
+    document.addEventListener('click',e=>{
+      const t=e.target;if(!t.closest)return;
+      if(t.closest('[data-mw-txt-open]')){e.preventDefault();e.stopImmediatePropagation();mwSave();mwTxtOpen(!!$('#pubGate'));return}
+      const M=t.closest('#mwTxt');if(!M)return;
+      if(t.closest('[data-mw-txt-close]')){M.remove();return}
+      if(t.closest('[data-mw-txt-go]')){
+        const mr=mwTxtParse($('#mwTxtArea').value),n=Object.keys(mr).length,msg=$('#mwTxtMsg');
+        if(!n){msg.style.color='#ffb4a2';msg.textContent='No encontré días. Empieza cada día con su nombre, por ejemplo: Lunes · Pecho';return}
+        if(M.dataset.onb&&$('#pubGate')&&pubOn.a){for(const d of MW_DAYS)pubOn.a.mr[d]=mr[d]||{...(pubOn.a.mr[d]||{}),on:false};M.remove();pubRender();toast(`✓ ${n} día${n>1?'s':''} cargado${n>1?'s':''}. Revisa y continúa.`);return}
+        const ocup=Object.keys(mr).filter(d=>Object.values(data.customRoutines||{}).some(r=>r&&Number(r.day)===Number(d)&&(r.items||[]).length));
+        if(ocup.length&&!confirm(`Esto reemplaza tu rutina de ${ocup.map(d=>DAY_NAMES[d]).join(', ')}. ¿Seguir?`))return;
+        try{saveBackupVersion('Antes de pegar una rutina')}catch{}
+        const k=mwTxtApply(mr);M.remove();try{renderRoutineModal()}catch{}toast(`✓ Creé ${k} rutina${k>1?'s':''}. Ya están en Entrenar.`);return}
+    },true);
+
     /* ---------- Borrar de una vez la rutina que armó la app (pub1..pub7, incluidos los «Descanso») ---------- */
     function mwPubIds(){return Object.entries(data.customRoutines||{}).filter(([,r])=>r&&r.pub).map(([id])=>id)}
     function mwPubDel(){
@@ -252,7 +305,8 @@
     const _rrmMw=renderRoutineModal;
     renderRoutineModal=function(){
       const r=_rrmMw.apply(this,arguments);
-      try{const bar=$('#routineModalBody .aibar');const n=mwPubIds().length;
+      try{const bar=$('#routineModalBody .aibar');if(bar&&!$('#mwTxtCard'))bar.insertAdjacentHTML('afterend',`<button class="secondary" id="mwTxtCard" data-mw-txt-open style="width:100%;margin:10px 0 0">📋 Pegar rutina (texto o .txt)</button>`)}catch{}
+      try{const bar=$('#mwTxtCard')||$('#routineModalBody .aibar');const n=mwPubIds().length;
         if(bar&&n&&!$('#mwPubCard'))bar.insertAdjacentHTML('afterend',`<div class="card" id="mwPubCard" style="margin:10px 0;border-style:dashed"><strong>🤖 Rutina que armó la app</strong><p class="small" style="margin:4px 0 8px">Si no la vas a usar, bórrala completa (también los días de «Descanso»).</p><button class="secondary danger" data-mw-del-pub style="width:100%">🗑 Borrar la rutina de la app</button></div>`)}catch(e){console.warn(e)}
       return r;
     };
