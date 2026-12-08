@@ -7465,6 +7465,13 @@ ${pr('<b>Descarga:</b> solo cuando hay fatiga alta y estancamiento; programarla 
     menuDay=function(){return null};
     openMenuEditor=function(){toast('Esta versión no usa menú de restaurante.')};
 
+    if(!data.settings.mwRest120){
+      let n=0;const propia=pubPrefs().mwRutina==='propia';
+      for(const [id,r] of Object.entries(data.customRoutines||{})){if(!r||!(id.startsWith('mw')||(r.pub&&propia)))continue;
+        for(const [nm,q] of Object.entries(r.prescription||{}))if(q&&Number(q.rest)===180&&!(Number(data.settings?.restCustom?.[nm])>=15)){q.rest=120;n++}}
+      data.settings.mwRest120=true;persist(true);if(n)setTimeout(()=>{try{rebuildRoutines()}catch{}},0);
+    }
+
     /* ---------- Pasos del cuestionario ---------- */
     PUB_STEPS.splice(0,PUB_STEPS.length,'hi','name','perfil','goal','level','rutina','mirutina','days','place','prio','tiempo','evitar','secciones','creatina','done');
     function mwSkip(k){const a=pubOn.a||{};if(k==='mirutina')return a.rutina!=='propia';if(['days','place','prio','tiempo'].includes(k))return a.rutina==='propia';return false}
@@ -7599,8 +7606,9 @@ ${pr('<b>Descarga:</b> solo cuando hay fatiga alta y estancamiento; programarla 
         for(const x of mwParse(r.text)){
           let nm=mwFind(x.name);if(!nm)nm=create?(createCustomExercise(x.name,'',a.place==='casa'?'Mancuernas':'')||x.name):x.name;
           if(items.includes(nm))continue;items.push(nm);
-          let rest=120;try{rest=Number(catalogEntry(nm).rest)||120}catch{}
-          presc[nm]={sets:x.sets,reps:x.reps,rir:pubOn.a?.level==='nuevo'?'2–3':'1–2',rest:Math.min(rest,a.goal==='fuerza'?240:180)};
+          // Descanso: el que tenga fijo ese ejercicio (Ajustes), o el elegido al cargar la rutina (2 min por defecto).
+          const own=Number(data.settings?.restCustom?.[nm])||Number(data.settings?.profiles?.[nm]?.rest)||0;
+          presc[nm]={sets:x.sets,reps:x.reps,rir:pubOn.a?.level==='nuevo'?'2–3':'1–2',rest:own>=15?own:(Number(a.desc)||Number(pubPrefs().mwDesc)||120)};
         }
         return {day:d,title:`${DAY_NAMES[d]} · ${r.title||'Entreno'}`,items,prescription:presc};
       });
@@ -7700,6 +7708,7 @@ ${pr('<b>Descarga:</b> solo cuando hay fatiga alta y estancamiento; programarla 
       document.body.insertAdjacentHTML('beforeend',`<div class="pub-gate" id="mwTxt" role="dialog" aria-modal="true" style="z-index:9600" data-onb="${fromOnb?1:''}"><div class="pub-card"><div class="pub-q">📋</div><h1>Pegar tu rutina</h1><p>Pega toda la rutina o elige el archivo .txt. Cada día empieza con su nombre (<b>Lunes · Pecho</b>) y debajo va un ejercicio por línea (si quieres, con <b>3x10</b>).</p>
         <label class="secondary" style="display:block;text-align:center;padding:12px;border-radius:14px;margin:0 0 8px">📄 Elegir archivo .txt<input type="file" accept=".txt,text/plain" id="mwTxtFile" style="display:none"></label>
         <textarea id="mwTxtArea" rows="10" placeholder="Lunes · Pecho y bíceps\nPress plano con barra 4x8\nAperturas en pec deck\n\nMartes · Hombro\nPress militar 3x10"></textarea>
+        <div class="field" style="text-align:left;margin-top:10px"><label for="mwTxtRest">Descanso entre series</label><select id="mwTxtRest">${[60,90,120,150,180,240].map(s=>`<option value="${s}" ${s===(Number(pubPrefs().mwDesc)||120)?'selected':''}>${timeLabel(s)}</option>`).join('')}</select></div>
         <p class="small" id="mwTxtMsg" style="min-height:18px;margin:8px 0"></p><button class="pub-btn" data-mw-txt-go>${fromOnb?'Usar esta rutina':'Crear las rutinas'}</button><button class="pub-ghost" data-mw-txt-close>Cancelar</button></div></div>`);
       const area=$('#mwTxtArea'),msg=$('#mwTxtMsg');
       const prev=()=>{const r=mwTxtParse(area.value),ds=Object.keys(r).map(Number).sort();msg.style.color='';msg.textContent=ds.length?'Encontré: '+ds.map(d=>`${DAY_NAMES[d]} (${mwParse(r[d].text).length})`).join(' · '):''};
@@ -7709,7 +7718,7 @@ ${pr('<b>Descarga:</b> solo cuando hay fatiga alta y estancamiento; programarla 
     function mwTxtApply(mr){
       // Rutinas propias por día (no son «de la app»: el botón de borrar la de la app no las toca)
       const p=pubPrefs(),dias=Object.keys(mr).map(Number);
-      const plan=mwOwnPlan({goal:p.goal,place:p.place,mr},true);
+      const plan=mwOwnPlan({goal:p.goal,place:p.place,mr,desc:p.mwDesc},true);
       data.customRoutines=data.customRoutines||{};
       for(const [id,r] of Object.entries(data.customRoutines))if(r&&dias.includes(Number(r.day))&&!r.fromJaider)delete data.customRoutines[id];
       for(const r of plan)data.customRoutines['mw'+r.day]={title:r.title,day:String(r.day),items:r.items,prescription:r.prescription,createdAt:Date.now()};
@@ -7724,6 +7733,7 @@ ${pr('<b>Descarga:</b> solo cuando hay fatiga alta y estancamiento; programarla 
       if(t.closest('[data-mw-txt-close]')){M.remove();return}
       if(t.closest('[data-mw-txt-go]')){
         const mr=mwTxtParse($('#mwTxtArea').value),n=Object.keys(mr).length,msg=$('#mwTxtMsg');
+        const desc=Number($('#mwTxtRest')?.value)||120;pubPrefs().mwDesc=desc;
         if(!n){msg.style.color='#ffb4a2';msg.textContent='No encontré días. Empieza cada día con su nombre, por ejemplo: Lunes · Pecho';return}
         if(M.dataset.onb&&$('#pubGate')&&pubOn.a){for(const d of MW_DAYS)pubOn.a.mr[d]=mr[d]||{...(pubOn.a.mr[d]||{}),on:false};M.remove();pubRender();toast(`✓ ${n} día${n>1?'s':''} cargado${n>1?'s':''}. Revisa y continúa.`);return}
         const ocup=Object.keys(mr).filter(d=>Object.values(data.customRoutines||{}).some(r=>r&&Number(r.day)===Number(d)&&(r.items||[]).length));

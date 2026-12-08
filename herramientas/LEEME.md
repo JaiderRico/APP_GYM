@@ -52,6 +52,10 @@ en GitHub Pages, **https://jaiderrico.github.io/APP_GYM/**, que se instala desde
 - **Descansos libres**: `web_iphone.py` reemplaza `restRule` de la base (que subía todo a 3 min / 4 en prensa) por una que
   respeta el descanso pedido (Ajustes fijos por ejercicio, rutina; `restCustom` sigue mandando). Va en el armado y no solo en el
   bloque porque `rebuildRoutines → normalizeRoutineRests` corre al iniciar y guarda el resultado en las rutinas.
+- **Descanso de las rutinas propias** (pegadas, escritas o por foto): `mwOwnPlan` pone el descanso fijo del ejercicio
+  (`restCustom`/`profiles[].rest`) o el elegido en «Pegar rutina» (`#mwTxtRest`, guardado en `publica.mwDesc`), por defecto
+  120 s (antes tomaba el del catálogo: 180). Arreglo de una vez (`settings.mwRest120`): rutinas `mw*` (y `pub` si la rutina es
+  propia) con 180 s pasan a 120 s.
 - **Sin restaurante**: la base sembraba el menú del restaurante de Jaider (`jaiderFood2`); el bloque borra `restaurantMenu`,
   deja `settings.menuMeals=[]`, `menuDay` → null, `openMenuEditor` → aviso y esconde los botones/avisos del menú.
   La creatina en Comida se esconde si dijo que no la toma (`mw-no-crea`).
