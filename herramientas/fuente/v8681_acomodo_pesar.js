@@ -106,13 +106,39 @@
       const rc=`<div class="small v81-q">🎯 Lo que sobre o falte se va solo a:</div><div class="v8633-chips"><button class="fchip ${!S.recv?'on':''}" data-v81-recv="">Nadie (yo decido)</button>${opts.filter(x=>'CP'.includes(x.f.r)).map(({r,f})=>`<button class="fchip ${S.recv===r.id?'on':''}" data-v81-recv="${esc(r.id)}">${esc(v81Nm(f))}</button>`).join('')}</div>`;
       return `<div class="v81-card">${head}${put}${rc}</div>`;
     }
+    // 8.6.82: que la pantalla no salte al agregar/quitar/mover. Antes de redibujar se toma como ancla lo que estaba bajo el
+    // dedo (fila del alimento, tarjeta de la bolsa, buscador, botones…) y después se corrige el scroll para que quede en el mismo sitio.
+    let v81Y=null;
+    document.addEventListener('pointerdown',e=>{if(e.target.closest?.('#v8633'))v81Y=e.clientY},true);
+    const v81AnSel='.v8633-row,.v81-card,.v81-msg,.v8633-act,#v8633Q,.v8633-add,.v8633-new,details[data-v8633-ow],.v8633-bars';
+    const v81AnKey=el=>el.classList.contains('v8633-row')?'r:'+(el.querySelector('[data-v8633-g]')?.dataset.v8633G||''):el.id?'#'+el.id:el.dataset.v8633Ow?'ow:'+el.dataset.v8633Ow:'.'+el.className.split(' ')[0];
+    function v81Anchor(o){
+      const p=o&&o.querySelector('.v8633p');if(!p)return null;
+      const pr=p.getBoundingClientRect(),y=v81Y!=null?v81Y:pr.top+pr.height/2;
+      // Todas las anclas visibles, primero la que está bajo el dedo y luego las más cercanas (si esa desaparece, p. ej. al quitarla).
+      const L=[];
+      for(const el of o.querySelectorAll(v81AnSel)){const r=el.getBoundingClientRect();if(!r.height||r.bottom<pr.top||r.top>pr.bottom)continue;
+        L.push({k:v81AnKey(el),top:r.top,d:r.top<=y&&r.bottom>=y?-1:Math.min(Math.abs(r.top-y),Math.abs(r.bottom-y))})}
+      return L.sort((a,b)=>a.d-b.d);
+    }
+    function v81Keep(o,an){
+      const p=o&&o.querySelector('.v8633p');if(!p||!an||!an.length)return;
+      const all=[...o.querySelectorAll(v81AnSel)];
+      for(const a of an){const el=all.find(x=>v81AnKey(x)===a.k);if(!el)continue;const d=el.getBoundingClientRect().top-a.top;if(Math.abs(d)>1)p.scrollTop+=d;return}
+    }
     const _render81=v8633Render;
     v8633Render=function(){
       const S=v8633St;
+      let an=null;try{an=v81Anchor(document.getElementById('v8633'))}catch{}
       if(S&&S.snap&&!v8633IsRest(S))v81MakeMsg(S);
       _render81.apply(this,arguments);
       const o=document.getElementById('v8633');if(!o||!S)return;
-      try{
+      try{v81Decor(o,S)}catch(e){console.error(e)}
+      try{v81Keep(o,an)}catch{}
+      v81SaveDraft(S);
+    };
+    function v81Decor(o,S){
+      {
         o.classList.toggle('v81fix',!!S.fix);
         // kcal en cada alimento para agregar
         o.querySelectorAll('[data-v8633-add]').forEach(btn=>{const f=v8633Food(btn.dataset.v8633Add);if(!f||btn.querySelector('.v81-k'))return;
@@ -126,9 +152,8 @@
           if(id===S.recv){row.classList.add('v81-rc');sm.insertAdjacentHTML('beforeend',' · <b class="v81-tg">🎯 recibe lo que sobra</b>')}
         });
         const au=o.querySelector('[data-v8633-auto]');if(au)au.textContent=S.fix?'↺ Volver a lo que sugiere la app':'↺ Recalcular';
-      }catch(e){console.error(e)}
-      v81SaveDraft(S);
-    };
+      }
+    }
 
     const _open81=v8633Open;
     v8633Open=function(type,editMeal,opt){

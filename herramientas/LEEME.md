@@ -526,6 +526,9 @@ en GitHub Pages, **https://jaiderrico.github.io/APP_GYM/**, que se instala desde
   render en fix, se restaura al abrir esa comida (o al cambiar de pestaña de tipo) y se borra al guardar o con «↺ Volver a lo
   que sugiere la app»; los de más de 4 días se limpian. Editar una comida ya pesada abre en fix sin 🎯. Ojo: el id de estilo es
   `v8681css` (`v81css` ya lo usa el bloque 8.1).
+  8.6.82 (editado dentro del mismo bloque): la pantalla no salta al redibujar Pesar. `v8633Render` envuelto toma anclas visibles
+  (`v81AnSel`: filas, bolsa, aviso, botones, buscador, detalles) ordenadas por cercanía al último toque (`pointerdown` → `v81Y`) y
+  después corrige `.v8633p.scrollTop` con la primera que siga existiendo (`v81Keep`). Lo decorativo pasó a `v81Decor(o,S)`.
 - `fuente/v8678_ideas_opengym.js` (8.6.78, **solo app de Jaider**; justo antes de `initV7();`, después de v8677): ideas de
   openGym (AGPL) escritas desde cero, sin copiar su código. (1) `muscleHtml` envuelto: silueta SVG frente/espalda (`V78_SHAPES`)
   antes de `.mlist`, coloreada con `muscleSetsDone`/`MUSCLE_RANGE` o, en modo «Descanso» (`v78MapMode`), por días desde el último

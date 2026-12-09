@@ -1,0 +1,1 @@
+- Pesar comida: al agregar, quitar o mover gramos la pantalla ya no salta; se queda donde estabas.
