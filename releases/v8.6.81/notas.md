@@ -1,0 +1,3 @@
+- Pesar comida: tú acomodas. Lo que bajes queda en una bolsa de calorías y tú decides dónde ponerlo (o eliges un alimento 🎯, como el arroz, que recibe solo lo que sobre o falte).
+- Al agregar o quitar algo te dice cuántas kcal son, y la lista muestra las kcal de cada alimento.
+- Tu acomodo queda guardado: ya no se reinicia al agregar/quitar ni al cerrar Pesar.

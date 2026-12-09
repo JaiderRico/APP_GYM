@@ -514,6 +514,18 @@ en GitHub Pages, **https://jaiderrico.github.io/APP_GYM/**, que se instala desde
   (`settings.v8680.ok`): borra `settings.v8641.adj`, `settings.v8641.opt` y `settings.v8664.next` para reajustar con arroz, y en
   `pan.items` pasa a `ensalada` lo leído como pollo por decir «repollo». **En v8641 (fuente e index)**: `V8641_KW` pollo =
   `/pechuga|(?<!re)pollo/`. Si agregas un plato nuevo a `V8633_CENAS` después de este bloque, ponle arroz tú mismo.
+- `fuente/v8681_acomodo_pesar.js` (8.6.81, **solo app de Jaider**; justo antes de `initV7();`, después de v8680; necesita v8633):
+  Pesar en modo **«yo acomodo»** (`v8633St.fix`). Mientras no toque nada, el reparto de siempre (`v8633PlanRows`). Al mover gramos
+  (−/＋, escribir), poner la bolsa o elegir 🎯, pasa a fix: `v8633Plan` envuelto deja cada fila como está y solo el **🎯 receptor**
+  (`v8633St.recv`, solo P/C) recibe lo que sobre o falte para cerrar en `B.k`; sin 🎯 la diferencia queda en la **bolsa**
+  (`B.k − total`), tarjeta `.v81-card` encima de `.v8633-list` con botones `data-v81-put=id` (mete/saca toda la bolsa en ese
+  alimento) y `data-v81-recv=id|''`. Mover a mano el 🎯 lo quita (solo en esa sesión). `v8633Redist` envuelto (solo en fix):
+  agregar/quitar ya no reinicia; lo nuevo entra con la bolsa (P/C, sin 🎯) o su porción normal. Aviso `.v81-msg` con lo que
+  cambió y sus kcal; los chips para agregar muestran kcal/100 g o por unidad. Datos: `settings.v8681 {recv:{tipo:id} (🎯 preferido,
+  se aplica al abrir si el alimento está), drafts:{'fecha|tipo':{rows:[{id,g,lock}],recv,at}}}`: el borrador se guarda en cada
+  render en fix, se restaura al abrir esa comida (o al cambiar de pestaña de tipo) y se borra al guardar o con «↺ Volver a lo
+  que sugiere la app»; los de más de 4 días se limpian. Editar una comida ya pesada abre en fix sin 🎯. Ojo: el id de estilo es
+  `v8681css` (`v81css` ya lo usa el bloque 8.1).
 - `fuente/v8678_ideas_opengym.js` (8.6.78, **solo app de Jaider**; justo antes de `initV7();`, después de v8677): ideas de
   openGym (AGPL) escritas desde cero, sin copiar su código. (1) `muscleHtml` envuelto: silueta SVG frente/espalda (`V78_SHAPES`)
   antes de `.mlist`, coloreada con `muscleSetsDone`/`MUSCLE_RANGE` o, en modo «Descanso» (`v78MapMode`), por días desde el último
