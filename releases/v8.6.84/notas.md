@@ -1,0 +1,1 @@
+- Almuerzo del restaurante con porciones pequeñas: arroz ~80 g, fríjoles ~120 g, carne ~65-70 g, maduro ~40 g, tomate ~50 g, chorizo ~25 g. Poquito/Normal/Bien servido se calcula sobre eso.

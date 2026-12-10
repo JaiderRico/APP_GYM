@@ -586,6 +586,13 @@ en GitHub Pages, **https://jaiderrico.github.io/APP_GYM/**, que se instala desde
   día» (`#v8683`) debajo del peso (pestaña Cuerpo). Anotación a mano por fecha, promedio de los últimos 7 días anotados y meta
   editable. Datos: `settings.v8683 {goal:8000, days:{fecha:pasos}}`. No cambia las calorías. No viaja en `progreso_jaider.json`
   (esa copia solo lleva entrenos y rutinas).
+- `fuente/v8684_porciones_restaurante.js` (8.6.84, **solo app de Jaider**; justo antes de `initV7();`, después de v8683; necesita v8633 y v8661):
+  el almuerzo del restaurante del trabajo viene en porciones pequeñas. Cambia en `V8633_REST` las porciones típicas (g cocidos):
+  arroz 80, fríjoles 120, lentejas 120, molida 65, res/cerdo 70, pollo 90, pescado 100, pasta 110, papa/yuca 80, patacón 60, maduro 40,
+  arepa 50, ensalada 50, aguacate 30, sopa 200; agrega `chorizo` (25 g, Proteína) antes de `res`. «Poquito/Normal/Bien servido»
+  (0,8/1/1,25) se aplica sobre esto. `window.v8684Rest()` y `claude_estado.porcionesRestaurante` (`gas` envuelto) las exponen para
+  que Claude registre los almuerzos del restaurante (órdenes `comida` del puente) con las mismas porciones. Sin claves de datos nuevas;
+  las comidas ya guardadas conservan sus kcal.
 
 ## Pasos
 1. `python3 herramientas/mp.py extraer` → deja la última versión en `trabajo/ella` y `trabajo/jaider`.
