@@ -582,6 +582,10 @@ en GitHub Pages, **https://jaiderrico.github.io/APP_GYM/**, que se instala desde
   `apktool d` de la APK, editar, `apktool b`, y copiar a `trabajo/<app>/` solo `AndroidManifest.xml`, `resources.arsc`, `res/`
   y los `classesN.dex` que cambiaron (los IDs de recursos se conservan). Java nuevo: `javac --release 8` contra el android.jar
   y `dalvik-exchange --dex` → un `classesN.dex` nuevo en `trabajo/<app>/`.
+- `fuente/v8683_pasos.js` (8.6.83, **solo app de Jaider**; justo antes de `initV7();`, después de v8681): tarjeta «👟 Pasos del
+  día» (`#v8683`) debajo del peso (pestaña Cuerpo). Anotación a mano por fecha, promedio de los últimos 7 días anotados y meta
+  editable. Datos: `settings.v8683 {goal:8000, days:{fecha:pasos}}`. No cambia las calorías. No viaja en `progreso_jaider.json`
+  (esa copia solo lleva entrenos y rutinas).
 
 ## Pasos
 1. `python3 herramientas/mp.py extraer` → deja la última versión en `trabajo/ella` y `trabajo/jaider`.

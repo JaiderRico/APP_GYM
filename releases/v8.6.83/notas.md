@@ -1,0 +1,1 @@
+- Pasos del día: anótalos debajo del peso y mira el promedio de 7 días y tu meta.
