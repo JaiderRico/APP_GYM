@@ -593,6 +593,14 @@ en GitHub Pages, **https://jaiderrico.github.io/APP_GYM/**, que se instala desde
   (0,8/1/1,25) se aplica sobre esto. `window.v8684Rest()` y `claude_estado.porcionesRestaurante` (`gas` envuelto) las exponen para
   que Claude registre los almuerzos del restaurante (órdenes `comida` del puente) con las mismas porciones. Sin claves de datos nuevas;
   las comidas ya guardadas conservan sus kcal.
+- `fuente/v8685_crudo_verduras.js` (8.6.85, **solo app de Jaider**; justo antes de `initV7();`, después de v8684; necesita v8641 y v8670):
+  `window.v8685Row(id,g,nombre,clave,nombrePrimero)` devuelve cómo mostrar un alimento del plan: **carnes en peso crudo** (res/cerdo ×1,3,
+  pierna de cerdo ×1,4, pollo ×1,35, molida/pollo molido ×1,3, pescado ×1,2, espinazo ×2,5 y pierna de pollo ×1,6 «con hueso»;
+  redondeado a 5 g, con «(crudo)»), **verduras por nombre** (`verduras`: 2 de las 3 de `v8664Mix('verduras')` rotando por día/tipo, con
+  gramos según su parte; `ensalada`: «150 g ensalada (pepino 60 g, …)») y `null` para lo demás (arroz y el resto siguen cocidos).
+  **En v8641 (fuente e index)** se editaron: la fila de «Por registrar» (`v8641PendRows`) y la fila de la semana (`v8633WeekHtml`) llaman
+  a `v8685Row` (con respaldo al texto de antes si devuelve null), y la receta de «Por registrar» ya no va abierta: «👨‍🍳 ¿No sabes cómo
+  hacerlo? Ver preparación». Los gramos guardados, las kcal y Pesar NO cambian (siguen en cocido); es solo cómo se muestran.
 
 ## Pasos
 1. `python3 herramientas/mp.py extraer` → deja la última versión en `trabajo/ella` y `trabajo/jaider`.

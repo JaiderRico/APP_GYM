@@ -1,0 +1,2 @@
+- Carnes en peso crudo (arroz cocido, ensalada cruda) y verduras por nombre (ej. brócoli 60 g + habichuela 40 g), rotando las de la semana y poniendo primero lo que ya tienes.
+- La preparación ya no se muestra sola: queda escondida en «¿No sabes cómo hacerlo?».

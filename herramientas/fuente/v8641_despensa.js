@@ -259,7 +259,7 @@
       const t=today(),A=v8641Alloc(),byKey={};A.meals.forEach(m=>byKey[m.date+m.type]=m);
       const rows=v8641Slots().map((s,i,arr)=>{
         const m=byKey[s.date+s.type]||{...s,R:v8641Plan(s),cov:[],st:''},C=v8641Dish(s.id),R=m.R,first=!i||arr[i-1].day!==s.day,al=s.type!=='cena',TL=V8641_TL[s.type];
-        const gr=R.rows.map(r=>{const f=v8633Food(r.id);return `${esc(f.n.replace(/\s*\(.*\)$/,''))} ${Math.round(r.g)} g${esc(v8633Units(f,r.g))}`}).join(' · ');
+        const gr=R.rows.map(r=>{const f=v8633Food(r.id);return (window.v8685Row&&window.v8685Row(r.id,Math.round(r.g),f.n.replace(/\s*\(.*\)$/,''),s.date+s.type,1))||`${esc(f.n.replace(/\s*\(.*\)$/,''))} ${Math.round(r.g)} g${esc(v8633Units(f,r.g))}`}).join(' · ');
         const G={};R.rows.forEach(r=>G[r.id]=r.g||0);
         const rec=full&&(V8635_REC[s.id]||C.sub)?`<div class="v8635-wr"><details class="v8633-why v8635"><summary>👨‍🍳 Receta</summary><div><ol>${v8641Rec(s.id,G).map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div></details></div>`:'';
         return `<div class="v8633-wd${s.date===t?' hoy':''}${s.date<t?' past':''}${first?'':' v8641-cont'}"><div class="dn">${first?`${DAY_SHORT[s.day]}<small>${s.date.slice(8)}</small>`:''}</div><div class="ds"><span class="v8641-tp ${TL[2]}">${TL[0]} ${TL[1]}</span><b>${esc(C.n)}</b><small>~${R.k} kcal · ${R.p} g prot</small>${v8641Tip(m,full)}${full?`<small class="gr">${gr}</small><small class="wy">${esc(C.why)}</small>`:''}</div>
@@ -525,7 +525,7 @@
         const tab=host.querySelector(`.pend-card [data-meal-tab="${type}"]`),row=tab?.closest('.pend-row');if(!row||row.dataset.v8641)continue;
         const s=v8641SlotOn(d,type);if(!s)continue;row.dataset.v8641=1;
         const C=v8641Dish(s.id),R=v8641Plan(s),pes=v8641Pes(R);
-        const sm=row.querySelector('.small');if(sm)sm.innerHTML=`<b>${esc(v8641NameOf(s.id,R))}</b><br>${pes.map(x=>{const f=v8633Food(x.id);return `${x.g} g ${esc(x.n.toLowerCase())}${esc(v8633Units(f,x.g))}`}).join(' + ')}<br>~${R.k} kcal · ${R.p} g prot`;
+        const sm=row.querySelector('.small');if(sm)sm.innerHTML=`<b>${esc(v8641NameOf(s.id,R))}</b><br>${pes.map(x=>{const f=v8633Food(x.id);return (window.v8685Row&&window.v8685Row(x.id,x.g,x.n,d+type))||`${x.g} g ${esc(x.n.toLowerCase())}${esc(v8633Units(f,x.g))}`}).join(' + ')}<br>~${R.k} kcal · ${R.p} g prot`;
         row.querySelector(`[data-quick-confirm="${type}"]`)?.remove();
         tab.textContent='Otra cosa';tab.classList.remove('primary');tab.classList.add('secondary');
         tab.insertAdjacentHTML('beforebegin',`<button class="primary" data-v8641-pz="${type}">⚖️ Pesar</button><button class="secondary" data-v8641-ate="${type}">✓ Lo comí así</button>`);
@@ -536,7 +536,7 @@
         sm?.insertAdjacentHTML('afterend',pick);
         // debajo: si ya tiene todo o qué comprar, y cómo prepararlo
         const G={};R.rows.forEach(r=>G[r.id]=r.g||0);const rec=type==='snack'?[]:v8641Rec(s.id,G);
-        row.insertAdjacentHTML('afterend',`<div class="v8641-hx">${v8641Status(d,type)}${rec.length?`<details class="v8633-why v8635"${type==='cena'||type==='almuerzo'?' open':''}><summary>👨‍🍳 Cómo prepararlo</summary><div><ol>${rec.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div></details>`:''}</div>`);
+        row.insertAdjacentHTML('afterend',`<div class="v8641-hx">${v8641Status(d,type)}${rec.length?`<details class="v8633-why v8635"><summary>👨‍🍳 ¿No sabes cómo hacerlo? Ver preparación</summary><div><ol>${rec.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div></details>`:''}</div>`);
       }
       // «Registrar comida» queda escondido: lo normal es pesar lo del plan
       const fl=host.querySelector('.food-log');
