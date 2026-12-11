@@ -1,0 +1,1 @@
+- La semana de descarga ya no se pregunta: si la app ve que hace falta, la activa sola y es obligatoria (mitad de series, RIR 3, sin botón para saltarla). Solo fuera de un entreno y con 14 días mínimo entre descargas.

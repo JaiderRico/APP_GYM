@@ -544,6 +544,13 @@ en GitHub Pages, **https://jaiderrico.github.io/APP_GYM/**, que se instala desde
   anterior a la misma altura. (7) `openPhotoView` envuelto: «Deslizar» antes/después (`#v78BA`). (9) `renderTrainExtras` envuelto:
   «¿Cómo llegas hoy?» en `data.settings.v78.check[fecha] {s,e,d,at}` o `{skip}` (máx. 120 días); `fatigueAssessment` envuelto
   sube a media y aconseja RIR 2–3 si s=mal, e=baja o d=mucho; el Historial lo muestra en cada entreno.
+- `fuente/v8686_descarga_obligatoria.js` (8.6.86, **solo app de Jaider**; justo antes de `initV7();`, al final, después de v8685):
+  la semana de descarga ya no se propone: `deloadHtml` envuelto → si no hay descarga activa llama `v8686Check()` y, si
+  `deloadAdvice()` (criterios de v8610: fatiga alta + ≥2 estancados o ≥4 semanas seguidas) devuelve algo, llama `startDeload()` solo
+  (guarda `data.settings.deload={start,end,auto:true,why}`). Solo con `flowPhase==='setup'` (nunca en pleno entreno) y con ≥14 días desde
+  el fin de la última descarga (`settings.deloads`); ignora el viejo `deloadDismissed`. Sin descarga activa la tarjeta no sale
+  (no hay «Empezar»/«Ahora no»); con descarga activa se quita «Terminar» y un clic capturado en `[data-deload-stop]` no hace nada.
+  Se revisa al dibujar Inicio/Entrenar/Logros, a los 2,5 s de abrir y al volver a primer plano.
 - `fuente/v8622_pesar_comida.js` (8.6.22, ya no va en el index desde 8.6.26; reemplazado por v8633, **solo app de Jaider**; la libre lo trae apagado por `MP_PUBLICA`/`V88_APP`; justo
   antes de `initV7();`, después de v8619): Comida → «⚖️ Pesar comida» (ventana `#v8622`, role=dialog para que v88 la cierre con
   volver). La primera vez fija `data.settings.nutritionGoals` en 2400 kcal / 140 g (copia anterior en `settings.v8622.prev`).
