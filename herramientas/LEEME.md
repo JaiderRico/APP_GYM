@@ -544,6 +544,10 @@ en GitHub Pages, **https://jaiderrico.github.io/APP_GYM/**, que se instala desde
   anterior a la misma altura. (7) `openPhotoView` envuelto: «Deslizar» antes/después (`#v78BA`). (9) `renderTrainExtras` envuelto:
   «¿Cómo llegas hoy?» en `data.settings.v78.check[fecha] {s,e,d,at}` o `{skip}` (máx. 120 días); `fatigueAssessment` envuelto
   sube a media y aconseja RIR 2–3 si s=mal, e=baja o d=mucho; el Historial lo muestra en cada entreno.
+- **8.6.87 (solo app de Jaider)**: «Registrar comida» (`renderFood`, index base) abre por defecto en **Snack** (`initSel(foodPreType||'snack')`)
+  en vez de `autoMealType` (que mandaba lo extra al primer desayuno/almuerzo/cena sin registrar). El botón «Por registrar»
+  (`[data-today-food="pend"]`) ahora pasa `foodPreType=autoMealType(foodDate)` para seguir abriendo la comida que toca. Pesar comida
+  (`v8633Open`) conserva `autoMealType`. Por el chat: lo que no sea del plan se registra como `snack`, salvo que Jaider diga la comida.
 - `fuente/v8686_descarga_obligatoria.js` (8.6.86, **solo app de Jaider**; justo antes de `initV7();`, al final, después de v8685):
   la semana de descarga ya no se propone: `deloadHtml` envuelto → si no hay descarga activa llama `v8686Check()` y, si
   `deloadAdvice()` (criterios de v8610: fatiga alta + ≥2 estancados o ≥4 semanas seguidas) devuelve algo, llama `startDeload()` solo

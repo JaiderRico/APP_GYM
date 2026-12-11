@@ -1,0 +1,1 @@
+- Lo que agregas fuera del plan queda como Snack por defecto (ya no reemplaza desayuno/almuerzo/cena); los botones de «Por registrar» siguen abriendo la comida que toca.
