@@ -1,0 +1,2 @@
+- Ahora eliges qué vas a comer en cada almuerzo y cena y la app te da los gramos (base 250 g de cada cosa; la carne en crudo).
+- Se quitó el menú armado y la lista de compras; «Lo que tengo» baja solo con lo que comes.

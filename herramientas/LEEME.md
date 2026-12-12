@@ -672,3 +672,12 @@ en GitHub Pages, **https://jaiderrico.github.io/APP_GYM/**, que se instala desde
 ### iPhone: RIR y análisis con IA (2026-12-08)
 - `fuente/web_iphone.js`: al abrirse `#focusWorkout` por primera vez sale la explicación del RIR (`#mwRir`, clave `mw_rir_v1`) y se agrega el botón `#mwRirHelp` "❓ ¿Qué es el RIR?" para verla de nuevo.
 - `aiAsk` se envuelve: en "Analizar mis entrenos con IA" se reemplazan las REGLAS FIJAS por reglas para este usuario: estricto y directo con el volumen alto (más de ~20–25 series por sesión), exige RIR 0–2, nunca sugiere más volumen y respeta los descansos elegidos (no fuerza 3 min).
+
+### 8.6.88 · Comer libre (sin plan de almuerzos y cenas)
+- `fuente/v8688_comer_libre.js` (**solo app de Jaider**; justo antes de `initV7();`, después de v8686): Jaider ya no quiere menú
+  armado. «Por registrar» → «🍽 ¿Qué voy a comer?» abre Pesar en blanco; base 250 g de cada cosa (carne en crudo, `RAW`), el
+  carbohidrato en gramos se ajusta (150–300 g; 80–250 si hay varios) para cerrar las kcal; campo «Pésala cruda» (`data-v88-raw`,
+  deja la fila fija). Chips por grupos, primero lo de «Lo que tengo», y resumen «Sírvete: …». Esconde por CSS la tarjeta de la
+  semana, lista de compras y «Armar la semana»; `v8633OpenWeek` queda vacío. Sin claves de datos nuevas.
+- En `v8641_despensa.js` (fuente e index) `v8641Slots` y `v8641SettleOldWeek` ya solo incluyen el **snack**: la despensa baja
+  con lo que de verdad come (v8666), no con un plan.

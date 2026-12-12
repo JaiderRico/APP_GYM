@@ -137,10 +137,8 @@
     function v8641Slots(){
       const c=v8641Cfg(),W=v8633WeekPlan(),L=v8641Lunch(W.ws),out=[];
       for(const day of V8641_DAYS){const date=addDaysStr(W.ws,day-1),h=c.home[day]||{};
-        if(h.a)out.push({day,date,type:'almuerzo',id:L.d[day]});
-        if(h.s)out.push({day,date,type:'snack',id:v8641Snack(W.ws).d[day]});
-        if(h.c!==false)out.push({day,date,type:'cena',id:W.d[day]});
-      }
+                if(h.s)out.push({day,date,type:'snack',id:v8641Snack(W.ws).d[day]});
+              }
       return out;
     }
     // 8.6.52: settings.v8641.adj {ws, m:{'fecha+tipo':{alimento:g cocidos}}}: gramos fijados por v8641Ajuste para gastar
@@ -184,7 +182,7 @@
       c.pan.items.forEach(x=>{if(x.id){const k=v8641C(x.id);left[k]=(left[k]||0)+(Number(x.g)||0)}});
       const adj=c.adj;
       for(const day of V8641_DAYS){const date=addDaysStr(W0.ws,day-1);if(date<from||date>=wsNow)continue;const h=c.home[day]||{};
-        const sl=[];if(h.a&&L0[day])sl.push({day,date,type:'almuerzo',id:L0[day]});if(h.s&&S0[day])sl.push({day,date,type:'snack',id:S0[day]});if(h.c!==false&&W0.d[day])sl.push({day,date,type:'cena',id:W0.d[day]});
+        const sl=[];if(h.s&&S0[day])sl.push({day,date,type:'snack',id:S0[day]});
         for(const sx of sl){if(window.v8666Done&&window.v8666Done(sx))continue;let rows;if(sx.type==='snack')rows=v8641Fixed(sx.id).rows;else{const A=adj&&adj.ws===W0.ws?(adj.m[sx.date+sx.type]||{}):{},M=(data.meals||[]).find(m=>m.date===sx.date&&m.type===sx.type&&m.pesada);
             rows=M?M.pesada:v8641Dish(sx.id).foods.map(id=>({id,g:A[id]||((v8633Food(id)?.dg)||150)}))}
           for(const r of rows){if(!(r.g>0))continue;const k=v8641C(r.id);if(left[k]!=null)left[k]=Math.max(0,left[k]-r.g*v8641F(r.id))}}}
@@ -315,7 +313,7 @@
       }
       cov+=`<button class="secondary" data-v8641-fit style="width:100%;margin-top:8px">🧺 Armar la semana (con lo que tengo y ahorrando)</button><p class="small" style="margin:4px 0 0">Los primeros días gastan lo que ya tienes, empezando por lo que se daña más rápido (carne, verdura, fruta); lo que compres va después, fresco. Cada libra rinde varias comidas.</p>`;
       const home=V8641_DAYS.map(d=>{const h=c.home[d]||{};return `<div class="v8641-hd"><span>${DAY_SHORT[d]}</span><button type="button" class="${h.a?'on':''}" data-v8641-home="${d}:a">☀️ Almuerzo</button><button type="button" class="${h.s?'on':''}" data-v8641-home="${d}:s">🍎 Snack</button><button type="button" class="${h.c!==false?'on':''}" data-v8641-home="${d}:c">🌙 Cena</button></div>`}).join('');
-      return `<div class="card v8641-pan"><strong>🧺 Lo que tengo</strong><p class="small">Escribe lo que tienes, como lo compraste (todo en crudo), y te digo qué comidas cubre y qué te falta.</p>
+      return `<div class="card v8641-pan"><strong>🧺 Lo que tengo</strong><p class="small">Escribe lo que tienes, como lo compraste (todo en crudo), y se va descontando con lo que comes.</p>
         ${items?`<div class="v8633-rl">${items}</div>`:'<p class="small">Aún no anotas nada.</p>'}
         <div class="v8641-add"><input id="v8641T" type="text" autocomplete="off" placeholder="Ej.: 1 kg de espinazo"><button class="primary" data-v8641-add>＋</button></div>
         <small class="small">Gramos, kilos o libras («500 g de pierna de cerdo», «1 lb de arroz»); huevos o arepas por unidad («6 huevos»).</small>
