@@ -19,7 +19,7 @@
     const v8641F=id=>{const r=v8641Raw(id);return r?r[0]:1};
     // 8.6.42: lo que tiene se escribe libre («1 kg de espinazo», «6 huevos»); todo es crudo. Se reconoce con V8641_KW y se
     // guarda {t:texto, id|null, g}. Lo que no reconoce se guarda igual pero no cuenta en el plan. Ids equivalentes: V8641_CANON.
-    const V8641_CANON={papaaire:'papa',huevofrito:'huevo',frijolant:'frijol',atunac:'atun'};
+    const V8641_CANON={papaaire:'papa',huevofrito:'huevo',frijolant:'frijol',atunac:'atun',brocoli:'verduras',coliflor:'verduras',zanahoria:'verduras',habichuela:'verduras',espinaca:'verduras',pimenton:'verduras',ahuyama:'verduras',calabacin:'verduras',lechuga:'ensalada',tomate:'ensalada',pepino:'ensalada',cebolla:'ensalada',repollo:'ensalada',remolacha:'ensalada'};
     const v8641C=id=>V8641_CANON[id]||id;
     const V8641_KW=[['espinazo',/espinazo/],['costilla',/costilla/],['piernacerdo',/(pierna|pernil|brazo).*(cerdo|marrano)|(cerdo|marrano).*(pierna|pernil)/],['res',/lomo (fino|ancho|de res|de vaca)|punta de anca|falda|desmech|morrillo|bola de (res|pierna)|muchacho|cadera|colita de cuadril|pecho de res|carne de res/],['cerdo',/cerdo|marrano|lomo|chuleta|canon|solomito|bondiola|tocino|panceta/],
       ['pollomolido',/pollo molido|molido de pollo/],['pollopierna',/pierna|pernil|contramuslo|muslo|\balas?\b|alitas/],['pollo',/pechuga|(?<!re)pollo/],['molida',/molida/],['res',/\bres\b|carne|bistec|posta|sobrebarriga|murillo|churrasco/],

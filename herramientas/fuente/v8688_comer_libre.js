@@ -6,7 +6,7 @@
   if(typeof v8633Open==='function'&&V8633_ON){
     const V88L_BASE=250;
     const RAW={res:1.3,cerdo:1.3,piernacerdo:1.4,pollo:1.35,pollomolido:1.3,molida:1.3,pescado:1.2,espinazo:2.5,pollopierna:1.6};
-    const FRUTA=['uvas','mandarina','manzana','banano','papaya','avena','pan','panint','croissant'];
+    const FRUTA=['uvas','mandarina','manzana','banano','papaya','avena','pan','panint','croissant','pina','naranja','pera','mango','fresa','sandia','melon','guayaba','arepaqueso','almojabana','bunuelo','empanada','panesito','galletas','granola','tajadas'];
     const r5=g=>Math.max(0,Math.round(g/5)*5);
     const nm=f=>String(f.n).replace(/\s*\(.*\)$/,'').replace(/\s+cocid[oa]s?\b/i,'');
     const libre=S=>!!S&&(S.type==='almuerzo'||S.type==='cena')&&!v8633IsRest(S);
@@ -59,7 +59,7 @@
       const have=new Set((data.settings.v8641?.pan?.items||[]).filter(x=>x.id&&x.g>0).map(x=>x.id));
       const free=v8633Foods().filter(f=>!S.rows.some(r=>r.id===f.id));
       const chip=f=>{const k=f.ug?`${Math.round(f.k*f.ug/100)} kcal/${f.u}`:`${f.k} kcal/100 g`;return `<button class="fchip" data-v8633-add="${esc(f.id)}">${have.has(f.id)?'🧺 ':''}${esc(nm(f))} <small class="v81-k">${esc(k)}</small></button>`};
-      const main=['res','cerdo','pollo','pollopierna','molida','pescado','huevofrito','atun','arroz','papa','papaaire','platano','frijolant','lentejas','pasta','arepa','ensalada','verduras','aguacate'];
+      const main=['res','cerdo','pollo','pollopierna','molida','pescado','huevofrito','atun','arroz','papa','papaaire','platano','frijolant','lentejas','pasta','arepa','brocoli','zanahoria','ensalada','verduras','aguacate'];
       const rank=f=>(have.has(f.id)?0:100)+(main.includes(f.id)?main.indexOf(f.id):50);
       const grupos=[['🍗 Carne o proteína',f=>f.r==='P'],['🍚 Acompañante',f=>f.r==='C'&&!FRUTA.includes(f.id)],['🥗 Verdura y otros',f=>f.r==='V'||f.id==='aguacate']];
       const ya=S.rows.map(r=>{const f=v8633Food(r.id);if(!f)return '';return `<b>${esc(nm(f))}</b> ${RAW[f.id]?`${r5((r.g||0)*RAW[f.id])} g crudo`:`${Math.round(r.g||0)} g`}`}).filter(Boolean);

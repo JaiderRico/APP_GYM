@@ -673,6 +673,11 @@ en GitHub Pages, **https://jaiderrico.github.io/APP_GYM/**, que se instala desde
 - `fuente/web_iphone.js`: al abrirse `#focusWorkout` por primera vez sale la explicación del RIR (`#mwRir`, clave `mw_rir_v1`) y se agrega el botón `#mwRirHelp` "❓ ¿Qué es el RIR?" para verla de nuevo.
 - `aiAsk` se envuelve: en "Analizar mis entrenos con IA" se reemplazan las REGLAS FIJAS por reglas para este usuario: estricto y directo con el volumen alto (más de ~20–25 series por sesión), exige RIR 0–2, nunca sugiere más volumen y respeta los descansos elegidos (no fuerza 3 min).
 
+### 8.6.89 · Lista amplia + buscar con la IA
+- `fuente/v8689_alimentos.js` (**solo Jaider**; justo antes de `initV7();`, después de v8688): ~90 alimentos más en `V8633_DB`
+  y botón «✦ Buscar «X» con la IA» al escribir en Pesar (`aiAsk` en JSON → `settings.v8633.mine` con `ia:true`). En v8641
+  (fuente e index) `V8641_CANON` descuenta esas verduras de «verduras»/«ensalada» de la despensa.
+
 ### 8.6.88 · Comer libre (sin plan de almuerzos y cenas)
 - `fuente/v8688_comer_libre.js` (**solo app de Jaider**; justo antes de `initV7();`, después de v8686): Jaider ya no quiere menú
   armado. «Por registrar» → «🍽 ¿Qué voy a comer?» abre Pesar en blanco; base 250 g de cada cosa (carne en crudo, `RAW`), el

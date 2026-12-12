@@ -1,0 +1,2 @@
+- Muchos más alimentos al pesar (brócoli, verduras, frutas, carnes y más).
+- Si algo no está, «Buscar con la IA» estima sus calorías y proteína y lo agrega.
