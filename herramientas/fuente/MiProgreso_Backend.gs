@@ -38,6 +38,7 @@
 // Carpeta "Mi Progreso v8.0":
 // https://drive.google.com/drive/folders/1hUkPHwACKs533vFBA0_D4VymitggIXKD
 //
+// v27: app Finanzas (solo admin): finanzas_sync y finanzas_restaurar, en la carpeta PRIVADA «Finanzas (privado)» de la raíz.
 // v26: puente con Claude: claude_bandeja (lee/borra la carpeta Claude_Bandeja) y claude_estado (claude_estado_jaider.json).
 // v22: autorizarIA(): ejecútala UNA vez desde el editor (▶ Ejecutar) para darle al script el permiso de conectarse
 //      a internet (UrlFetchApp), que necesita la IA desde v19. Sin ese permiso la IA responde un aviso claro.
@@ -157,7 +158,7 @@ function prop_(k, respaldo) {
 const CODIGO_ELLA  = prop_('CODIGO_ELLA',  "TU_CODIGO_SECRETO_AQUI");
 const CODIGO_ADMIN = prop_('CODIGO_ADMIN', "TU_CODIGO_ADMIN");
 const GROQ_API_KEY = prop_('GROQ_API_KEY', "TU_API_KEY_DE_GROQ");
-const BACKEND_VERSION = 'v26';
+const BACKEND_VERSION = 'v27';
 // Todas las claves de Groq configuradas, sin repetir y en orden (la principal primero).
 function groqKeys_() {
   const out = [];
@@ -273,6 +274,10 @@ const HER_FILE    = 'progreso_ella.json';
 const MY_FILE     = 'progreso_jaider.json';
 const CLAUDE_ESTADO = 'claude_estado_jaider.json';   // v26
 const CLAUDE_BANDEJA = 'Claude_Bandeja';               // v26
+const FIN_DIR = 'Finanzas (privado)';                  // v27, en la raíz de Mi unidad
+const FIN_BANDEJA = 'Finanzas_Bandeja';
+const FIN_ESTADO = 'claude_estado_finanzas.json';
+const FIN_RESPALDO = 'finanzas_respaldo.json';
 const MSG_FILE    = 'mensajes_motivacion.json';
 const ROUTINE_FILE = 'rutinas_para_ella.json';
 const MAX_RUTINAS = 60;
@@ -355,6 +360,22 @@ function withLock(fn) {
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try { return fn(); } finally { lock.releaseLock(); }
+}
+
+function finCarpeta_(padre, nombre) {
+  const it = padre.getFoldersByName(nombre);
+  return it.hasNext() ? it.next() : padre.createFolder(nombre);
+}
+
+// No deja que un celular recién instalado pise un respaldo mucho más grande. Guarda además una copia por día.
+function finGuardarRespaldo_(dir, respaldo) {
+  const n = function (r) { return r && Array.isArray(r.movimientos) ? r.movimientos.length : 0; };
+  const f = findFile(dir, FIN_RESPALDO);
+  if (f && n(respaldo) < n(readJsonFile(f)) / 2) return false;
+  const texto = toContent(respaldo);
+  upsertFile(dir, FIN_RESPALDO, texto);
+  upsertFile(finCarpeta_(dir, HISTORY_DIR), 'finanzas_respaldo_' + todayStr() + '.json', texto);
+  return true;
 }
 
 // ============================================================================
@@ -858,6 +879,39 @@ const ACTIONS = {
     }
     out.sort(function (a, b) { return a.created < b.created ? -1 : 1; });
     return { ok: true, items: out };
+  },
+
+  // v27: app Finanzas. Claude deja órdenes .json en «Finanzas_Bandeja»; la app las aplica y avisa con done:[fid].
+  // También guarda el resumen que lee Claude y la copia de respaldo. Todo en una carpeta privada de Jaider.
+  finanzas_sync: function (body) {
+    requireRole(body, 'admin');
+    return withLock(function () {
+      const dir = finCarpeta_(DriveApp.getRootFolder(), FIN_DIR);
+      const bandeja = finCarpeta_(dir, FIN_BANDEJA);
+      const out = { ok: true, items: [] };
+      if (body.estado != null) upsertFile(dir, FIN_ESTADO, toContent(body.estado));
+      if (body.respaldo != null) out.respaldoRetenido = !finGuardarRespaldo_(dir, body.respaldo);
+      const done = {};
+      (Array.isArray(body.done) ? body.done : []).forEach(function (id) { done[String(id)] = 1; });
+      const fs = bandeja.getFiles();
+      while (fs.hasNext()) {
+        const f = fs.next();
+        if (done[f.getId()]) { f.setTrashed(true); continue; }
+        if (out.items.length >= 40) continue;
+        let cmd = null, err = '';
+        try { cmd = JSON.parse(f.getBlob().getDataAsString('UTF-8')); } catch (e) { err = 'JSON inválido'; }
+        out.items.push({ fid: f.getId(), created: f.getDateCreated().toISOString(), cmd: cmd, error: err });
+      }
+      out.items.sort(function (a, b) { return a.created < b.created ? -1 : 1; });
+      return out;
+    });
+  },
+
+  finanzas_restaurar: function (body) {
+    requireRole(body, 'admin');
+    const f = findFile(finCarpeta_(DriveApp.getRootFolder(), FIN_DIR), FIN_RESPALDO);
+    if (!f) return { ok: false, error: 'Aún no hay respaldo de Finanzas en Drive.' };
+    return { ok: true, updatedAt: f.getLastUpdated().toISOString(), respaldo: readJsonFile(f) };
   },
 
   get_my_data: function (body, folder) {
@@ -1639,7 +1693,7 @@ function notifPersona_(x, items) {
 }
 
 // v20: estas acciones abren la carpeta solo si la necesitan (así el chat responde más rápido)
-const SIN_CARPETA = { walk_km: 1, chat_list: 1, chat_typing: 1, ai: 1, health: 1, usr_create: 1, usr_list: 1, usr_update: 1, usr_delete: 1 };
+const SIN_CARPETA = { finanzas_sync: 1, finanzas_restaurar: 1, walk_km: 1, chat_list: 1, chat_typing: 1, ai: 1, health: 1, usr_create: 1, usr_list: 1, usr_update: 1, usr_delete: 1 };
 function route(body) {
   const action = String(body.action || 'backup');
   const fn = ACTIONS[action];
