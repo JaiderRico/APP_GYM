@@ -1,0 +1,2 @@
+- 🔒 Modo sueño sin salida: se quitaron «Salir por emergencia» y «Ver mi alarma».
+- No se desbloquea hasta 1 minuto antes de tu alarma o hasta las 8 horas. Las llamadas siguen libres.

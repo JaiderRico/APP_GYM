@@ -41,16 +41,14 @@ public class SleepService extends AccessibilityService {
 
     private static final int LOCK_SCREEN = 8;          // GLOBAL_ACTION_LOCK_SCREEN (Android 9+)
     private static final long IDLE_LOCK = 30000L;      // si se queda mirando la capa, apaga la pantalla
-    private static final long EXIT_WAIT = 60000L;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private Set<String> allowed = new HashSet<String>();
     private Set<String> ignored = new HashSet<String>();
     private boolean allowedApp;
-    private long graceUntil, idleSince, exitAt;
+    private long graceUntil, idleSince;
     private View overlay;
     private TextView clock, info;
-    private Button exit;
     private BroadcastReceiver receiver;
 
     private final Runnable tick = new Runnable() {
@@ -61,7 +59,7 @@ public class SleepService extends AccessibilityService {
         instance = this;
         receiver = new BroadcastReceiver() {
             public void onReceive(Context c, Intent i) {
-                if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) { exitAt = 0; allowedApp = false; }
+                if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) allowedApp = false;
                 idleSince = SystemClock.elapsedRealtime();
                 update();
             }
@@ -92,7 +90,6 @@ public class SleepService extends AccessibilityService {
     void begin() {
         lists();
         allowedApp = false;
-        exitAt = 0;
         graceUntil = 0;
         idleSince = SystemClock.elapsedRealtime();
         update();
@@ -155,11 +152,7 @@ public class SleepService extends AccessibilityService {
                 : "Cumples las 8 horas";
         info.setText("Suelta el teléfono y duerme.\n\nSe desbloquea a las " + hour(until)
                 + "\nFaltan " + (min >= 60 ? (min / 60) + " h " : "") + (min % 60) + " min · " + why);
-        long t = SystemClock.elapsedRealtime();
-        if (exitAt == 0) exit.setText("Salir por emergencia");
-        else if (t < exitAt) exit.setText("Espera " + ((exitAt - t + 999) / 1000) + " s… (toca para cancelar)");
-        else exit.setText("Desbloquear ya");
-        if (exitAt == 0 && t - idleSince > IDLE_LOCK) lock();
+        if (SystemClock.elapsedRealtime() - idleSince > IDLE_LOCK) lock();
     }
 
     private void lock() {
@@ -181,21 +174,8 @@ public class SleepService extends AccessibilityService {
         button(box, "Apagar la pantalla", true, new View.OnClickListener() {
             public void onClick(View v) { lock(); }
         });
-        button(box, "⏰ Ver mi alarma", false, new View.OnClickListener() {
-            public void onClick(View v) { leave(new Intent(AlarmClock.ACTION_SHOW_ALARMS)); }
-        });
         button(box, "📞 Llamar", false, new View.OnClickListener() {
             public void onClick(View v) { leave(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:"))); }
-        });
-        exit = button(box, "Salir por emergencia", false, new View.OnClickListener() {
-            public void onClick(View v) {
-                long t = SystemClock.elapsedRealtime();
-                idleSince = t;
-                if (exitAt == 0) exitAt = t + EXIT_WAIT;
-                else if (t < exitAt) exitAt = 0;
-                else { Sleep.clear(SleepService.this); }
-                update();
-            }
         });
         WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
                 WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT,
@@ -206,13 +186,12 @@ public class SleepService extends AccessibilityService {
         idleSince = SystemClock.elapsedRealtime();
     }
 
-    /** Sale de la capa solo para abrir el reloj o el teléfono. */
+    /** Sale de la capa solo para llamar. No hay otra salida antes de la hora. */
     private void leave(Intent i) {
         try {
             Sleep.open(this, i);
             allowedApp = true;
             graceUntil = SystemClock.elapsedRealtime() + 2500;
-            exitAt = 0;
             update();
         } catch (Throwable ignoredError) { }
     }

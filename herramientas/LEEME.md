@@ -620,7 +620,8 @@ en GitHub Pages, **https://jaiderrico.github.io/APP_GYM/**, que se instala desde
   están al inicio de `Extra.savePhoto/loadPhoto` (smali de classes4). `SleepService` es un servicio de accesibilidad
   (manifiesto, `res/xml/sleep_service.xml`, string `sleep_desc`, `<queries>`) que pone una capa hasta 1 min antes de la próxima
   alarma del reloj o 8 h (prefs `mp_sleep`). **Reglas que no se rompen:** nunca tapa la pantalla de bloqueo, llamadas, reloj ni
-  teléfono; el final solo se adelanta, nunca se atrasa; ante cualquier error queda libre; siempre hay salida de emergencia.
+  teléfono; el final solo se adelanta, nunca se atrasa; ante cualquier error queda libre. Desde 8.6.91 (pedido de Jaider) no hay
+  salida de emergencia ni botón del reloj en la capa: solo «Llamar».
   Las clases van en `classes8.dex`: `javac --release 8 -cp android.jar` + `dalvik-exchange --dex --min-sdk-version=26`.
   La prueba de `SleepLogic` es en Java puro (sin Android).
 

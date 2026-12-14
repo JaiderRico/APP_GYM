@@ -22,7 +22,7 @@
         ?`<p>⏰ Tu próxima alarma: <b>${slHour(s.alarm)}</b></p>`
         :'<p class="v8690-warn">⚠️ <b>No tienes ninguna alarma puesta.</b> Ponla antes de dormir: esta app no te despierta.</p>';
       return `${top}<p>Se bloquea ahora y se libera a las <b>${slHour(s.until)}</b> (${byAlarm?'1 minuto antes de tu alarma':'8 horas'}, en ${slDur(s.until-now)}).</p>
-        <p class="small">Siguen libres: la alarma, las llamadas, la pantalla de bloqueo y el reloj. Hay salida de emergencia con 60 s de espera.</p>
+        <p class="small"><b>No se puede desbloquear antes de esa hora.</b> Solo quedan libres las llamadas, la alarma cuando suene y la pantalla de bloqueo.</p>
         <button type="button" class="primary" data-sl="start">😴 Empezar a dormir</button>
         <button type="button" class="secondary" data-sl="clock">⏰ Poner o revisar la alarma</button>
         <button type="button" class="secondary" data-sl="test">Probar 2 minutos</button>`;
