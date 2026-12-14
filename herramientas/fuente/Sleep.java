@@ -32,6 +32,8 @@ import java.util.Set;
 public final class Sleep {
     private Sleep() { }
 
+    static final String SPOTIFY = "com.spotify.music";
+
     static volatile String homeMsg = "", last = "";
 
     interface Found { void on(Location l); }
@@ -209,14 +211,14 @@ public final class Sleep {
         return on != null && on.contains(c.getPackageName() + "/");
     }
 
-    /** Apps que nunca se tapan: reloj/alarma y teléfono. */
+    /** Apps que nunca se tapan: reloj/alarma, teléfono y Spotify (pedido de Jaider). */
     static Set<String> allowed(Context c) {
         Set<String> s = new HashSet<String>();
         String[] base = {"com.google.android.deskclock", "com.android.deskclock", "com.sec.android.app.clockpackage",
                 "com.oneplus.deskclock", "com.coloros.alarmclock", "com.oplus.alarmclock", "com.huawei.deskclock",
                 "com.transsion.deskclock", "com.android.phone", "com.android.server.telecom", "com.android.incallui",
                 "com.google.android.dialer", "com.samsung.android.dialer", "com.samsung.android.incallui",
-                "com.android.dialer", "com.android.emergency"};
+                "com.android.dialer", "com.android.emergency", SPOTIFY};
         for (String b : base) s.add(b);
         try {
             for (ResolveInfo r : c.getPackageManager().queryIntentActivities(new Intent(AlarmClock.ACTION_SHOW_ALARMS), 0))

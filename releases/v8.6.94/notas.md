@@ -1,0 +1,1 @@
+- 🎵 Modo sueño: Spotify queda libre (botón en la pantalla de bloqueo).

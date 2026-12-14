@@ -630,6 +630,7 @@ en GitHub Pages, **https://jaiderrico.github.io/APP_GYM/**, que se instala desde
   8.6.93: salida tediosa (`ExitCode.java`, pedido de Jaider): 20 grupos de 8 dígitos (2 en prueba) con teclado propio revuelto
   (un EditText no sirve: la capa de accesibilidad tapa el teclado del sistema); apagar la pantalla reinicia. Al salir,
   `mp_sleep_cfg.skip` evita que el automático rebloquee esa noche.
+  8.6.94: Spotify libre (`Sleep.SPOTIFY`, botón en la capa; `<package>` en `<queries>`).
   Comandos nuevos: `perm`, `home`, `auto:1|0`. Ojo: `savePhoto` llega en el hilo de la página; lo que toque vistas va con
   `handler.post` (error de 8.6.90–8.6.91).
 

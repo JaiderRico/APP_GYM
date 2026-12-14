@@ -237,6 +237,10 @@ public class SleepService extends AccessibilityService {
         button(box, "📞 Llamar", false, new View.OnClickListener() {
             public void onClick(View v) { leave(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:"))); }
         });
+        final Intent spotify = getPackageManager().getLaunchIntentForPackage(Sleep.SPOTIFY);
+        if (spotify != null) button(box, "🎵 Spotify", false, new View.OnClickListener() {
+            public void onClick(View v) { leave(spotify); }
+        });
         button(box, "Necesito el teléfono de verdad", false, new View.OnClickListener() {
             public void onClick(View v) { askExit(); }
         });
@@ -326,7 +330,7 @@ public class SleepService extends AccessibilityService {
         }
     }
 
-    /** Sale de la capa solo para llamar. */
+    /** Sale de la capa solo para llamar o poner Spotify. */
     private void leave(Intent i) {
         try {
             Sleep.open(this, i);
