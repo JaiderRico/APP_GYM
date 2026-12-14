@@ -1,0 +1,2 @@
+- 🔢 Modo sueño: salida de emergencia aburrida a propósito (copiar 20 grupos de 8 números; un error te quita un grupo).
+- Las llamadas siguen libres sin hacer nada.

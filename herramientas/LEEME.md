@@ -627,6 +627,9 @@ en GitHub Pages, **https://jaiderrico.github.io/APP_GYM/**, que se instala desde
   8.6.92: **automático** (prefs `mp_sleep_cfg {auto,lat,lon}`): 8 h antes de una alarma de 3–10 a. m. (con ≥ 1 h de margen, para
   que posponer no rebloquee) se bloquea solo si el teléfono está en la casa (≤ 150 m); si sale (> 400 m) se libera; sin
   ubicación no bloquea. Se revisa con la pantalla encendida (no usa alarmas). Permisos de ubicación (incluida en segundo plano).
+  8.6.93: salida tediosa (`ExitCode.java`, pedido de Jaider): 20 grupos de 8 dígitos (2 en prueba) con teclado propio revuelto
+  (un EditText no sirve: la capa de accesibilidad tapa el teclado del sistema); apagar la pantalla reinicia. Al salir,
+  `mp_sleep_cfg.skip` evita que el automático rebloquee esa noche.
   Comandos nuevos: `perm`, `home`, `auto:1|0`. Ojo: `savePhoto` llega en el hilo de la página; lo que toque vistas va con
   `handler.post` (error de 8.6.90–8.6.91).
 

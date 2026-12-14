@@ -50,7 +50,10 @@ public class SleepService extends AccessibilityService {
     private long graceUntil, idleSince, checkedAt;
     private boolean checking;
     private View overlay;
-    private TextView clock, info;
+    private TextView clock, info, exitTitle, exitCode;
+    private LinearLayout main, exit;
+    private final Button[] keys = new Button[10];
+    private ExitCode code;
     private BroadcastReceiver receiver;
 
     private final Runnable tick = new Runnable() {
@@ -204,7 +207,7 @@ public class SleepService extends AccessibilityService {
                 : "Cumples las 8 horas";
         info.setText("Suelta el teléfono y duerme.\n\nSe desbloquea a las " + hour(until)
                 + "\nFaltan " + (min >= 60 ? (min / 60) + " h " : "") + (min % 60) + " min · " + why);
-        if (SystemClock.elapsedRealtime() - idleSince > IDLE_LOCK) lock();
+        if (SystemClock.elapsedRealtime() - idleSince > (code == null ? IDLE_LOCK : 2 * IDLE_LOCK)) lock();
     }
 
     private void lock() {
@@ -219,7 +222,12 @@ public class SleepService extends AccessibilityService {
         box.setOrientation(LinearLayout.VERTICAL);
         box.setGravity(Gravity.CENTER);
         box.setBackgroundColor(Color.rgb(5, 8, 12));
-        box.setPadding(dp(28), dp(40), dp(28), dp(40));
+        box.setPadding(dp(28), dp(20), dp(28), dp(20));
+        LinearLayout root = box;
+        main = panel(root);
+        exit = panel(root);
+        exit.setVisibility(View.GONE);
+        box = main;
         text(box, "😴", 46, Color.WHITE);
         clock = text(box, "", 48, Color.rgb(230, 236, 245));
         info = text(box, "", 16, Color.rgb(150, 160, 176));
@@ -229,16 +237,96 @@ public class SleepService extends AccessibilityService {
         button(box, "📞 Llamar", false, new View.OnClickListener() {
             public void onClick(View v) { leave(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:"))); }
         });
+        button(box, "Necesito el teléfono de verdad", false, new View.OnClickListener() {
+            public void onClick(View v) { askExit(); }
+        });
+        buildExit();
         WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
                 WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT,
                 WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.OPAQUE);
-        ((WindowManager) getSystemService(WINDOW_SERVICE)).addView(box, lp);
-        overlay = box;
+        ((WindowManager) getSystemService(WINDOW_SERVICE)).addView(root, lp);
+        overlay = root;
         idleSince = SystemClock.elapsedRealtime();
     }
 
-    /** Sale de la capa solo para llamar. No hay otra salida antes de la hora. */
+    private LinearLayout panel(LinearLayout root) {
+        LinearLayout p = new LinearLayout(this);
+        p.setOrientation(LinearLayout.VERTICAL);
+        p.setGravity(Gravity.CENTER);
+        root.addView(p, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        return p;
+    }
+
+    private void buildExit() {
+        exitTitle = text(exit, "", 15, Color.rgb(150, 160, 176));
+        exitCode = text(exit, "", 30, Color.WHITE);
+        exitCode.setTypeface(android.graphics.Typeface.MONOSPACE);
+        LinearLayout row = null;
+        for (int i = 0; i < 10; i++) {
+            if (i % 3 == 0 || i == 9) {
+                row = new LinearLayout(this);
+                row.setGravity(Gravity.CENTER);
+                exit.addView(row);
+            }
+            final Button k = new Button(this);
+            k.setTextSize(22);
+            k.setTextColor(Color.rgb(230, 236, 245));
+            GradientDrawable bg = new GradientDrawable();
+            bg.setCornerRadius(dp(14));
+            bg.setColor(Color.rgb(24, 31, 42));
+            k.setBackground(bg);
+            k.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) { press(k.getText().charAt(0)); }
+            });
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(84), dp(54));
+            lp.setMargins(dp(4), dp(4), dp(4), dp(4));
+            row.addView(k, lp);
+            keys[i] = k;
+        }
+        button(exit, "Mejor me duermo", true, new View.OnClickListener() {
+            public void onClick(View v) { closeExit(); }
+        });
+    }
+
+    private void askExit() {
+        code = new ExitCode(Sleep.prefs(this).getBoolean("test", false) ? ExitCode.TEST_GROUPS : ExitCode.GROUPS);
+        main.setVisibility(View.GONE);
+        exit.setVisibility(View.VISIBLE);
+        idleSince = SystemClock.elapsedRealtime();
+        paintExit();
+    }
+
+    private void closeExit() {
+        code = null;
+        exit.setVisibility(View.GONE);
+        main.setVisibility(View.VISIBLE);
+        idleSince = SystemClock.elapsedRealtime();
+    }
+
+    private void press(char digit) {
+        if (code == null) return;
+        idleSince = SystemClock.elapsedRealtime();
+        if (code.key(digit)) {
+            Sleep.release(this);
+            update();
+        } else {
+            paintExit();
+        }
+    }
+
+    private void paintExit() {
+        exitTitle.setText((code.failed ? "Te equivocaste: perdiste un grupo.\n" : "")
+                + "Copia los números. Grupo " + (code.done + 1) + " de " + code.total);
+        exitCode.setText(code.code.substring(0, 4) + " " + code.code.substring(4)
+                + "\n" + (code.typed + "--------").substring(0, 4) + " " + (code.typed + "--------").substring(4, 8));
+        if (code.typed.length() == 0) {
+            int[] order = code.keys();
+            for (int i = 0; i < 10; i++) keys[i].setText(String.valueOf(order[i]));
+        }
+    }
+
+    /** Sale de la capa solo para llamar. */
     private void leave(Intent i) {
         try {
             Sleep.open(this, i);
@@ -252,6 +340,7 @@ public class SleepService extends AccessibilityService {
         if (overlay == null) return;
         try { ((WindowManager) getSystemService(WINDOW_SERVICE)).removeView(overlay); } catch (Throwable ignoredError) { }
         overlay = null;
+        code = null;                              // si se apaga la pantalla, la salida empieza de cero
     }
 
     private int dp(int v) { return Math.round(v * getResources().getDisplayMetrics().density); }

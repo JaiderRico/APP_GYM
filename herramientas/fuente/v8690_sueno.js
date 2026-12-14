@@ -22,7 +22,7 @@
         ?`<p>⏰ Tu próxima alarma: <b>${slHour(s.alarm)}</b></p>`
         :'<p class="v8690-warn">⚠️ <b>No tienes ninguna alarma puesta.</b> Ponla antes de dormir: esta app no te despierta.</p>';
       return `${top}${autoBody(s)}
-        <p class="small"><b>No se puede desbloquear antes de la hora.</b> Solo quedan libres las llamadas, la alarma cuando suene y la pantalla de bloqueo.</p>
+        <p class="small">Quedan libres las llamadas, la alarma cuando suene y la pantalla de bloqueo. <b>Salir antes es aburrido a propósito:</b> copiar 20 grupos de 8 números (en la prueba, 2).</p>
         <button type="button" class="secondary" data-sl="clock">⏰ Poner o revisar la alarma</button>
         <button type="button" class="secondary" data-sl="test">Probar 2 minutos</button>
         <button type="button" class="secondary" data-sl="start">😴 Bloquear ya (hasta las ${slHour(s.until)}${byAlarm?'':', 8 horas'})</button>`;
@@ -65,7 +65,7 @@
       if(a==='open')sleepOpen();
       else if(a==='close')$('#v8690').classList.add('hidden');
       else if(a==='start'||a==='test'){
-        if(a==='start'&&!confirm('No vas a poder desbloquearlo antes de la hora. ¿Bloquear ya?'))return;
+        if(a==='start'&&!confirm('Para salir antes tendrás que copiar 160 números. ¿Bloquear ya?'))return;
         if(sleepCmd(a))$('#v8690').classList.add('hidden');
         else{toast('No se pudo bloquear. Revisa el permiso.');sleepPaint()}
       }else if(a.startsWith('auto:')||a==='home'){if(!sleepCmd(a))toast('No se pudo. Revisa los permisos.');sleepPaint()}

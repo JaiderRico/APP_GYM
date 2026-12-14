@@ -86,6 +86,12 @@ public final class Sleep {
 
     static void clear(Context c) { prefs(c).edit().clear().commit(); }
 
+    /** Salida hecha a mano: libre toda esta noche (el automático no vuelve a bloquear hasta pasada esa hora). */
+    static void release(Context c) {
+        if (!prefs(c).getBoolean("test", false)) config(c).edit().putLong("skip", prefs(c).getLong("until", 0)).commit();
+        clear(c);
+    }
+
     // ---------- Bloqueo automático y casa ----------
     static SharedPreferences config(Context c) { return c.getSharedPreferences("mp_sleep_cfg", Context.MODE_PRIVATE); }
 
@@ -103,6 +109,7 @@ public final class Sleep {
     }
 
     static boolean inWindow(Context c, long now) {
+        if (now <= config(c).getLong("skip", 0)) return false;
         long alarm = nextAlarm(c);
         Calendar k = Calendar.getInstance();
         k.setTimeInMillis(alarm);
