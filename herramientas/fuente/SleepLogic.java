@@ -25,6 +25,18 @@ final class SleepLogic {
         return until > 0 && now < until && now >= start - 5 * 60000L && until - start <= MAX;
     }
 
+    static final long MIN_AHEAD = HOUR;       // no se activa solo si la alarma está a menos de 1 h (posponer)
+
+    /** ¿Toca bloquear solo? Alarma para despertarse (3 a 10 a. m.) y ya se entró en sus 8 horas. */
+    static boolean autoWindow(long now, long alarm, int alarmHour) {
+        return alarm > 0 && alarmHour >= 3 && alarmHour < 10 && now >= alarm - MAX && alarm - now >= MIN_AHEAD;
+    }
+
+    /** Metros: en la casa (con el margen del GPS) y claramente fuera. */
+    static boolean atHome(float distance, float accuracy) { return accuracy <= 300 && distance <= 150 + accuracy; }
+
+    static boolean away(float distance, float accuracy) { return accuracy <= 300 && distance - accuracy > 400; }
+
     /** La capa solo tapa con el teléfono desbloqueado, sin llamada y fuera de reloj/teléfono. */
     static boolean cover(boolean active, boolean screenOn, boolean keyguard, boolean inCall, boolean allowedApp) {
         return active && screenOn && !keyguard && !inCall && !allowedApp;

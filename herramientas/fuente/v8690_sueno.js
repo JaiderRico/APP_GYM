@@ -1,4 +1,4 @@
-  // ===== 8.6.90 · Modo sueño =====
+  // ===== 8.6.90 · Modo sueño (8.6.92: automático y solo en casa) =====
   // Solo app de Jaider. Va justo antes de `initV7();`, después de v8689. Necesita Sleep.java y SleepService.java (classes8.dex).
   if(typeof V88_APP!=='undefined'&&V88_APP==='j'){
     const sleepInfo=()=>{try{const t=window.NativeStore?.loadPhoto?.('__sleep__');return t?JSON.parse(t):null}catch{return null}};
@@ -21,11 +21,34 @@
       const top=s.alarm>now
         ?`<p>⏰ Tu próxima alarma: <b>${slHour(s.alarm)}</b></p>`
         :'<p class="v8690-warn">⚠️ <b>No tienes ninguna alarma puesta.</b> Ponla antes de dormir: esta app no te despierta.</p>';
-      return `${top}<p>Se bloquea ahora y se libera a las <b>${slHour(s.until)}</b> (${byAlarm?'1 minuto antes de tu alarma':'8 horas'}, en ${slDur(s.until-now)}).</p>
-        <p class="small"><b>No se puede desbloquear antes de esa hora.</b> Solo quedan libres las llamadas, la alarma cuando suene y la pantalla de bloqueo.</p>
-        <button type="button" class="primary" data-sl="start">😴 Empezar a dormir</button>
+      return `${top}${autoBody(s)}
+        <p class="small"><b>No se puede desbloquear antes de la hora.</b> Solo quedan libres las llamadas, la alarma cuando suene y la pantalla de bloqueo.</p>
         <button type="button" class="secondary" data-sl="clock">⏰ Poner o revisar la alarma</button>
-        <button type="button" class="secondary" data-sl="test">Probar 2 minutos</button>`;
+        <button type="button" class="secondary" data-sl="test">Probar 2 minutos</button>
+        <button type="button" class="secondary" data-sl="start">😴 Bloquear ya (hasta las ${slHour(s.until)}${byAlarm?'':', 8 horas'})</button>`;
+    }
+    const slWake=a=>{const h=new Date(a).getHours();return a>0&&h>=3&&h<10};
+    function autoBody(s){
+      if(s.auto){
+        const bed=slWake(s.alarm)?`<p>Se bloquea solo a las <b>${slHour(s.alarm-288e5)}</b> si estás en la casa.</p>`
+          :'<p class="small">Cuando tengas una alarma entre las 3 y las 10 a. m., se bloquea solo 8 horas antes.</p>';
+        const last={fuera:'La última vez estabas fuera de la casa: no bloqueó.',sinubicacion:'⚠️ La última vez no pude saber dónde estabas: no bloqueó. Revisa que la ubicación esté encendida.'}[s.last]||'';
+        return `<p>✅ <b>Bloqueo automático activado</b></p>${bed}${last?`<p class="small">${last}</p>`:''}
+          <button type="button" class="secondary" data-sl="auto:0">Desactivar el automático</button>
+          <button type="button" class="secondary" data-sl="home">📍 Cambiar mi casa (estando en ella)</button>`;
+      }
+      const msg={buscando:'Buscando tu ubicación…',ok:'✅ Casa guardada.',mal:'No pude ubicarte bien. Acércate a una ventana y vuelve a tocar.'}[s.homeMsg]||'';
+      let step;
+      if(!s.perm)step=`<p>Paso 1 de 3: permite la ubicación.</p><button type="button" class="primary" data-sl="perm">Permitir ubicación</button>`;
+      else if(!s.bg)step=`<p>Paso 2 de 3: toca «Info de la app» → Permisos → Ubicación → <b>Permitir todo el tiempo</b>.</p><button type="button" class="primary" data-sl="appinfo">Info de la app</button>`;
+      else if(!s.home)step=`<p>Paso 3 de 3: estando <b>en tu casa</b>, guárdala.</p><button type="button" class="primary" data-sl="home">📍 Esta es mi casa</button>`;
+      else{
+        const already=slWake(s.alarm)&&Date.now()>=s.alarm-288e5&&s.alarm-Date.now()>=36e5;
+        step=`${already?`<p class="v8690-warn">Ojo: ya estás dentro de las 8 horas. Si la activas en casa, <b>se bloquea de una</b> hasta las ${slHour(s.alarm-60000)}</p>`:''}
+          <button type="button" class="primary" data-sl="auto:1">Activar bloqueo automático</button>
+          <button type="button" class="secondary" data-sl="home">📍 Cambiar mi casa</button>`;
+      }
+      return `<p>Bloqueo automático: 8 horas antes de tu alarma, solo si estás en la casa.</p>${step}${msg?`<p class="small">${msg}</p>`:''}`;
     }
     let slSeen='';
     function sleepPaint(){const b=$('#v8690Body');if(!b)return;const h=sleepBody();if(h!==slSeen){slSeen=h;b.innerHTML=h}}
@@ -34,7 +57,7 @@
     function sleepCard(){
       if($('#v8690Card'))return;
       const after=$('#home #hmEntry')||$('#home .hero');if(!after)return;
-      after.insertAdjacentHTML('afterend','<div class="card v8690-card" id="v8690Card"><div><b>😴 Modo sueño</b><div class="small">Bloquea el teléfono hasta tu alarma u 8 horas.</div></div><button type="button" class="primary" data-sl="open">Me voy a dormir</button></div>');
+      after.insertAdjacentHTML('afterend','<div class="card v8690-card" id="v8690Card"><div><b>😴 Modo sueño</b><div class="small">Bloquea el teléfono 8 horas antes de tu alarma, si estás en casa.</div></div><button type="button" class="primary" data-sl="open">Abrir</button></div>');
     }
     document.addEventListener('click',e=>{
       const b=e.target.closest?.('[data-sl]');if(!b)return;e.preventDefault();
@@ -42,9 +65,11 @@
       if(a==='open')sleepOpen();
       else if(a==='close')$('#v8690').classList.add('hidden');
       else if(a==='start'||a==='test'){
+        if(a==='start'&&!confirm('No vas a poder desbloquearlo antes de la hora. ¿Bloquear ya?'))return;
         if(sleepCmd(a))$('#v8690').classList.add('hidden');
         else{toast('No se pudo bloquear. Revisa el permiso.');sleepPaint()}
-      }else if(!sleepCmd(a))toast('No pude abrirlo. Búscalo en los ajustes del teléfono.');
+      }else if(a.startsWith('auto:')||a==='home'){if(!sleepCmd(a))toast('No se pudo. Revisa los permisos.');sleepPaint()}
+      else if(!sleepCmd(a))toast('No pude abrirlo. Búscalo en los ajustes del teléfono.');
     });
     // Al volver de Accesibilidad o del reloj, la ventana se actualiza sola.
     setInterval(()=>{const m=$('#v8690');if(m&&!m.classList.contains('hidden')&&!document.hidden)sleepPaint()},1500);

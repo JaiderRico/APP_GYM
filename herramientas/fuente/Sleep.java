@@ -1,31 +1,55 @@
 package com.jaider.gimnasio;
 
+import android.Manifest;
+import android.app.Activity;
 import android.app.AlarmManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.location.Location;
+import android.location.LocationListener;
+import android.location.LocationManager;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.AlarmClock;
 import android.provider.Settings;
 import android.telecom.TelecomManager;
 
+import java.util.Calendar;
 import java.util.HashSet;
 import java.util.Set;
 
 /**
  * Modo sueño (8.6.90). La página llega por NativeStore:
- *  savePhoto("__sleep__", "start" | "test" | "settings" | "clock" | "appinfo")
- *  loadPhoto("__sleep__") → {"ready":bool,"enabled":bool,"alarm":ms,"until":ms,"active":ms}
+ *  savePhoto("__sleep__", "start" | "test" | "settings" | "clock" | "appinfo" | "perm" | "home" | "auto:1" | "auto:0")
+ *  loadPhoto("__sleep__") → {"ready","enabled","alarm","until","active","perm","bg","home","auto","homeMsg","last"}
+ *  Con "auto" (8.6.92) se bloquea solo 8 h antes de la alarma, únicamente si el teléfono está en la casa.
  */
 public final class Sleep {
     private Sleep() { }
+
+    static volatile String homeMsg = "", last = "";
+
+    interface Found { void on(Location l); }
 
     public static boolean handles(String key) { return "__sleep__".equals(key); }
 
     public static boolean save(Context c, String what) {
         try {
-            if ("start".equals(what) || "test".equals(what)) return start(c, "test".equals(what));
+            if ("start".equals(what) || "test".equals(what)) return start(c, "test".equals(what), false);
+            if ("perm".equals(what)) return askLocation(c);
+            if ("home".equals(what)) return saveHome(c);
+            if ("auto:0".equals(what)) return config(c).edit().putBoolean("auto", false).commit();
+            if ("auto:1".equals(what)) {
+                if (SleepService.instance == null || !hasHome(c) || !fine(c) || !background(c)) return false;
+                config(c).edit().putBoolean("auto", true).commit();
+                SleepService.instance.begin();
+                return true;
+            }
             if ("settings".equals(what)) return open(c, new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
             if ("appinfo".equals(what)) return open(c, new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                     android.net.Uri.parse("package:" + c.getPackageName())));
@@ -42,23 +66,124 @@ public final class Sleep {
             long active = SleepLogic.active(now, p.getLong("start", 0), until) ? until : 0;
             return "{\"ready\":" + (SleepService.instance != null) + ",\"enabled\":" + enabled(c)
                     + ",\"alarm\":" + alarm + ",\"until\":" + SleepLogic.until(now, alarm)
-                    + ",\"active\":" + active + "}";
+                    + ",\"active\":" + active + ",\"perm\":" + fine(c) + ",\"bg\":" + background(c)
+                    + ",\"home\":" + hasHome(c) + ",\"auto\":" + auto(c)
+                    + ",\"homeMsg\":\"" + homeMsg + "\",\"last\":\"" + last + "\"}";
         } catch (Throwable e) { return ""; }
     }
 
     static SharedPreferences prefs(Context c) { return c.getSharedPreferences("mp_sleep", Context.MODE_PRIVATE); }
 
-    static boolean start(Context c, boolean test) {
+    static boolean start(Context c, boolean test, boolean auto) {
         SleepService s = SleepService.instance;
         if (s == null) return false;           // sin permiso no se guarda nada
         long now = System.currentTimeMillis(), alarm = nextAlarm(c);
         long until = test ? SleepLogic.cap(now + SleepLogic.TEST, alarm, now) : SleepLogic.until(now, alarm);
-        prefs(c).edit().putLong("start", now).putLong("until", until).putBoolean("test", test).commit();
+        prefs(c).edit().putLong("start", now).putLong("until", until).putBoolean("test", test).putBoolean("auto", auto).commit();
         s.begin();
         return true;
     }
 
     static void clear(Context c) { prefs(c).edit().clear().commit(); }
+
+    // ---------- Bloqueo automático y casa ----------
+    static SharedPreferences config(Context c) { return c.getSharedPreferences("mp_sleep_cfg", Context.MODE_PRIVATE); }
+
+    static boolean auto(Context c) { return config(c).getBoolean("auto", false); }
+
+    static boolean hasHome(Context c) { return config(c).contains("lat"); }
+
+    static boolean fine(Context c) {
+        return c.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    static boolean background(Context c) {
+        return android.os.Build.VERSION.SDK_INT < 29
+                || c.checkSelfPermission("android.permission.ACCESS_BACKGROUND_LOCATION") == PackageManager.PERMISSION_GRANTED;
+    }
+
+    static boolean inWindow(Context c, long now) {
+        long alarm = nextAlarm(c);
+        Calendar k = Calendar.getInstance();
+        k.setTimeInMillis(alarm);
+        return SleepLogic.autoWindow(now, alarm, k.get(Calendar.HOUR_OF_DAY));
+    }
+
+    static boolean askLocation(Context c) {
+        if (!(c instanceof Activity)) return false;
+        final Activity a = (Activity) c;
+        a.runOnUiThread(new Runnable() {
+            public void run() {
+                a.requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION,
+                        Manifest.permission.ACCESS_COARSE_LOCATION}, 7790);
+            }
+        });
+        return true;
+    }
+
+    static boolean saveHome(final Context c) {
+        if (!fine(c)) return false;
+        homeMsg = "buscando";
+        locate(c, new Found() {
+            public void on(Location l) {
+                if (l == null || l.getAccuracy() > 100) { homeMsg = "mal"; return; }
+                config(c).edit().putString("lat", String.valueOf(l.getLatitude()))
+                        .putString("lon", String.valueOf(l.getLongitude())).commit();
+                homeMsg = "ok";
+            }
+        });
+        return true;
+    }
+
+    /** Metros hasta la casa. */
+    static float distance(Context c, Location l) {
+        float[] d = new float[1];
+        Location.distanceBetween(Double.parseDouble(config(c).getString("lat", "0")),
+                Double.parseDouble(config(c).getString("lon", "0")), l.getLatitude(), l.getLongitude(), d);
+        return d[0];
+    }
+
+    /** Ubicación actual (una guardada de hace menos de 2 min, o la primera que llegue en 30 s). null = no se supo. */
+    static void locate(Context c, final Found found) {
+        try {
+            final LocationManager lm = (LocationManager) c.getSystemService(Context.LOCATION_SERVICE);
+            Location best = null;
+            for (String p : lm.getProviders(true)) {
+                Location l = lm.getLastKnownLocation(p);
+                if (l == null || System.currentTimeMillis() - l.getTime() > 2 * 60000L) continue;
+                if (best == null || l.getAccuracy() < best.getAccuracy()) best = l;
+            }
+            if (best != null && best.getAccuracy() <= 100) { found.on(best); return; }
+            final Handler h = new Handler(Looper.getMainLooper());
+            final boolean[] done = {false};
+            final LocationListener listener = new LocationListener() {
+                public void onLocationChanged(Location l) {
+                    if (done[0] || l.getAccuracy() > 300) return;
+                    done[0] = true;
+                    lm.removeUpdates(this);
+                    found.on(l);
+                }
+                public void onStatusChanged(String p, int s, Bundle b) { }
+                public void onProviderEnabled(String p) { }
+                public void onProviderDisabled(String p) { }
+            };
+            boolean asked = false;
+            for (String p : lm.getProviders(true)) {
+                if ("passive".equals(p)) continue;
+                lm.requestLocationUpdates(p, 0L, 0f, listener, Looper.getMainLooper());
+                asked = true;
+            }
+            if (!asked) { found.on(null); return; }
+            h.postDelayed(new Runnable() {
+                public void run() {
+                    if (done[0]) return;
+                    done[0] = true;
+                    lm.removeUpdates(listener);
+                    found.on(null);
+                }
+            }, 30000L);
+        } catch (Throwable e) { found.on(null); }
+    }
 
     /** La próxima alarma del reloj (las de esta app, como la del descanso, no cuentan). 0 = ninguna. */
     static long nextAlarm(Context c) {

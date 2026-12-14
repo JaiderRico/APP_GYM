@@ -624,6 +624,11 @@ en GitHub Pages, **https://jaiderrico.github.io/APP_GYM/**, que se instala desde
   salida de emergencia ni botón del reloj en la capa: solo «Llamar».
   Las clases van en `classes8.dex`: `javac --release 8 -cp android.jar` + `dalvik-exchange --dex --min-sdk-version=26`.
   La prueba de `SleepLogic` es en Java puro (sin Android).
+  8.6.92: **automático** (prefs `mp_sleep_cfg {auto,lat,lon}`): 8 h antes de una alarma de 3–10 a. m. (con ≥ 1 h de margen, para
+  que posponer no rebloquee) se bloquea solo si el teléfono está en la casa (≤ 150 m); si sale (> 400 m) se libera; sin
+  ubicación no bloquea. Se revisa con la pantalla encendida (no usa alarmas). Permisos de ubicación (incluida en segundo plano).
+  Comandos nuevos: `perm`, `home`, `auto:1|0`. Ojo: `savePhoto` llega en el hilo de la página; lo que toque vistas va con
+  `handler.post` (error de 8.6.90–8.6.91).
 
 ## Pasos
 1. `python3 herramientas/mp.py extraer` → deja la última versión en `trabajo/ella` y `trabajo/jaider`.

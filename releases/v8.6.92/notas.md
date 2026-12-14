@@ -1,0 +1,3 @@
+- 🏠 Modo sueño automático: 8 horas antes de tu alarma se bloquea solo, únicamente si estás en la casa.
+- Actívalo en Inicio → Modo sueño: permiso de ubicación «todo el tiempo» y «Esta es mi casa».
+- 🛠 Corregido un error del bloqueo: la pantalla podía quedarse pegada o quitarse sola (8.6.90 y 8.6.91).

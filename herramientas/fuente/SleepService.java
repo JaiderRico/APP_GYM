@@ -9,6 +9,7 @@ import android.content.IntentFilter;
 import android.graphics.Color;
 import android.graphics.PixelFormat;
 import android.graphics.drawable.GradientDrawable;
+import android.location.Location;
 import android.media.AudioManager;
 import android.net.Uri;
 import android.os.Handler;
@@ -46,7 +47,8 @@ public class SleepService extends AccessibilityService {
     private Set<String> allowed = new HashSet<String>();
     private Set<String> ignored = new HashSet<String>();
     private boolean allowedApp;
-    private long graceUntil, idleSince;
+    private long graceUntil, idleSince, checkedAt;
+    private boolean checking;
     private View overlay;
     private TextView clock, info;
     private BroadcastReceiver receiver;
@@ -87,10 +89,18 @@ public class SleepService extends AccessibilityService {
 
     public void onInterrupt() { }
 
+    /** Se llama desde el hilo de la página: todo lo de la capa debe correr en el hilo principal. */
     void begin() {
+        handler.post(new Runnable() {
+            public void run() { restart(); }
+        });
+    }
+
+    private void restart() {
         lists();
         allowedApp = false;
         graceUntil = 0;
+        checkedAt = 0;
         idleSince = SystemClock.elapsedRealtime();
         update();
     }
@@ -114,7 +124,7 @@ public class SleepService extends AccessibilityService {
         boolean ok = allowed.contains(p);
         if (!ok && SystemClock.elapsedRealtime() < graceUntil) return;
         allowedApp = ok;
-        if (Sleep.prefs(this).getLong("until", 0) > 0) update();
+        if (Sleep.prefs(this).getLong("until", 0) > 0 || Sleep.auto(this)) update();
     }
 
     /** Se llama cada segundo con la pantalla encendida y en cada cambio. */
@@ -123,10 +133,10 @@ public class SleepService extends AccessibilityService {
         try {
             long now = System.currentTimeMillis();
             long start = Sleep.prefs(this).getLong("start", 0), until = Sleep.prefs(this).getLong("until", 0);
-            if (until == 0) { hide(); return; }
+            if (until == 0) { hide(); watch(now); return; }
             long capped = SleepLogic.cap(until, Sleep.nextAlarm(this), now);
             if (capped != until) { until = capped; Sleep.prefs(this).edit().putLong("until", until).commit(); }
-            if (!SleepLogic.active(now, start, until)) { Sleep.clear(this); hide(); return; }
+            if (!SleepLogic.active(now, start, until)) { Sleep.clear(this); hide(); watch(now); return; }
             boolean screen = ((PowerManager) getSystemService(POWER_SERVICE)).isInteractive();
             boolean keyguard = ((KeyguardManager) getSystemService(KEYGUARD_SERVICE)).isKeyguardLocked();
             int mode = ((AudioManager) getSystemService(AUDIO_SERVICE)).getMode();
@@ -138,10 +148,52 @@ public class SleepService extends AccessibilityService {
             } else {
                 hide();
             }
+            if (screen && Sleep.prefs(this).getBoolean("auto", false)) leaving();
             if (screen) handler.postDelayed(tick, 1000);
         } catch (Throwable ignoredError) {
             hide();                                    // ante cualquier error, el teléfono queda libre
         }
+    }
+
+    private boolean screenOn() { return ((PowerManager) getSystemService(POWER_SERVICE)).isInteractive(); }
+
+    /** Sin bloqueo activo: con la pantalla encendida revisa cada 30 s si ya toca y si está en la casa. */
+    private void watch(long now) {
+        if (!Sleep.auto(this) || !screenOn()) return;
+        handler.postDelayed(tick, 30000);
+        long t = SystemClock.elapsedRealtime();
+        if (checking || (checkedAt != 0 && t - checkedAt < 60000) || !Sleep.inWindow(this, now)) return;
+        checking = true;
+        checkedAt = t;
+        Sleep.locate(this, new Sleep.Found() {
+            public void on(Location l) {
+                checking = false;
+                if (instance == null || !Sleep.auto(SleepService.this) || !Sleep.inWindow(SleepService.this, System.currentTimeMillis())) return;
+                if (l == null) { Sleep.last = "sinubicacion"; return; }
+                boolean home = SleepLogic.atHome(Sleep.distance(SleepService.this, l), l.getAccuracy());
+                Sleep.last = home ? "casa" : "fuera";
+                if (home) Sleep.start(SleepService.this, false, true);
+            }
+        });
+    }
+
+    /** Bloqueo automático activo: si de verdad salió de la casa (400 m o más), se libera. */
+    private void leaving() {
+        long t = SystemClock.elapsedRealtime();
+        if (checking || t - checkedAt < 5 * 60000L) return;
+        checking = true;
+        checkedAt = t;
+        Sleep.locate(this, new Sleep.Found() {
+            public void on(Location l) {
+                checking = false;
+                if (instance == null || l == null || !Sleep.prefs(SleepService.this).getBoolean("auto", false)) return;
+                if (SleepLogic.away(Sleep.distance(SleepService.this, l), l.getAccuracy())) {
+                    Sleep.clear(SleepService.this);
+                    Sleep.last = "fuera";
+                    update();
+                }
+            }
+        });
     }
 
     private void paint(long now, long until) {
