@@ -1,0 +1,3 @@
+- 😴 Modo sueño: en Inicio toca «Me voy a dormir» y el teléfono queda tapado hasta 1 minuto antes de tu alarma, u 8 horas. La alarma, las llamadas y el reloj siguen libres.
+- La primera vez pide el permiso de Accesibilidad (la app te guía). Si sale «Ajuste restringido»: Info de la app → ⋮ → Permitir ajustes restringidos.
+- Pruébalo primero de día con «Probar 2 minutos».

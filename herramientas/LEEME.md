@@ -614,6 +614,16 @@ en GitHub Pages, **https://jaiderrico.github.io/APP_GYM/**, que se instala desde
   a `v8685Row` (con respaldo al texto de antes si devuelve null), y la receta de «Por registrar» ya no va abierta: «👨‍🍳 ¿No sabes cómo
   hacerlo? Ver preparación». Los gramos guardados, las kcal y Pesar NO cambian (siguen en cocido); es solo cómo se muestran.
 
+- `fuente/v8690_sueno.js` + `fuente/Sleep.java`, `SleepService.java`, `SleepLogic.java` (8.6.90, **solo app de Jaider**; justo
+  antes de `initV7();`, después de v8689): **Modo sueño**. Tarjeta en Inicio → ventana `#v8690`. La página usa
+  `NativeStore.savePhoto('__sleep__','start'|'test'|'settings'|'appinfo'|'clock')` y `loadPhoto('__sleep__')` (JSON). Los ganchos
+  están al inicio de `Extra.savePhoto/loadPhoto` (smali de classes4). `SleepService` es un servicio de accesibilidad
+  (manifiesto, `res/xml/sleep_service.xml`, string `sleep_desc`, `<queries>`) que pone una capa hasta 1 min antes de la próxima
+  alarma del reloj o 8 h (prefs `mp_sleep`). **Reglas que no se rompen:** nunca tapa la pantalla de bloqueo, llamadas, reloj ni
+  teléfono; el final solo se adelanta, nunca se atrasa; ante cualquier error queda libre; siempre hay salida de emergencia.
+  Las clases van en `classes8.dex`: `javac --release 8 -cp android.jar` + `dalvik-exchange --dex --min-sdk-version=26`.
+  La prueba de `SleepLogic` es en Java puro (sin Android).
+
 ## Pasos
 1. `python3 herramientas/mp.py extraer` → deja la última versión en `trabajo/ella` y `trabajo/jaider`.
 2. Edita `trabajo/<app>/assets/index.html`. Comprueba la sintaxis de los `<script>` con `node --check`.
