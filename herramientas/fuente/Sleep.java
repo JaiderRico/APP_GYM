@@ -50,6 +50,7 @@ public final class Sleep {
             if ("post:5".equals(what)) return postpone(c, 5);
             if ("post:10".equals(what)) return postpone(c, 10);
             if (what.matches("lead:(0|5|10)")) return config(c).edit().putInt("lead", Integer.parseInt(what.substring(5))).commit();
+            if (what.matches("hours:(6|7|8|9|10)")) return config(c).edit().putInt("hours", Integer.parseInt(what.substring(6))).commit();
             if ("perm".equals(what)) return askLocation(c);
             if ("home".equals(what)) return saveHome(c);
             if ("auto:0".equals(what)) return config(c).edit().putBoolean("auto", false).commit();
@@ -74,10 +75,10 @@ public final class Sleep {
             long until = p.getLong("until", 0);
             long active = SleepLogic.active(now, p.getLong("start", 0), until) ? until : 0;
             return "{\"ready\":" + (SleepService.instance != null) + ",\"enabled\":" + enabled(c)
-                    + ",\"alarm\":" + alarm + ",\"until\":" + SleepLogic.until(now, alarm)
+                    + ",\"alarm\":" + alarm + ",\"until\":" + SleepLogic.until(now, alarm, span(c)) + ",\"hours\":" + hours(c)
                     + ",\"active\":" + active + ",\"perm\":" + fine(c) + ",\"bg\":" + background(c)
                     + ",\"home\":" + hasHome(c) + ",\"auto\":" + auto(c)
-                    + ",\"start\":" + SleepLogic.autoStart(alarm, postUntil(c, alarm)) + ",\"postUsed\":" + postUsed(c, alarm)
+                    + ",\"start\":" + SleepLogic.autoStart(alarm, postUntil(c, alarm), span(c)) + ",\"postUsed\":" + postUsed(c, alarm)
                     + ",\"postMax\":" + SleepLogic.POST_MAX + ",\"canPost\":" + canPost(c, now, alarm, 5)
                     + ",\"locked\":" + (active > 0) + ",\"lead\":" + lead(c)
                     + ",\"homeMsg\":\"" + homeMsg + "\",\"last\":\"" + last + "\"}";
@@ -90,7 +91,7 @@ public final class Sleep {
         SleepService s = SleepService.instance;
         if (s == null) return false;           // sin permiso no se guarda nada
         long now = System.currentTimeMillis(), alarm = nextAlarm(c);
-        long until = test ? SleepLogic.cap(now + SleepLogic.TEST, alarm, now) : SleepLogic.until(now, alarm);
+        long until = test ? SleepLogic.cap(now + SleepLogic.TEST, alarm, now) : SleepLogic.until(now, alarm, span(c));
         prefs(c).edit().putLong("start", now).putLong("until", until).putBoolean("test", test).putBoolean("auto", auto).commit();
         if (auto) unwarn(c);
         s.begin();
@@ -124,8 +125,13 @@ public final class Sleep {
     static boolean inWindow(Context c, long now) {
         if (now <= config(c).getLong("skip", 0)) return false;
         long alarm = nextAlarm(c);
-        return SleepLogic.autoWindow(now, alarm, hourOf(alarm), postUntil(c, alarm));
+        return SleepLogic.autoWindow(now, alarm, hourOf(alarm), postUntil(c, alarm), span(c));
     }
+
+    /** 8.6.96: horas de bloqueo elegidas (6 a 10; por defecto 8). */
+    static int hours(Context c) { return Math.max(6, Math.min(10, config(c).getInt("hours", 8))); }
+
+    static long span(Context c) { return SleepLogic.span(hours(c)); }
 
     static int hourOf(long ms) {
         Calendar k = Calendar.getInstance();
@@ -159,13 +165,13 @@ public final class Sleep {
         if (SleepLogic.active(now, p.getLong("start", 0), until))
             return p.getBoolean("auto", false) && !p.getBoolean("test", false)
                     && now - p.getLong("start", 0) <= SleepLogic.POST_AFTER_START;
-        return auto(c) && alarm > now && now < SleepLogic.autoStart(alarm, postUntil(c, alarm)) + SleepLogic.POST_AFTER_START;
+        return auto(c) && alarm > now && now < SleepLogic.autoStart(alarm, postUntil(c, alarm), span(c)) + SleepLogic.POST_AFTER_START;
     }
 
     static boolean postpone(Context c, int min) {
         long now = System.currentTimeMillis(), alarm = nextAlarm(c), add = min * 60000L;
         if (!canPost(c, now, alarm, min)) return false;
-        long until = SleepLogic.postpone(now, alarm, postUntil(c, alarm), add);
+        long until = SleepLogic.postpone(now, alarm, postUntil(c, alarm), add, span(c));
         config(c).edit().putLong("postFor", alarm).putLong("postUntil", until)
                 .putLong("postUsed", postUsed(c, alarm) + add).putLong("warned", until).commit();
         SharedPreferences p = prefs(c);

@@ -25,17 +25,17 @@
         <p class="small">Quedan libres Spotify, las llamadas, la alarma cuando suene y la pantalla de bloqueo. <b>Salir antes es aburrido a propósito:</b> copiar 20 grupos de 8 números (en la prueba, 2).</p>
         <button type="button" class="secondary" data-sl="clock">⏰ Poner o revisar la alarma</button>
         <button type="button" class="secondary" data-sl="test">Probar 2 minutos</button>
-        <button type="button" class="secondary" data-sl="start">😴 Bloquear ya (hasta las ${slHour(s.until)}${byAlarm?'':', 8 horas'})</button>`;
+        <button type="button" class="secondary" data-sl="start">😴 Bloquear ya (hasta las ${slHour(s.until)}${byAlarm?'':`, ${slH(s)} horas`})</button>`;
     }
     const slWake=a=>{const h=new Date(a).getHours();return a>0&&h>=3&&h<10};
     function autoBody(s){
       if(s.auto){
-        const start=s.start||s.alarm-288e5;
+        const start=s.start||s.alarm-slH(s)*36e5;
         const bed=slWake(s.alarm)?`<p>Se bloquea solo a las <b>${slHour(start)}</b> si estás en la casa.</p>${postBody(s)}`
-          :'<p class="small">Cuando tengas una alarma entre las 3 y las 10 a. m., se bloquea solo 8 horas antes.</p>';
+          :`<p class="small">Cuando tengas una alarma entre las 3 y las 10 a. m., se bloquea solo ${slH(s)} horas antes.</p>`;
         const last={fuera:'La última vez estabas fuera de la casa: no bloqueó.',sinubicacion:'⚠️ La última vez no pude saber dónde estabas: no bloqueó. Revisa que la ubicación esté encendida.'}[s.last]||'';
         return `<p>✅ <b>Bloqueo automático activado</b></p>${bed}${last?`<p class="small">${last}</p>`:''}
-          ${leadBody(s)}
+          ${hoursBody(s)}${leadBody(s)}
           <button type="button" class="secondary" data-sl="auto:0">Desactivar el automático</button>
           <button type="button" class="secondary" data-sl="home">📍 Cambiar mi casa (estando en ella)</button>`;
       }
@@ -45,12 +45,12 @@
       else if(!s.bg)step=`<p>Paso 2 de 3: toca «Info de la app» → Permisos → Ubicación → <b>Permitir todo el tiempo</b>.</p><button type="button" class="primary" data-sl="appinfo">Info de la app</button>`;
       else if(!s.home)step=`<p>Paso 3 de 3: estando <b>en tu casa</b>, guárdala.</p><button type="button" class="primary" data-sl="home">📍 Esta es mi casa</button>`;
       else{
-        const already=slWake(s.alarm)&&Date.now()>=s.alarm-288e5&&s.alarm-Date.now()>=36e5;
-        step=`${already?`<p class="v8690-warn">Ojo: ya estás dentro de las 8 horas. Si la activas en casa, <b>se bloquea de una</b> hasta las ${slHour(s.alarm-60000)}</p>`:''}
+        const already=slWake(s.alarm)&&Date.now()>=s.alarm-slH(s)*36e5&&s.alarm-Date.now()>=36e5;
+        step=`${already?`<p class="v8690-warn">Ojo: ya estás dentro de las ${slH(s)} horas. Si la activas en casa, <b>se bloquea de una</b> hasta las ${slHour(s.alarm-60000)}</p>`:''}
           <button type="button" class="primary" data-sl="auto:1">Activar bloqueo automático</button>
           <button type="button" class="secondary" data-sl="home">📍 Cambiar mi casa</button>`;
       }
-      return `<p>Bloqueo automático: 8 horas antes de tu alarma, solo si estás en la casa.</p>${step}${msg?`<p class="small">${msg}</p>`:''}`;
+      return `<p>Bloqueo automático: ${slH(s)} horas antes de tu alarma, solo si estás en la casa.</p>${hoursBody(s)}${step}${msg?`<p class="small">${msg}</p>`:''}`;
     }
     // 8.6.95: posponer hasta 10 min por noche y aviso N min antes (lo cuenta Sleep.java).
     function postBody(s){
@@ -59,6 +59,13 @@
       const info=used?`<p class="small">⏱ Pospuesto ${used} de 10 min esta noche.</p>`:'';
       if(!s.canPost)return info;
       return `${info}<div class="v8690-row"><button type="button" class="secondary" data-sl="post:5">⏱ Posponer 5 min</button>${left>=10?'<button type="button" class="secondary" data-sl="post:10">⏱ Posponer 10 min</button>':''}</div>`;
+    }
+    // 8.6.96: cuántas horas bloquea (6 a 10; recomendado 8).
+    const slH=s=>s.hours||8;
+    function hoursBody(s){
+      if(s.hours==null)return '';
+      const b=n=>`<button type="button" class="${s.hours===n?'primary':'secondary'}" data-sl="hours:${n}">${n} h</button>`;
+      return `<p class="small" style="margin-bottom:0">Horas de bloqueo (recomendado 8: dormir toma un rato):</p><div class="v8690-row">${[6,7,8,9,10].map(b).join('')}</div>`;
     }
     function leadBody(s){
       if(s.lead==null)return '';
@@ -72,7 +79,7 @@
     function sleepCard(){
       if($('#v8690Card'))return;
       const after=$('#home #hmEntry')||$('#home .hero');if(!after)return;
-      after.insertAdjacentHTML('afterend','<div class="card v8690-card" id="v8690Card"><div><b>😴 Modo sueño</b><div class="small">Bloquea el teléfono 8 horas antes de tu alarma, si estás en casa.</div></div><button type="button" class="primary" data-sl="open">Abrir</button></div>');
+      after.insertAdjacentHTML('afterend','<div class="card v8690-card" id="v8690Card"><div><b>😴 Modo sueño</b><div class="small">Bloquea el teléfono antes de tu alarma (6 a 10 horas), si estás en casa.</div></div><button type="button" class="primary" data-sl="open">Abrir</button></div>');
     }
     document.addEventListener('click',e=>{
       const b=e.target.closest?.('[data-sl]');if(!b)return;e.preventDefault();
@@ -85,6 +92,10 @@
         else{toast('No se pudo bloquear. Revisa el permiso.');sleepPaint()}
       }else if(a.startsWith('post:')){
         if(sleepCmd(a))toast('Listo: pospuesto '+a.slice(5)+' min.');else toast('Ya no puedes posponer más esta noche (máximo 10 min).');sleepPaint()
+      }else if(a.startsWith('hours:')){
+        const s=sleepInfo(),h=+a.slice(6);
+        if(s&&s.auto&&slWake(s.alarm)&&h>slH(s)&&Date.now()>=s.alarm-h*36e5&&!confirm(`Con ${h} horas ya estarías dentro del bloqueo: si estás en la casa se bloquea de una. ¿Cambiar?`))return;
+        sleepCmd(a);sleepPaint()
       }else if(a.startsWith('lead:')){sleepCmd(a);sleepPaint()}
       else if(a.startsWith('auto:')||a==='home'){if(!sleepCmd(a))toast('No se pudo. Revisa los permisos.');sleepPaint()}
       else if(!sleepCmd(a))toast('No pude abrirlo. Búscalo en los ajustes del teléfono.');

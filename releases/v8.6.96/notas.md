@@ -1,0 +1,1 @@
+- Modo sueño: eliges cuántas horas bloquea antes de la alarma (6 a 10; recomendado 8).

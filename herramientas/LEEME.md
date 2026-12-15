@@ -644,6 +644,10 @@ en GitHub Pages, **https://jaiderrico.github.io/APP_GYM/**, que se instala desde
   `load` agrega `start, postUsed, postMax, canPost, locked, lead`. En la página (v8690, fuente e index): `postBody`/`leadBody`.
   classes8.dex: `javac --release 8 -cp android-23/android.jar` de Sleep, SleepService, SleepLogic y ExitCode, luego
   `jar cf s.jar com` y `dalvik-exchange --dex --min-sdk-version=26 --output=classes8.dex s.jar` (con la carpeta da error de ruta).
+  8.6.96 (pedido de Jaider): **horas elegibles** 6–10 (por defecto 8), comando `hours:N`, pref `mp_sleep_cfg.hours`,
+  `Sleep.hours/span`. `SleepLogic.DEF` = 8 h; `MAX` pasó a 10 h (tope de seguridad de `active`). `until/autoStart/autoWindow/
+  postpone` tienen versión con `span` (las de antes usan `DEF`). Se usa en el manual («Bloquear ya»), el automático, el aviso y
+  el texto de la capa. `load` agrega `hours`. Página: `slH(s)` y `hoursBody` (si subir las horas lo mete ya en el bloqueo, pregunta).
 
 ## Pasos
 1. `python3 herramientas/mp.py extraer` → deja la última versión en `trabajo/ella` y `trabajo/jaider`.

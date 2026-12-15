@@ -203,7 +203,7 @@ public class SleepService extends AccessibilityService {
     private boolean warnSoon(long now, long t) {
         if (now <= Sleep.config(this).getLong("skip", 0)) return false;
         long alarm = Sleep.nextAlarm(this);
-        final long start = SleepLogic.autoStart(alarm, Sleep.postUntil(this, alarm));
+        final long start = SleepLogic.autoStart(alarm, Sleep.postUntil(this, alarm), Sleep.span(this));
         if (!SleepLogic.warnWindow(now, alarm, Sleep.hourOf(alarm), start, Sleep.lead(this) * 60000L)) return false;
         if (Sleep.config(this).getLong("warned", 0) == start) return true;
         checking = true;
@@ -244,7 +244,7 @@ public class SleepService extends AccessibilityService {
         long min = (until - now + 59999) / 60000;
         String why = Sleep.prefs(this).getBoolean("test", false) ? "Es una prueba"
                 : Math.abs(Sleep.nextAlarm(this) - SleepLogic.BEFORE_ALARM - until) < 2000 ? "Justo antes de tu alarma"
-                : "Cumples las 8 horas";
+                : "Cumples las " + Sleep.hours(this) + " horas";
         info.setText("Suelta el teléfono y duerme.\n\nSe desbloquea a las " + hour(until)
                 + "\nFaltan " + (min >= 60 ? (min / 60) + " h " : "") + (min % 60) + " min · " + why);
         long alarm = Sleep.nextAlarm(this);

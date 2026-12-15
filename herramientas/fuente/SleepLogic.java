@@ -5,13 +5,21 @@ final class SleepLogic {
     private SleepLogic() { }
 
     static final long HOUR = 3600000L;
-    static final long MAX = 8 * HOUR;          // nunca bloquea más de esto
+    static final long DEF = 8 * HOUR;          // horas por defecto
+    static final long MAX = 10 * HOUR;         // nunca bloquea más de esto (8.6.96: se eligen 6 a 10 h)
+
+    /** 8.6.96: horas elegidas, siempre entre 6 y 10. */
+    static long span(int hours) { return Math.max(6, Math.min(10, hours)) * HOUR; }
     static final long BEFORE_ALARM = 60000L;   // se desbloquea 1 min antes de la alarma
     static final long TEST = 2 * 60000L;
 
     /** Hasta cuándo se bloquea si empieza ahora. nextAlarm <= 0: no hay alarma. */
     static long until(long now, long nextAlarm) {
-        return cap(now + MAX, nextAlarm, now);
+        return until(now, nextAlarm, DEF);
+    }
+
+    static long until(long now, long nextAlarm, long span) {
+        return cap(now + Math.min(span, MAX), nextAlarm, now);
     }
 
     /** El final solo se puede adelantar (por una alarma), nunca atrasar. */
@@ -32,7 +40,11 @@ final class SleepLogic {
 
     /** Igual, respetando lo pospuesto (postUntil = libre hasta esa hora; 0 = nada). */
     static boolean autoWindow(long now, long alarm, int alarmHour, long postUntil) {
-        return alarm > 0 && alarmHour >= 3 && alarmHour < 10 && now >= autoStart(alarm, postUntil) && alarm - now >= MIN_AHEAD;
+        return autoWindow(now, alarm, alarmHour, postUntil, DEF);
+    }
+
+    static boolean autoWindow(long now, long alarm, int alarmHour, long postUntil, long span) {
+        return alarm > 0 && alarmHour >= 3 && alarmHour < 10 && now >= autoStart(alarm, postUntil, span) && alarm - now >= MIN_AHEAD;
     }
 
     // ---------- 8.6.95: posponer (máx. 10 min por noche) y aviso antes ----------
@@ -40,11 +52,15 @@ final class SleepLogic {
     static final long POST_AFTER_START = 15 * 60000L;  // ya bloqueado, solo se pospone en los primeros 15 min
 
     /** Hora de inicio del automático: 8 h antes de la alarma, o más tarde si se pospuso. */
-    static long autoStart(long alarm, long postUntil) { return Math.max(alarm - MAX, postUntil); }
+    static long autoStart(long alarm, long postUntil) { return autoStart(alarm, postUntil, DEF); }
+
+    static long autoStart(long alarm, long postUntil, long span) { return Math.max(alarm - Math.min(span, MAX), postUntil); }
 
     /** Hasta cuándo queda libre si pospone «add» ms ahora (cuenta desde lo que sea más tarde). */
-    static long postpone(long now, long alarm, long postUntil, long add) {
-        return Math.max(now, autoStart(alarm, postUntil)) + add;
+    static long postpone(long now, long alarm, long postUntil, long add) { return postpone(now, alarm, postUntil, add, DEF); }
+
+    static long postpone(long now, long alarm, long postUntil, long add, long span) {
+        return Math.max(now, autoStart(alarm, postUntil, span)) + add;
     }
 
     /** ¿Le queda para posponer «add» ms? used = lo ya pospuesto esta noche. */
