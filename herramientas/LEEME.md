@@ -722,3 +722,19 @@ en GitHub Pages, **https://jaiderrico.github.io/APP_GYM/**, que se instala desde
   semana, lista de compras y «Armar la semana»; `v8633OpenWeek` queda vacío. Sin claves de datos nuevas.
 - En `v8641_despensa.js` (fuente e index) `v8641Slots` y `v8641SettleOldWeek` ya solo incluyen el **snack**: la despensa baja
   con lo que de verdad come (v8666), no con un plan.
+
+### 8.6.97 · Porciones fijas y sin «Lo que tengo»
+- `fuente/v8697_porciones_fijas.js` (**solo app de Jaider**; justo antes de `initV7();`, después de v8690; necesita v8633, v8681 y v8688):
+  (1) CSS esconde la tarjeta `.v8641-pan` («🧺 Lo que tengo», con la factura y las compras) y `.v8641-st` (✅/🛒 de «Por registrar»);
+  los datos (`settings.v8641.pan`) y las órdenes `despensa` del puente con Claude siguen funcionando, solo no se ven.
+  (2) Envuelve `v8633Plan` (después de v8688): en almuerzo/cena en casa (sin `S.fix`) la porción es **fija**, ya no cierra kcal:
+  carne 250 g CRUDOS (gramos cocidos = 250/`RAW`; si hay varias, cada una 1/N), arroz 250 g cocido o papa/tubérculo 300 g
+  (varios acompañantes: la porción partida entre ellos → arroz+papa = 125+150), verdura/ensalada 150 g. Atún y sardina: 1 lata
+  (`LATA`: atún 156 g escurridos = 3 porciones de 52 g, sardina 200 g; con varias proteínas, 1/N); Carve (`carve` en `V8633_DB`,
+  321 kcal/50 g prot por 100 g **SECO**): 100 g seco = 50 g de proteína (1/N), el «por qué» dice cuánto pesa hidratado (~3×, es agua);
+  huevos completan hasta `T_P`=52 g de proteína (1 a 3; solos = 3). `atun/atunac.ug` pasó de 120 a 156 g (la lata de Jaider).
+  Lo que el usuario escribe a mano (`manual`/🔒) no se toca. (3) Botones `data-v97-carb="arroz|papa|ambos"` (papa = `papaaire`) y
+  `data-v97-ens` (ensalada) sobre los chips; los chips son solo lo que usa (carnes, atún, sardina, Carve, huevo, otros acompañantes,
+  verduras) y la búsqueda sigue completa. Resumen «🍽 Sírvete: …» con total y aviso de cuántos huevos sumar si hay lata sin huevo.
+  Sin claves de datos nuevas; las comidas guardadas llevan `pesada` como siempre.
+

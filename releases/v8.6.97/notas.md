@@ -1,0 +1,3 @@
+- Se quitó «Lo que tengo»: en almuerzo y cena eliges qué vas a comer y sale una porción fija (250 g de carne cruda, 250 g de arroz o 300 g de papa, 150 g de ensalada).
+- Botones rápidos para arroz, papa o los dos y para la ensalada.
+- Atún y sardina por lata con los huevos que completen la proteína; Carve en gramos secos y cuánto pesa hidratado.
