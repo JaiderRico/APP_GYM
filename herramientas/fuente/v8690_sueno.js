@@ -1,4 +1,4 @@
-  // ===== 8.6.90 · Modo sueño (8.6.92: automático y solo en casa) =====
+  // ===== 8.6.90 · Modo sueño (8.6.92: automático y solo en casa; 8.6.95: posponer y aviso antes) =====
   // Solo app de Jaider. Va justo antes de `initV7();`, después de v8689. Necesita Sleep.java y SleepService.java (classes8.dex).
   if(typeof V88_APP!=='undefined'&&V88_APP==='j'){
     const sleepInfo=()=>{try{const t=window.NativeStore?.loadPhoto?.('__sleep__');return t?JSON.parse(t):null}catch{return null}};
@@ -30,10 +30,12 @@
     const slWake=a=>{const h=new Date(a).getHours();return a>0&&h>=3&&h<10};
     function autoBody(s){
       if(s.auto){
-        const bed=slWake(s.alarm)?`<p>Se bloquea solo a las <b>${slHour(s.alarm-288e5)}</b> si estás en la casa.</p>`
+        const start=s.start||s.alarm-288e5;
+        const bed=slWake(s.alarm)?`<p>Se bloquea solo a las <b>${slHour(start)}</b> si estás en la casa.</p>${postBody(s)}`
           :'<p class="small">Cuando tengas una alarma entre las 3 y las 10 a. m., se bloquea solo 8 horas antes.</p>';
         const last={fuera:'La última vez estabas fuera de la casa: no bloqueó.',sinubicacion:'⚠️ La última vez no pude saber dónde estabas: no bloqueó. Revisa que la ubicación esté encendida.'}[s.last]||'';
         return `<p>✅ <b>Bloqueo automático activado</b></p>${bed}${last?`<p class="small">${last}</p>`:''}
+          ${leadBody(s)}
           <button type="button" class="secondary" data-sl="auto:0">Desactivar el automático</button>
           <button type="button" class="secondary" data-sl="home">📍 Cambiar mi casa (estando en ella)</button>`;
       }
@@ -49,6 +51,19 @@
           <button type="button" class="secondary" data-sl="home">📍 Cambiar mi casa</button>`;
       }
       return `<p>Bloqueo automático: 8 horas antes de tu alarma, solo si estás en la casa.</p>${step}${msg?`<p class="small">${msg}</p>`:''}`;
+    }
+    // 8.6.95: posponer hasta 10 min por noche y aviso N min antes (lo cuenta Sleep.java).
+    function postBody(s){
+      if(s.postUsed==null)return '';
+      const used=Math.round(s.postUsed/60000),left=10-used;
+      const info=used?`<p class="small">⏱ Pospuesto ${used} de 10 min esta noche.</p>`:'';
+      if(!s.canPost)return info;
+      return `${info}<div class="v8690-row"><button type="button" class="secondary" data-sl="post:5">⏱ Posponer 5 min</button>${left>=10?'<button type="button" class="secondary" data-sl="post:10">⏱ Posponer 10 min</button>':''}</div>`;
+    }
+    function leadBody(s){
+      if(s.lead==null)return '';
+      const b=(n,l)=>`<button type="button" class="${s.lead===n?'primary':'secondary'}" data-sl="lead:${n}">${l}</button>`;
+      return `<p class="small" style="margin-bottom:0">Avisarme antes de bloquear (con botones para posponer):</p><div class="v8690-row">${b(10,'10 min')}${b(5,'5 min')}${b(0,'No')}</div>`;
     }
     let slSeen='';
     function sleepPaint(){const b=$('#v8690Body');if(!b)return;const h=sleepBody();if(h!==slSeen){slSeen=h;b.innerHTML=h}}
@@ -68,7 +83,10 @@
         if(a==='start'&&!confirm('Para salir antes tendrás que copiar 160 números. ¿Bloquear ya?'))return;
         if(sleepCmd(a))$('#v8690').classList.add('hidden');
         else{toast('No se pudo bloquear. Revisa el permiso.');sleepPaint()}
-      }else if(a.startsWith('auto:')||a==='home'){if(!sleepCmd(a))toast('No se pudo. Revisa los permisos.');sleepPaint()}
+      }else if(a.startsWith('post:')){
+        if(sleepCmd(a))toast('Listo: pospuesto '+a.slice(5)+' min.');else toast('Ya no puedes posponer más esta noche (máximo 10 min).');sleepPaint()
+      }else if(a.startsWith('lead:')){sleepCmd(a);sleepPaint()}
+      else if(a.startsWith('auto:')||a==='home'){if(!sleepCmd(a))toast('No se pudo. Revisa los permisos.');sleepPaint()}
       else if(!sleepCmd(a))toast('No pude abrirlo. Búscalo en los ajustes del teléfono.');
     });
     // Al volver de Accesibilidad o del reloj, la ventana se actualiza sola.
@@ -76,5 +94,5 @@
     {const _rh8690=renderHome;renderHome=function(){const r=_rh8690.apply(this,arguments);sleepCard();return r}}
     sleepCard();setTimeout(sleepCard,600);
     const st=document.createElement('style');st.textContent=`.v8690-card{display:flex;align-items:center;gap:10px;justify-content:space-between}.v8690-card button{margin:0;flex:none}
-      #v8690Body button{width:100%;margin-top:8px}.v8690-ol{padding-left:20px;line-height:1.5}.v8690-warn{color:#f5b942}`;document.head.appendChild(st);
+      #v8690Body button{width:100%;margin-top:8px}.v8690-row{display:flex;gap:8px}.v8690-row button{flex:1}.v8690-ol{padding-left:20px;line-height:1.5}.v8690-warn{color:#f5b942}`;document.head.appendChild(st);
   }

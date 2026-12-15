@@ -54,7 +54,8 @@ public class SleepService extends AccessibilityService {
     private LinearLayout main, exit;
     private final Button[] keys = new Button[10];
     private ExitCode code;
-    private BroadcastReceiver receiver;
+    private BroadcastReceiver receiver, postReceiver;
+    private Button post5, post10;
 
     private final Runnable tick = new Runnable() {
         public void run() { update(); }
@@ -74,6 +75,20 @@ public class SleepService extends AccessibilityService {
         f.addAction(Intent.ACTION_SCREEN_OFF);
         f.addAction(Intent.ACTION_USER_PRESENT);
         registerReceiver(receiver, f);
+        // 8.6.95: botones «Posponer» del aviso (solo esta app puede mandarlos).
+        postReceiver = new BroadcastReceiver() {
+            public void onReceive(Context c, Intent i) {
+                int m = i.getIntExtra("min", 0);
+                if (m == 5 || m == 10) Sleep.postpone(SleepService.this, m);
+            }
+        };
+        IntentFilter pf = new IntentFilter(Sleep.POST_ACTION);
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 33)
+                Context.class.getMethod("registerReceiver", BroadcastReceiver.class, IntentFilter.class, int.class)
+                        .invoke(this, postReceiver, pf, 4); // RECEIVER_NOT_EXPORTED
+            else registerReceiver(postReceiver, pf);
+        } catch (Throwable e) { postReceiver = null; }
         lists();
         update();
     }
@@ -87,6 +102,8 @@ public class SleepService extends AccessibilityService {
         hide();
         if (receiver != null) try { unregisterReceiver(receiver); } catch (Throwable ignoredError) { }
         receiver = null;
+        if (postReceiver != null) try { unregisterReceiver(postReceiver); } catch (Throwable ignoredError) { }
+        postReceiver = null;
         instance = null;
     }
 
@@ -165,7 +182,9 @@ public class SleepService extends AccessibilityService {
         if (!Sleep.auto(this) || !screenOn()) return;
         handler.postDelayed(tick, 30000);
         long t = SystemClock.elapsedRealtime();
-        if (checking || (checkedAt != 0 && t - checkedAt < 60000) || !Sleep.inWindow(this, now)) return;
+        if (checking || (checkedAt != 0 && t - checkedAt < 60000)) return;
+        if (warnSoon(now, t)) return;
+        if (!Sleep.inWindow(this, now)) return;
         checking = true;
         checkedAt = t;
         Sleep.locate(this, new Sleep.Found() {
@@ -178,6 +197,27 @@ public class SleepService extends AccessibilityService {
                 if (home) Sleep.start(SleepService.this, false, true);
             }
         });
+    }
+
+    /** 8.6.95: faltan pocos minutos para el automático → aviso (una vez por hora de inicio), solo si está en la casa. */
+    private boolean warnSoon(long now, long t) {
+        if (now <= Sleep.config(this).getLong("skip", 0)) return false;
+        long alarm = Sleep.nextAlarm(this);
+        final long start = SleepLogic.autoStart(alarm, Sleep.postUntil(this, alarm));
+        if (!SleepLogic.warnWindow(now, alarm, Sleep.hourOf(alarm), start, Sleep.lead(this) * 60000L)) return false;
+        if (Sleep.config(this).getLong("warned", 0) == start) return true;
+        checking = true;
+        checkedAt = t;
+        Sleep.locate(this, new Sleep.Found() {
+            public void on(Location l) {
+                checking = false;
+                if (instance == null || l == null || !Sleep.auto(SleepService.this)) return;
+                if (!SleepLogic.atHome(Sleep.distance(SleepService.this, l), l.getAccuracy())) return;
+                Sleep.config(SleepService.this).edit().putLong("warned", start).commit();
+                Sleep.warn(SleepService.this, start, false);
+            }
+        });
+        return true;
     }
 
     /** Bloqueo automático activo: si de verdad salió de la casa (400 m o más), se libera. */
@@ -207,6 +247,9 @@ public class SleepService extends AccessibilityService {
                 : "Cumples las 8 horas";
         info.setText("Suelta el teléfono y duerme.\n\nSe desbloquea a las " + hour(until)
                 + "\nFaltan " + (min >= 60 ? (min / 60) + " h " : "") + (min % 60) + " min · " + why);
+        long alarm = Sleep.nextAlarm(this);
+        post5.setVisibility(Sleep.canPost(this, now, alarm, 5) ? View.VISIBLE : View.GONE);
+        post10.setVisibility(Sleep.canPost(this, now, alarm, 10) ? View.VISIBLE : View.GONE);
         if (SystemClock.elapsedRealtime() - idleSince > (code == null ? IDLE_LOCK : 2 * IDLE_LOCK)) lock();
     }
 
@@ -233,6 +276,12 @@ public class SleepService extends AccessibilityService {
         info = text(box, "", 16, Color.rgb(150, 160, 176));
         button(box, "Apagar la pantalla", true, new View.OnClickListener() {
             public void onClick(View v) { lock(); }
+        });
+        post5 = button(box, "⏱ Posponer 5 min", false, new View.OnClickListener() {
+            public void onClick(View v) { Sleep.postpone(SleepService.this, 5); }
+        });
+        post10 = button(box, "⏱ Posponer 10 min", false, new View.OnClickListener() {
+            public void onClick(View v) { Sleep.postpone(SleepService.this, 10); }
         });
         button(box, "📞 Llamar", false, new View.OnClickListener() {
             public void onClick(View v) { leave(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:"))); }

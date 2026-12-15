@@ -633,6 +633,17 @@ en GitHub Pages, **https://jaiderrico.github.io/APP_GYM/**, que se instala desde
   8.6.94: Spotify libre (`Sleep.SPOTIFY`, botón en la capa; `<package>` en `<queries>`).
   Comandos nuevos: `perm`, `home`, `auto:1|0`. Ojo: `savePhoto` llega en el hilo de la página; lo que toque vistas va con
   `handler.post` (error de 8.6.90–8.6.91).
+  8.6.95 (pedido de Jaider): **posponer y aviso antes**. Comandos `post:5|post:10` y `lead:0|5|10`. Prefs `mp_sleep_cfg`:
+  `postFor` (la alarma a la que aplica; si cambia la alarma se reinicia), `postUntil` (libre hasta esa hora), `postUsed` (ms, tope
+  `SleepLogic.POST_MAX` = 10 min por noche), `lead` (min de aviso, por defecto 10), `warned` (hora de inicio ya avisada).
+  Inicio del automático = `SleepLogic.autoStart(alarma, postUntil)` = máx(alarma − 8 h, postUntil). `Sleep.canPost`: solo el
+  automático, antes de empezar o en sus primeros 15 min ya bloqueado (`POST_AFTER_START`); bloqueado → `clear` (no `release`,
+  así vuelve a bloquear). Aviso: `SleepService.warnSoon` (en `watch`, pantalla encendida, solo si está en la casa) →
+  `Sleep.warn` (canal `mp_sleep_v8695`, id 8695, acciones «Posponer 5/10 min» → broadcast `com.jaider.gimnasio.SLEEP_POST`
+  al receptor dinámico NOT_EXPORTED del servicio). En la capa: botones `post5/post10` visibles según `canPost`.
+  `load` agrega `start, postUsed, postMax, canPost, locked, lead`. En la página (v8690, fuente e index): `postBody`/`leadBody`.
+  classes8.dex: `javac --release 8 -cp android-23/android.jar` de Sleep, SleepService, SleepLogic y ExitCode, luego
+  `jar cf s.jar com` y `dalvik-exchange --dex --min-sdk-version=26 --output=classes8.dex s.jar` (con la carpeta da error de ruta).
 
 ## Pasos
 1. `python3 herramientas/mp.py extraer` → deja la última versión en `trabajo/ella` y `trabajo/jaider`.

@@ -1,0 +1,1 @@
+- Modo sueño: posponer el bloqueo automático 5 o 10 min (máximo 10 por noche) y aviso 10 o 5 min antes de bloquear, con botones para posponer.

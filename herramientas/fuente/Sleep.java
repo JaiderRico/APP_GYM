@@ -3,12 +3,15 @@ package com.jaider.gimnasio;
 import android.Manifest;
 import android.app.Activity;
 import android.app.AlarmManager;
+import android.app.Notification;
+import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.graphics.drawable.Icon;
 import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
@@ -28,6 +31,7 @@ import java.util.Set;
  *  savePhoto("__sleep__", "start" | "test" | "settings" | "clock" | "appinfo" | "perm" | "home" | "auto:1" | "auto:0")
  *  loadPhoto("__sleep__") → {"ready","enabled","alarm","until","active","perm","bg","home","auto","homeMsg","last"}
  *  Con "auto" (8.6.92) se bloquea solo 8 h antes de la alarma, únicamente si el teléfono está en la casa.
+ *  8.6.95: "post:5" | "post:10" pospone (máx. 10 min por noche) y "lead:0|5|10" = aviso N min antes.
  */
 public final class Sleep {
     private Sleep() { }
@@ -43,6 +47,9 @@ public final class Sleep {
     public static boolean save(Context c, String what) {
         try {
             if ("start".equals(what) || "test".equals(what)) return start(c, "test".equals(what), false);
+            if ("post:5".equals(what)) return postpone(c, 5);
+            if ("post:10".equals(what)) return postpone(c, 10);
+            if (what.matches("lead:(0|5|10)")) return config(c).edit().putInt("lead", Integer.parseInt(what.substring(5))).commit();
             if ("perm".equals(what)) return askLocation(c);
             if ("home".equals(what)) return saveHome(c);
             if ("auto:0".equals(what)) return config(c).edit().putBoolean("auto", false).commit();
@@ -70,6 +77,9 @@ public final class Sleep {
                     + ",\"alarm\":" + alarm + ",\"until\":" + SleepLogic.until(now, alarm)
                     + ",\"active\":" + active + ",\"perm\":" + fine(c) + ",\"bg\":" + background(c)
                     + ",\"home\":" + hasHome(c) + ",\"auto\":" + auto(c)
+                    + ",\"start\":" + SleepLogic.autoStart(alarm, postUntil(c, alarm)) + ",\"postUsed\":" + postUsed(c, alarm)
+                    + ",\"postMax\":" + SleepLogic.POST_MAX + ",\"canPost\":" + canPost(c, now, alarm, 5)
+                    + ",\"locked\":" + (active > 0) + ",\"lead\":" + lead(c)
                     + ",\"homeMsg\":\"" + homeMsg + "\",\"last\":\"" + last + "\"}";
         } catch (Throwable e) { return ""; }
     }
@@ -82,6 +92,7 @@ public final class Sleep {
         long now = System.currentTimeMillis(), alarm = nextAlarm(c);
         long until = test ? SleepLogic.cap(now + SleepLogic.TEST, alarm, now) : SleepLogic.until(now, alarm);
         prefs(c).edit().putLong("start", now).putLong("until", until).putBoolean("test", test).putBoolean("auto", auto).commit();
+        if (auto) unwarn(c);
         s.begin();
         return true;
     }
@@ -113,9 +124,103 @@ public final class Sleep {
     static boolean inWindow(Context c, long now) {
         if (now <= config(c).getLong("skip", 0)) return false;
         long alarm = nextAlarm(c);
+        return SleepLogic.autoWindow(now, alarm, hourOf(alarm), postUntil(c, alarm));
+    }
+
+    static int hourOf(long ms) {
         Calendar k = Calendar.getInstance();
-        k.setTimeInMillis(alarm);
-        return SleepLogic.autoWindow(now, alarm, k.get(Calendar.HOUR_OF_DAY));
+        k.setTimeInMillis(ms);
+        return k.get(Calendar.HOUR_OF_DAY);
+    }
+
+    // ---------- 8.6.95: posponer y avisar antes ----------
+    static final String POST_ACTION = "com.jaider.gimnasio.SLEEP_POST";
+    static final int NOTE_ID = 8695;
+
+    /** Lo pospuesto cuenta solo para la alarma de esta noche. */
+    static long postUntil(Context c, long alarm) {
+        SharedPreferences p = config(c);
+        return alarm > 0 && p.getLong("postFor", 0) == alarm ? p.getLong("postUntil", 0) : 0;
+    }
+
+    static long postUsed(Context c, long alarm) {
+        SharedPreferences p = config(c);
+        return alarm > 0 && p.getLong("postFor", 0) == alarm ? p.getLong("postUsed", 0) : 0;
+    }
+
+    /** Minutos de aviso antes de que se bloquee solo (por defecto 10; 0 = sin aviso). */
+    static int lead(Context c) { return config(c).getInt("lead", 10); }
+
+    /** ¿Se puede posponer «min» ahora? Solo el automático: antes de que empiece o en sus primeros 15 min. */
+    static boolean canPost(Context c, long now, long alarm, int min) {
+        if (!SleepLogic.canPost(postUsed(c, alarm), min * 60000L)) return false;
+        SharedPreferences p = prefs(c);
+        long until = p.getLong("until", 0);
+        if (SleepLogic.active(now, p.getLong("start", 0), until))
+            return p.getBoolean("auto", false) && !p.getBoolean("test", false)
+                    && now - p.getLong("start", 0) <= SleepLogic.POST_AFTER_START;
+        return auto(c) && alarm > now && now < SleepLogic.autoStart(alarm, postUntil(c, alarm)) + SleepLogic.POST_AFTER_START;
+    }
+
+    static boolean postpone(Context c, int min) {
+        long now = System.currentTimeMillis(), alarm = nextAlarm(c), add = min * 60000L;
+        if (!canPost(c, now, alarm, min)) return false;
+        long until = SleepLogic.postpone(now, alarm, postUntil(c, alarm), add);
+        config(c).edit().putLong("postFor", alarm).putLong("postUntil", until)
+                .putLong("postUsed", postUsed(c, alarm) + add).putLong("warned", until).commit();
+        SharedPreferences p = prefs(c);
+        if (p.getLong("until", 0) > 0 && p.getBoolean("auto", false)) clear(c);   // ya bloqueado: queda libre
+        last = "pospuesto";
+        warn(c, until, true);
+        if (SleepService.instance != null) SleepService.instance.begin();
+        return true;
+    }
+
+    /** Aviso: «se bloquea a las …», con botones para posponer lo que quede. */
+    static void warn(Context c, long start, boolean quiet) {
+        try {
+            NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+            String ch = "mp_sleep_v8695";
+            try {
+                Class<?> chc = Class.forName("android.app.NotificationChannel");
+                if (nm.getClass().getMethod("getNotificationChannel", String.class).invoke(nm, ch) == null) {
+                    Object o = chc.getConstructor(String.class, CharSequence.class, int.class)
+                            .newInstance(ch, "Modo sueño: aviso antes de bloquear", 4); // IMPORTANCE_HIGH
+                    chc.getMethod("setDescription", String.class).invoke(o, "Te avisa unos minutos antes de que el teléfono se bloquee para dormir");
+                    nm.getClass().getMethod("createNotificationChannel", chc).invoke(nm, o);
+                }
+            } catch (Throwable ignored) { }
+            long now = System.currentTimeMillis(), alarm = nextAlarm(c);
+            long min = Math.max(0, (start - now + 59999) / 60000);
+            long left = (SleepLogic.POST_MAX - postUsed(c, alarm)) / 60000;
+            int icon = c.getApplicationInfo().icon;
+            Notification.Builder b = new Notification.Builder(c)
+                    .setSmallIcon(icon)
+                    .setContentTitle("😴 El teléfono se bloquea a las " + new java.text.SimpleDateFormat("h:mm a",
+                            new java.util.Locale("es", "CO")).format(new java.util.Date(start)))
+                    .setContentText(min > 0 ? "En " + min + " min, si estás en la casa." + (left > 0 ? " Puedes posponer " + left + " min más." : " Ya no puedes posponer más.")
+                            : "Ya casi." + (left > 0 ? " Puedes posponer " + left + " min." : ""))
+                    .setAutoCancel(true)
+                    .setOnlyAlertOnce(quiet)
+                    .setPriority(Notification.PRIORITY_HIGH)
+                    .setCategory(Notification.CATEGORY_REMINDER);
+            try { Notification.Builder.class.getMethod("setChannelId", String.class).invoke(b, ch); } catch (Throwable ignored) { }
+            Intent open = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
+            if (open != null) b.setContentIntent(PendingIntent.getActivity(c, 8695, open,
+                    PendingIntent.FLAG_UPDATE_CURRENT | 0x04000000)); // FLAG_IMMUTABLE
+            int[] opts = {5, 10};
+            for (int m : opts) {
+                if (!SleepLogic.canPost(postUsed(c, alarm), m * 60000L)) continue;
+                Intent in = new Intent(POST_ACTION).setPackage(c.getPackageName()).putExtra("min", m);
+                PendingIntent pi = PendingIntent.getBroadcast(c, 8690 + m, in, PendingIntent.FLAG_UPDATE_CURRENT | 0x04000000);
+                b.addAction(new Notification.Action.Builder(Icon.createWithResource(c, icon), "Posponer " + m + " min", pi).build());
+            }
+            nm.notify(NOTE_ID, b.build());
+        } catch (Throwable ignored) { }
+    }
+
+    static void unwarn(Context c) {
+        try { ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).cancel(NOTE_ID); } catch (Throwable ignored) { }
     }
 
     static boolean askLocation(Context c) {

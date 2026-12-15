@@ -28,8 +28,32 @@ final class SleepLogic {
     static final long MIN_AHEAD = HOUR;       // no se activa solo si la alarma está a menos de 1 h (posponer)
 
     /** ¿Toca bloquear solo? Alarma para despertarse (3 a 10 a. m.) y ya se entró en sus 8 horas. */
-    static boolean autoWindow(long now, long alarm, int alarmHour) {
-        return alarm > 0 && alarmHour >= 3 && alarmHour < 10 && now >= alarm - MAX && alarm - now >= MIN_AHEAD;
+    static boolean autoWindow(long now, long alarm, int alarmHour) { return autoWindow(now, alarm, alarmHour, 0); }
+
+    /** Igual, respetando lo pospuesto (postUntil = libre hasta esa hora; 0 = nada). */
+    static boolean autoWindow(long now, long alarm, int alarmHour, long postUntil) {
+        return alarm > 0 && alarmHour >= 3 && alarmHour < 10 && now >= autoStart(alarm, postUntil) && alarm - now >= MIN_AHEAD;
+    }
+
+    // ---------- 8.6.95: posponer (máx. 10 min por noche) y aviso antes ----------
+    static final long POST_MAX = 10 * 60000L;
+    static final long POST_AFTER_START = 15 * 60000L;  // ya bloqueado, solo se pospone en los primeros 15 min
+
+    /** Hora de inicio del automático: 8 h antes de la alarma, o más tarde si se pospuso. */
+    static long autoStart(long alarm, long postUntil) { return Math.max(alarm - MAX, postUntil); }
+
+    /** Hasta cuándo queda libre si pospone «add» ms ahora (cuenta desde lo que sea más tarde). */
+    static long postpone(long now, long alarm, long postUntil, long add) {
+        return Math.max(now, autoStart(alarm, postUntil)) + add;
+    }
+
+    /** ¿Le queda para posponer «add» ms? used = lo ya pospuesto esta noche. */
+    static boolean canPost(long used, long add) { return add > 0 && used + add <= POST_MAX; }
+
+    /** ¿Toca avisar? Faltan «lead» ms o menos para que el automático empiece. */
+    static boolean warnWindow(long now, long alarm, int alarmHour, long start, long lead) {
+        return alarm > 0 && alarmHour >= 3 && alarmHour < 10 && lead > 0 && now < start && now >= start - lead
+                && alarm - start >= MIN_AHEAD;
     }
 
     /** Metros: en la casa (con el margen del GPS) y claramente fuera. */
