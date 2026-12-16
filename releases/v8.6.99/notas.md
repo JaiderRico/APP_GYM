@@ -1,0 +1,1 @@
+- Semana de 5 días desde el viernes 18: viernes torso y brazos; sábado y miércoles descanso.

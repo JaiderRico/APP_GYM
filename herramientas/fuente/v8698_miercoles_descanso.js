@@ -8,7 +8,7 @@
     if(p<0||e<0||p<e)return items;
     const out=items.filter(n=>n!=='Prensa');out.splice(e,0,'Prensa');return out;
   }
-  const V8698_DESDE='2026-12-21'; // lunes: antes de esa fecha la semana sigue como estaba
+  const V8698_DESDE='2026-12-18'; // viernes: antes de esa fecha la semana sigue como estaba
   function v8698Apply(){
     try{
       const st=data.settings,mover=today()>=V8698_DESDE,list=Object.values(data.customRoutines||{}).filter(r=>r&&Array.isArray(r.items));

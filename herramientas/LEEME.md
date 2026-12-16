@@ -651,8 +651,12 @@ en GitHub Pages, **https://jaiderrico.github.io/APP_GYM/**, que se instala desde
 
 ### 8.6.98 · Descanso el miércoles y prensa primero
 - `fuente/v8698_miercoles_descanso.js` (**solo app de Jaider**; justo antes de `initV7();`, después de v8697): prensa antes que
-  extensión en sus rutinas (una vez, `settings.v8698o`). Desde el lunes **2026-12-21** (`V8698_DESDE`): `HYP_PLAN` 3 = descanso,
+  extensión en sus rutinas (una vez, `settings.v8698o`). Desde el lunes **2026-12-18** (`V8698_DESDE`): `HYP_PLAN` 3 = descanso,
   4 = Pierna A, y las rutinas propias de los días 3 y 4 se intercambian (una vez, `settings.v8698`). Antes de esa fecha no cambia.
+
+### 8.6.99 · Semana de 5 días
+- `fuente/v8699_cinco_dias.js` (**solo app de Jaider**; justo antes de `initV7();`, después de v8698): desde el 2026-12-18, viernes =
+  Torso y brazos (`V8699_VIE`, 3 series c/u), sábado = descanso; la rutina propia del sábado queda sin día. Flag `settings.v8699`.
 
 ## Pasos
 1. `python3 herramientas/mp.py extraer` → deja la última versión en `trabajo/ella` y `trabajo/jaider`.
