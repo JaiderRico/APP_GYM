@@ -1,0 +1,1 @@
+- Domingo: peso muerto rumano, extensión y luego femoral sentado.

@@ -675,6 +675,10 @@ en GitHub Pages, **https://jaiderrico.github.io/APP_GYM/**, que se instala desde
   de Prensa, superserie automática al cargar (`draft[].ssAuto`), predicador antes que bayesiano (`settings.v8714`, deshace 8.7.13).
   El viernes (`V8699_VIE`) ahora es aperturas, jalón, press inclinado, remo.
 
+### 8.7.15 · Orden del domingo
+- `fuente/v8715_orden_domingo.js` (**solo app de Jaider**; justo antes de `initV7();`, después de v8714): peso muerto rumano,
+  extensión, femoral sentado (`settings.v8715`).
+
 ## Pasos
 1. `python3 herramientas/mp.py extraer` → deja la última versión en `trabajo/ella` y `trabajo/jaider`.
 2. Edita `trabajo/<app>/assets/index.html`. Comprueba la sintaxis de los `<script>` con `node --check`.
