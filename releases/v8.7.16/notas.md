@@ -1,0 +1,1 @@
+- Calentamientos seguidos; descanso solo después del último. Prensa y peso muerto igual que antes.

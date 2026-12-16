@@ -679,6 +679,10 @@ en GitHub Pages, **https://jaiderrico.github.io/APP_GYM/**, que se instala desde
 - `fuente/v8715_orden_domingo.js` (**solo app de Jaider**; justo antes de `initV7();`, después de v8714): peso muerto rumano,
   extensión, femoral sentado (`settings.v8715`).
 
+### 8.7.16 · Calentamientos seguidos
+- `fuente/v8716_calentamiento_seguido.js` (**solo app de Jaider**; justo antes de `initV7();`, después de v8715): envuelve
+  `beginRest`; sin descanso entre calentamientos del mismo ejercicio salvo `V8716_PESADOS`. Sin claves de datos.
+
 ## Pasos
 1. `python3 herramientas/mp.py extraer` → deja la última versión en `trabajo/ella` y `trabajo/jaider`.
 2. Edita `trabajo/<app>/assets/index.html`. Comprueba la sintaxis de los `<script>` con `node --check`.
