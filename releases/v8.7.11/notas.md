@@ -1,0 +1,2 @@
+- Push sin press militar.
+- Viernes: 3 series de elevaciones laterales.
