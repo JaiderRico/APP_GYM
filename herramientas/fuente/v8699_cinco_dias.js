@@ -10,7 +10,7 @@
       const st=data.settings,items=V8699_VIE.map(x=>x[0]),all=Object.values(data.customRoutines||{});
       const viejas=Object.assign({},...[HYP_PLAN[1],HYP_PLAN[5],HYP_PLAN[6],...all].map(r=>r?.prescription||{}));
       const prescription={};
-      for(const [n,reps] of V8699_VIE)prescription[n]={...HYP_P(3,reps,HYP_ISO,180),...(viejas[n]||{}),sets:3};
+      for(const [n,reps] of V8699_VIE)prescription[n]={...HYP_P(2,reps,HYP_ISO,180),...(viejas[n]||{}),sets:2};
       let cambio=false;
       if(HYP_PLAN[6]?.items.length){
         HYP_PLAN[5]={title:'Viernes · Torso y brazos',items:items.slice(),prescription:structuredClone(prescription)};

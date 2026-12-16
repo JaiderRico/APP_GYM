@@ -1,0 +1,1 @@
+- El viernes (Torso y brazos) queda con 2 series en cada ejercicio.

@@ -656,7 +656,7 @@ en GitHub Pages, **https://jaiderrico.github.io/APP_GYM/**, que se instala desde
 
 ### 8.6.99 · Semana de 5 días
 - `fuente/v8699_cinco_dias.js` (**solo app de Jaider**; justo antes de `initV7();`, después de v8698): desde el 2026-12-18, viernes =
-  Torso y brazos (`V8699_VIE`, 3 series c/u), sábado = descanso; la rutina propia del sábado queda sin día. Flag `settings.v8699`.
+  Torso y brazos (`V8699_VIE`, 2 series c/u desde 8.7.10), sábado = descanso; la rutina propia del sábado queda sin día. Flag `settings.v8699`.
 
 ## Pasos
 1. `python3 herramientas/mp.py extraer` → deja la última versión en `trabajo/ella` y `trabajo/jaider`.
