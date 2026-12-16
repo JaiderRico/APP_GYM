@@ -1,0 +1,3 @@
+- Prensa y pantorrilla siempre en superserie.
+- Pull: predicador antes que bayesiano.
+- Viernes: aperturas, jalón, press inclinado, remo.

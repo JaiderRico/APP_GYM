@@ -670,6 +670,11 @@ en GitHub Pages, **https://jaiderrico.github.io/APP_GYM/**, que se instala desde
 - `fuente/v8713_bayesiano_primero.js` (**solo app de Jaider**; justo antes de `initV7();`, después de v8712): curl bayesiano antes
   que predicador el martes (una vez, `settings.v8713`).
 
+### 8.7.14 · Superserie Prensa + Pantorrilla
+- `fuente/v8714_superserie_prensa.js` (**solo app de Jaider**; justo antes de `initV7();`, después de v8713): Pantorrilla después
+  de Prensa, superserie automática al cargar (`draft[].ssAuto`), predicador antes que bayesiano (`settings.v8714`, deshace 8.7.13).
+  El viernes (`V8699_VIE`) ahora es aperturas, jalón, press inclinado, remo.
+
 ## Pasos
 1. `python3 herramientas/mp.py extraer` → deja la última versión en `trabajo/ella` y `trabajo/jaider`.
 2. Edita `trabajo/<app>/assets/index.html`. Comprueba la sintaxis de los `<script>` con `node --check`.

@@ -2,7 +2,7 @@
   // Va al final, justo antes de `initV7();` (después de v8698). Lun Push · Mar Pull · Mié descanso · Jue Pierna A ·
   // Vie Torso y brazos · Sáb descanso · Dom Pierna B. Cambia HYP_PLAN 5 y 6 y, una sola vez (settings.v8699), las rutinas
   // propias: la del viernes toma la lista nueva y la del sábado queda guardada sin día (se puede elegir a mano).
-  const V8699_VIE=[['Aperturas','10–15'],['Press inclinado','6–10'],['Jalón al pecho','8–12'],['Remo','8–12'],
+  const V8699_VIE=[['Aperturas','10–15'],['Jalón al pecho','8–12'],['Press inclinado','6–10'],['Remo','8–12'],
     ['Elevaciones laterales','10–20'],['Extensión de tríceps sobre cabeza con cuerda','8–12'],['Curl bayesiano en polea','8–12']];
   function v8699Apply(){
     try{
