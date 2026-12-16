@@ -13,7 +13,7 @@
     const t=today(),G=goals(),C=v8633Calc(),ms=mealsOn(t),B=v8633Budget('cena',t);
     const L=[];
     L.push(`Hoy: ${DAY_NAMES[dayOf(t)]} ${t}.`);
-    L.push(`Persona: hombre, 20 años, 1,70 m, ${v8633N(C.W)} kg${C.hasW?'':' (estimado)'}. Entrena pesas 6 días (Lun push, Mar pull, Mié pierna, Jue descanso, Vie torso, Sáb hombros+brazos, Dom pierna). Toma 5 g de creatina. Solo camina, no trota.`);
+    L.push(`Persona: hombre, 20 años, 1,70 m, ${v8633N(C.W)} kg${C.hasW?'':' (estimado)'}. Entrena pesas 6 días (Lun push, Mar pull, Mié descanso, Jue pierna, Vie torso, Sáb hombros+brazos, Dom pierna). Toma 5 g de creatina. Solo camina, no trota.`);
     L.push(`Objetivo: ganar músculo manteniendo SIEMPRE la grasa baja (nada de volumen sucio).`);
     L.push(`Metas del día: ${G.kcal||C.kcal} kcal y ${G.protein||C.protein} g de proteína. Modo: ${C.mode==='limpio'?'volumen limpio (+5 % sobre mantenimiento)':C.mode==='manual'?'números puestos por él':'recomposición (−10 % del mantenimiento)'}. Mantenimiento estimado ${C.tdee} kcal (Mifflin-St Jeor ${C.bmr} × 1,55). Grasa mínima ${C.fat} g.`);
     L.push(`Horario: se levanta 4 a. m., desayuna en casa antes de ir al trabajo (entra 5:20–5:30), almuerza en el restaurante del trabajo (NO controla la cantidad, solo qué elige del menú), sale 3 p. m., cena en casa (sí controla). Reparto: desayuno 25 %, almuerzo 35 %, snack 10 %, cena 30 %.`);

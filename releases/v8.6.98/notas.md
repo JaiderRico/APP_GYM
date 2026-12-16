@@ -1,0 +1,2 @@
+- Desde el lunes 21 de diciembre: descanso el miércoles y Pierna A el jueves.
+- Prensa antes que extensión de cuádriceps.

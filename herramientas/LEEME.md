@@ -649,6 +649,11 @@ en GitHub Pages, **https://jaiderrico.github.io/APP_GYM/**, que se instala desde
   postpone` tienen versión con `span` (las de antes usan `DEF`). Se usa en el manual («Bloquear ya»), el automático, el aviso y
   el texto de la capa. `load` agrega `hours`. Página: `slH(s)` y `hoursBody` (si subir las horas lo mete ya en el bloqueo, pregunta).
 
+### 8.6.98 · Descanso el miércoles y prensa primero
+- `fuente/v8698_miercoles_descanso.js` (**solo app de Jaider**; justo antes de `initV7();`, después de v8697): prensa antes que
+  extensión en sus rutinas (una vez, `settings.v8698o`). Desde el lunes **2026-12-21** (`V8698_DESDE`): `HYP_PLAN` 3 = descanso,
+  4 = Pierna A, y las rutinas propias de los días 3 y 4 se intercambian (una vez, `settings.v8698`). Antes de esa fecha no cambia.
+
 ## Pasos
 1. `python3 herramientas/mp.py extraer` → deja la última versión en `trabajo/ella` y `trabajo/jaider`.
 2. Edita `trabajo/<app>/assets/index.html`. Comprueba la sintaxis de los `<script>` con `node --check`.

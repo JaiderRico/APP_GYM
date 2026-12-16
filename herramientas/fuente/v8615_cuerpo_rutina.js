@@ -41,14 +41,14 @@
     st.hideBuiltinRoutines=false;delete st.hypOff;st.hypPlan={v:2,applied:today(),prev};
     rebuildRoutines();persist(true);
   }
-  hypApply=function(){if(!confirm('¿Usar tu semana (Lun Push · Mar Pull · Mié Pierna A · Vie Torso · Sáb Hombros + Brazos · Dom Pierna B)?'))return;delete data.settings.hypOff;v8615Apply(false);persist();toast('Semana aplicada.');try{hypRenderModal()}catch{}try{renderSettings()}catch{}};
+  hypApply=function(){if(!confirm('¿Usar tu semana (Lun Push · Mar Pull · Jue Pierna A · Vie Torso · Sáb Hombros + Brazos · Dom Pierna B)?'))return;delete data.settings.hypOff;v8615Apply(false);persist();toast('Semana aplicada.');try{hypRenderModal()}catch{}try{renderSettings()}catch{}};
   const _hypUndo8615=hypUndo;
   hypUndo=function(){_hypUndo8615.apply(this,arguments);if(!data.settings.hypPlan){data.settings.hypOff=true;persist(true);try{renderSettings()}catch{}}};
   hypCardHtml=function(){return ''};
   const _hypRM8615=hypRenderModal;
   hypRenderModal=function(){const r=_hypRM8615.apply(this,arguments);try{$('#hypModalBody .hyp-status')?.remove();const h=$('#hypModal .modal-head h2');if(h)h.textContent='📈 Mi semana';const s=$('#hypModal .modal-head .small');if(s)s.textContent='Cada ejercicio con su estudio y tu descanso.'}catch{}return r};
   const _rs8615=renderSettings;
-  renderSettings=function(){const r=_rs8615.apply(this,arguments);try{const g=$('#hypSetPlan');if(g){const on=hypOn();g.querySelector('summary').textContent='📈 Mi semana y estudios';g.querySelector('.settings-section').innerHTML=`<p class="small" style="margin:0 0 8px">${on?'Lun Push · Mar Pull · Mié Pierna A · Jue descanso · Vie Torso · Sáb Hombros + Brazos · Dom Pierna B. Ahí también cambias el descanso de cada ejercicio.':'Estás usando tus rutinas anteriores.'}</p><div class="row" style="gap:8px;flex-wrap:wrap"><button class="secondary" data-hyp-open>Ver mi semana y estudios</button>${on?'<button class="secondary" data-hyp-undo>↩ Volver a mis rutinas anteriores</button>':'<button class="secondary" data-hyp-apply>Usar la semana nueva</button>'}</div>`}}catch(e){console.error(e)}return r};
+  renderSettings=function(){const r=_rs8615.apply(this,arguments);try{const g=$('#hypSetPlan');if(g){const on=hypOn();g.querySelector('summary').textContent='📈 Mi semana y estudios';g.querySelector('.settings-section').innerHTML=`<p class="small" style="margin:0 0 8px">${on?'Lun Push · Mar Pull · Mié descanso · Jue Pierna A · Vie Torso · Sáb Hombros + Brazos · Dom Pierna B. Ahí también cambias el descanso de cada ejercicio.':'Estás usando tus rutinas anteriores.'}</p><div class="row" style="gap:8px;flex-wrap:wrap"><button class="secondary" data-hyp-open>Ver mi semana y estudios</button>${on?'<button class="secondary" data-hyp-undo>↩ Volver a mis rutinas anteriores</button>':'<button class="secondary" data-hyp-apply>Usar la semana nueva</button>'}</div>`}}catch(e){console.error(e)}return r};
   try{v8615Apply(true)}catch(e){console.error(e)}
 
   /* ---------- (2) Pestaña Cuerpo ---------- */
