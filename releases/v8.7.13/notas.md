@@ -1,0 +1,1 @@
+- Pull: curl bayesiano antes que el predicador.
