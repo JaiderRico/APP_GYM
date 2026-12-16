@@ -662,6 +662,10 @@ en GitHub Pages, **https://jaiderrico.github.io/APP_GYM/**, que se instala desde
 - `fuente/v8711_sin_press_militar.js` (**solo app de Jaider**; justo antes de `initV7();`, después de v8699): quita «Press militar»
   de su rutina propia del lunes (una vez, `settings.v8711`).
 
+### 8.7.12 · Elevaciones frontales en polea
+- `fuente/v8712_frontales_polea.js` (**solo app de Jaider**; justo antes de `initV7();`, después de v8711): crea el ejercicio y lo
+  pone en su push (2 series, una vez, `settings.v8712`).
+
 ## Pasos
 1. `python3 herramientas/mp.py extraer` → deja la última versión en `trabajo/ella` y `trabajo/jaider`.
 2. Edita `trabajo/<app>/assets/index.html`. Comprueba la sintaxis de los `<script>` con `node --check`.

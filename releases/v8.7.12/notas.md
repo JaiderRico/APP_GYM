@@ -1,0 +1,1 @@
+- Push con elevaciones frontales en polea (2 series) en lugar del press militar.
