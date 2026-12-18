@@ -72,6 +72,19 @@ final class SleepLogic {
                 && alarm - start >= MIN_AHEAD;
     }
 
+    // ---------- 8.7.17: llegar a casa con el bloqueo ya en curso ----------
+    static final long ARRIVE_GRACE = 10 * 60000L;   // al llegar tarde, 10 min libres antes del primer bloqueo
+    static final long ARRIVE_AFTER = 5 * 60000L;    // «tarde» = la hora de inicio pasó hace más de 5 min
+
+    /** Primera vez que se ve en casa para esta hora de inicio (arrFor) y el bloqueo ya empezó hace rato: es una llegada. */
+    static boolean arrival(long now, long start, long arrFor) { return arrFor != start && now - start > ARRIVE_AFTER; }
+
+    /** ¿Sigue en los minutos libres de la llegada? arrAt = cuándo llegó (0 = no hubo llegada). */
+    static boolean holding(long now, long arrAt) { return arrAt > 0 && now >= arrAt && now < arrAt + ARRIVE_GRACE; }
+
+    /** Pausa hecha a mano («hasta que me vaya a dormir»): vale hasta la alarma para la que se hizo. */
+    static boolean paused(long now, long pauseUntil) { return pauseUntil > now; }
+
     /** Metros: en la casa (con el margen del GPS) y claramente fuera. */
     static boolean atHome(float distance, float accuracy) { return accuracy <= 300 && distance <= 150 + accuracy; }
 

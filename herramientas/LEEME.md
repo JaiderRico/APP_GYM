@@ -772,3 +772,17 @@ en GitHub Pages, **https://jaiderrico.github.io/APP_GYM/**, que se instala desde
   verduras) y la búsqueda sigue completa. Resumen «🍽 Sírvete: …» con total y aviso de cuántos huevos sumar si hay lata sin huevo.
   Sin claves de datos nuevas; las comidas guardadas llevan `pesada` como siempre.
 
+### 8.7.17 · Modo sueño: suspender hasta dormir y llegada tarde
+- **Solo app de Jaider.** Cambios en `fuente/Sleep.java`, `SleepLogic.java`, `SleepService.java` (classes8.dex, se recompila como dice 8.6.95:
+  `javac --release 8 -cp android-23/android.jar`, `jar cf`, `dalvik-exchange --dex --min-sdk-version=26`; en Ubuntu: `apt install dalvik-exchange
+  android-sdk-platform-23`) y en `fuente/v8690_sueno.js` (también en el index). Sin permisos ni claves de datos nuevas del lado de la página.
+- **Suspender** (pedido de Jaider, sin los 20 grupos de 8 números): comando `pause:1` → `Sleep.pause` guarda `mp_sleep_cfg.pauseUntil` = la alarma
+  del momento (vale hasta esa alarma; `pauseTidy` la borra sola); suelta un bloqueo **automático** en curso (uno manual o la prueba siguen con la salida
+  tediosa) y deja una notificación fija (canal `mp_sleep_v8717p`, id 8696) con «😴 Ya me voy a dormir». `pause:0` → `Sleep.resume`: quita la pausa y el
+  `skip`, y si ya está dentro de la ventana automática (`SleepLogic.autoWindow`) bloquea de una (`start(c,false,true)`) hasta la alarma/las horas elegidas.
+  `inWindow`, `warnSoon` y `watch` no hacen nada mientras está pausado. «Bloquear ya» (manual) también quita la pausa. `load` agrega `paused`, `pauseUntil`.
+- **Llegada tarde**: la primera vez que el automático ve a Jaider en la casa para una hora de inicio (`config.arrFor`) y esa hora pasó hace más de 5 min,
+  no bloquea: avisa (id 8697, «Suspender hasta dormir») y espera 10 min (`SleepLogic.ARRIVE_GRACE`, `arrAt`); luego bloquea. Si sale (> 400 m) `leftHome`
+  borra `arrFor/arrAt` y la próxima llegada vuelve a tener sus 10 min. El aviso de antes del inicio (`warn`) trae también «Suspender hasta dormir».
+- Receptor dinámico NOT_EXPORTED del servicio: acciones `SLEEP_POST` (de antes), `SLEEP_PAUSE` y `SLEEP_NOW`. Pruebas hechas: lógica pura (`SleepLogic`)
+  en Java, y la ventana de la página en Chrome sin cabeza con un `NativeStore` simulado.

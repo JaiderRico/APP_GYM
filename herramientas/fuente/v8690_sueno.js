@@ -31,7 +31,7 @@
     function autoBody(s){
       if(s.auto){
         const start=s.start||s.alarm-slH(s)*36e5;
-        const bed=slWake(s.alarm)?`<p>Se bloquea solo a las <b>${slHour(start)}</b> si estás en la casa.</p>${postBody(s)}`
+        const bed=slWake(s.alarm)?(s.paused?pauseBody(s):`<p>Se bloquea solo a las <b>${slHour(start)}</b> si estás en la casa.</p>${postBody(s)}${pauseBody(s)}`)
           :`<p class="small">Cuando tengas una alarma entre las 3 y las 10 a. m., se bloquea solo ${slH(s)} horas antes.</p>`;
         const last={fuera:'La última vez estabas fuera de la casa: no bloqueó.',sinubicacion:'⚠️ La última vez no pude saber dónde estabas: no bloqueó. Revisa que la ubicación esté encendida.'}[s.last]||'';
         return `<p>✅ <b>Bloqueo automático activado</b></p>${bed}${last?`<p class="small">${last}</p>`:''}
@@ -59,6 +59,14 @@
       const info=used?`<p class="small">⏱ Pospuesto ${used} de 10 min esta noche.</p>`:'';
       if(!s.canPost)return info;
       return `${info}<div class="v8690-row"><button type="button" class="secondary" data-sl="post:5">⏱ Posponer 5 min</button>${left>=10?'<button type="button" class="secondary" data-sl="post:10">⏱ Posponer 10 min</button>':''}</div>`;
+    }
+    // 8.7.17: suspender hasta que me vaya a dormir (sin los 20 grupos de números) y volver con «Ya me voy a dormir».
+    function pauseBody(s){
+      if(s.paused==null)return '';
+      if(s.paused)return `<p class="v8690-warn">⏸ <b>Bloqueo suspendido</b> hasta que digas que te vas a dormir (o hasta tu alarma de las ${slHour(s.pauseUntil)}). También puedes tocar «Ya me voy a dormir» en la notificación.</p>
+        <button type="button" class="primary" data-sl="pause:0">😴 Ya me voy a dormir</button>`;
+      return `<button type="button" class="secondary" data-sl="pause:1">⏸ Suspender hasta que me vaya a dormir</button>
+        <p class="small" style="margin-top:4px">Sin códigos: no se bloquea hasta que toques «Ya me voy a dormir». Si llegas a casa con el bloqueo ya en curso, tienes 10 min libres con un aviso para suspenderlo.</p>`;
     }
     // 8.6.96: cuántas horas bloquea (6 a 10; recomendado 8).
     const slH=s=>s.hours||8;
@@ -96,6 +104,11 @@
         const s=sleepInfo(),h=+a.slice(6);
         if(s&&s.auto&&slWake(s.alarm)&&h>slH(s)&&Date.now()>=s.alarm-h*36e5&&!confirm(`Con ${h} horas ya estarías dentro del bloqueo: si estás en la casa se bloquea de una. ¿Cambiar?`))return;
         sleepCmd(a);sleepPaint()
+      }else if(a==='pause:1'||a==='pause:0'){
+        const ok=sleepCmd(a);
+        if(a==='pause:1')toast(ok?'Suspendido: no se bloquea hasta que toques «Ya me voy a dormir».':'No se pudo suspender: revisa que tengas una alarma puesta.');
+        else{toast(ok?'Listo, a dormir 😴':'No se pudo bloquear. Revisa el permiso.');if(ok)$('#v8690').classList.add('hidden')}
+        sleepPaint()
       }else if(a.startsWith('lead:')){sleepCmd(a);sleepPaint()}
       else if(a.startsWith('auto:')||a==='home'){if(!sleepCmd(a))toast('No se pudo. Revisa los permisos.');sleepPaint()}
       else if(!sleepCmd(a))toast('No pude abrirlo. Búscalo en los ajustes del teléfono.');

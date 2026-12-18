@@ -78,11 +78,16 @@ public class SleepService extends AccessibilityService {
         // 8.6.95: botones «Posponer» del aviso (solo esta app puede mandarlos).
         postReceiver = new BroadcastReceiver() {
             public void onReceive(Context c, Intent i) {
+                String a = i.getAction();
+                if (Sleep.PAUSE_ACTION.equals(a)) { Sleep.pause(SleepService.this); return; }   // 8.7.17
+                if (Sleep.NOW_ACTION.equals(a)) { Sleep.resume(SleepService.this); return; }
                 int m = i.getIntExtra("min", 0);
                 if (m == 5 || m == 10) Sleep.postpone(SleepService.this, m);
             }
         };
         IntentFilter pf = new IntentFilter(Sleep.POST_ACTION);
+        pf.addAction(Sleep.PAUSE_ACTION);
+        pf.addAction(Sleep.NOW_ACTION);
         try {
             if (android.os.Build.VERSION.SDK_INT >= 33)
                 Context.class.getMethod("registerReceiver", BroadcastReceiver.class, IntentFilter.class, int.class)
@@ -181,6 +186,8 @@ public class SleepService extends AccessibilityService {
     private void watch(long now) {
         if (!Sleep.auto(this) || !screenOn()) return;
         handler.postDelayed(tick, 30000);
+        Sleep.pauseTidy(this, now);
+        if (Sleep.paused(this, now)) return;              // 8.7.17: suspendido hasta «Ya me voy a dormir»
         long t = SystemClock.elapsedRealtime();
         if (checking || (checkedAt != 0 && t - checkedAt < 60000)) return;
         if (warnSoon(now, t)) return;
@@ -194,6 +201,8 @@ public class SleepService extends AccessibilityService {
                 if (l == null) { Sleep.last = "sinubicacion"; return; }
                 boolean home = SleepLogic.atHome(Sleep.distance(SleepService.this, l), l.getAccuracy());
                 Sleep.last = home ? "casa" : "fuera";
+                if (!home && SleepLogic.away(Sleep.distance(SleepService.this, l), l.getAccuracy())) Sleep.leftHome(SleepService.this);
+                if (home && Sleep.arrivalHold(SleepService.this, System.currentTimeMillis())) return;   // 8.7.17: 10 min libres al llegar
                 if (home) Sleep.start(SleepService.this, false, true);
             }
         });
@@ -202,6 +211,7 @@ public class SleepService extends AccessibilityService {
     /** 8.6.95: faltan pocos minutos para el automático → aviso (una vez por hora de inicio), solo si está en la casa. */
     private boolean warnSoon(long now, long t) {
         if (now <= Sleep.config(this).getLong("skip", 0)) return false;
+        if (Sleep.paused(this, now)) return false;
         long alarm = Sleep.nextAlarm(this);
         final long start = SleepLogic.autoStart(alarm, Sleep.postUntil(this, alarm), Sleep.span(this));
         if (!SleepLogic.warnWindow(now, alarm, Sleep.hourOf(alarm), start, Sleep.lead(this) * 60000L)) return false;

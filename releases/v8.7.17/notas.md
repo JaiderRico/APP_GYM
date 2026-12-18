@@ -1,0 +1,2 @@
+- Modo sueño: botón «Suspender hasta que me vaya a dormir» (sin los códigos) y «Ya me voy a dormir» (también en la notificación).
+- Si llegas a casa con el bloqueo ya en curso, tienes 10 minutos libres con un aviso para suspenderlo.
