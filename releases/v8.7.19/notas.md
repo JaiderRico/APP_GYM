@@ -1,0 +1,1 @@
+- Comida: nueva pestaña «Antojitos» para anotar lo que se te antoja (papa con limón, etc.). La llenas tú o Claude durante una charla.

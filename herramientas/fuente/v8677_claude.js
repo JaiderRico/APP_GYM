@@ -47,6 +47,7 @@
             seen.add(key);out.push(`${y.t} ${y.g} g${id?'':' (sin reconocer)'}`)}}
         try{api.Ajuste()}catch{}return 'despensa: '+out.join(', ')},
     };
+    window.v8677Run=RUN;   // 8.7.19: otros bloques (antojitos) le agregan órdenes
     let busy=false,acks=[];
     async function revisar(){
       if(busy||!hmCode()||document.visibilityState==='hidden')return;busy=true;

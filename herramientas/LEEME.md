@@ -791,3 +791,12 @@ en GitHub Pages, **https://jaiderrico.github.io/APP_GYM/**, que se instala desde
 - `SleepService.java`: botón `pauseBtn` «⏸ Suspender hasta dormir» en la capa (solo si el bloqueo es automático y no es prueba; llama `Sleep.pause`).
   Antes (8.7.17) solo estaba en la página y en las notificaciones, y no servía con el teléfono ya bloqueado. Sin códigos, a propósito (pedido de Jaider).
 
+### 8.7.19 · Antojitos
+- `fuente/v8719_antojitos.js` (**solo app de Jaider**; justo antes de `initV7();`, al final, después de v8716; necesita v8639 y v8677): Comida → 4.ª pestaña
+  «🍟 Antojitos» (`data-v8719-tab`, se agrega al final de `#v8639Tabs` tras cada `renderFood`; con ella abierta `#foodBody.v8719-on` esconde lo demás y
+  muestra `#v8719Card`). Lista de lo que se le antoja (ej. «papa con limón»): campo + Agregar, ✓ = ya lo comí (queda abajo tachado, ↩ lo regresa), ✕ lo quita.
+  Datos: `settings.v8719.items [{id,n,nota?,at,done?,doneAt?,by?:'claude'}]` (sin duplicados por nombre sin tildes/mayúsculas).
+- **Órdenes de Claude** (Claude_Bandeja, como las comidas): `{"id":"…","tipo":"antojo","accion":"agregar|quitar|comido","nombre":"papa","nota":"…"}`
+  o con varios: `"items":[{"nombre":"…","nota":"…"}]`. Para eso `v8677_claude.js` ahora hace `window.v8677Run=RUN` y este bloque le agrega `RUN.antojo`.
+  `claude_estado` suma `antojitos [{id,n,nota?,hecho?,desde}]` (gas envuelto) para que Claude vea la lista antes de agregar.
+- Prueba: Chrome sin cabeza 390×844 con `localStorage mp_admin_code` puesto y el Apps Script interceptado (hay que esconder `#v88Over` de Novedades).
