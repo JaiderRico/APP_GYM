@@ -800,3 +800,14 @@ en GitHub Pages, **https://jaiderrico.github.io/APP_GYM/**, que se instala desde
   o con varios: `"items":[{"nombre":"…","nota":"…"}]`. Para eso `v8677_claude.js` ahora hace `window.v8677Run=RUN` y este bloque le agrega `RUN.antojo`.
   `claude_estado` suma `antojitos [{id,n,nota?,hecho?,desde}]` (gas envuelto) para que Claude vea la lista antes de agregar.
 - Prueba: Chrome sin cabeza 390×844 con `localStorage mp_admin_code` puesto y el Apps Script interceptado (hay que esconder `#v88Over` de Novedades).
+
+### 8.7.20 · Caminadora
+- `fuente/v8720_caminadora.js` (**solo app de Jaider**; justo antes de `initV7();`, al final, después de v8719; necesita v8615): tarjeta `#v8720`
+  «🏃 Caminadora» arriba de Cuerpo → Caminar (hermana de `#cpWalkForm`, no la toca). Al terminar anota lo que marca la pantalla: tiempo
+  (`30` o `mm:ss`, mínimo 1 min), velocidad (máx. 10 km/h, el tope de esa caminadora), distancia y calorías de la pantalla. Guarda en
+  `data.walks` como las de v8615 (`place:'cinta'`) con campos nuevos opcionales `cal` (solo de referencia, no entra en el gasto) y `src:'cam'`;
+  por eso cuentan en «Esta semana» y en el gasto del día. Muestra la semana (sesiones, minutos, km, kcal de pantalla) y las últimas 5 con 🗑.
+  Se monta con un `setInterval` de 0,8 s (la pestaña Cuerpo se reconstruye) y se redibuja solo si cambió la lista y no está escribiendo.
+  Al guardar/borrar hace clic en `#cpTabs [data-cp="caminar"]` para que v8615 redibuje su lista (sus funciones no son globales).
+- Dato de la caminadora de Jaider (Bluetooth `Treadmill-UM-0108FF`): conecta, pero no manda datos estándar (probado con SPAX y Ble FTMS el 2026-12-18),
+  por eso se anota a mano. Si algún día se quiere automático, probar con una app de datos crudos antes de tocar la página.

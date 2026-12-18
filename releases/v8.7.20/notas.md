@@ -1,0 +1,1 @@
+- Cuerpo → Caminar: nueva tarjeta «Caminadora» para anotar lo que marca la pantalla (tiempo, velocidad, distancia y calorías) con el resumen de la semana.
