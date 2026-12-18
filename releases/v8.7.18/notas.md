@@ -1,0 +1,1 @@
+- Modo sueño: botón «Suspender hasta dormir» también en la pantalla de bloqueo (bloqueo automático), sin códigos.

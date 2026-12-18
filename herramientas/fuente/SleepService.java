@@ -55,7 +55,7 @@ public class SleepService extends AccessibilityService {
     private final Button[] keys = new Button[10];
     private ExitCode code;
     private BroadcastReceiver receiver, postReceiver;
-    private Button post5, post10;
+    private Button post5, post10, pauseBtn;
 
     private final Runnable tick = new Runnable() {
         public void run() { update(); }
@@ -260,6 +260,8 @@ public class SleepService extends AccessibilityService {
         long alarm = Sleep.nextAlarm(this);
         post5.setVisibility(Sleep.canPost(this, now, alarm, 5) ? View.VISIBLE : View.GONE);
         post10.setVisibility(Sleep.canPost(this, now, alarm, 10) ? View.VISIBLE : View.GONE);
+        pauseBtn.setVisibility(Sleep.prefs(this).getBoolean("auto", false) && !Sleep.prefs(this).getBoolean("test", false)
+                ? View.VISIBLE : View.GONE);
         if (SystemClock.elapsedRealtime() - idleSince > (code == null ? IDLE_LOCK : 2 * IDLE_LOCK)) lock();
     }
 
@@ -292,6 +294,10 @@ public class SleepService extends AccessibilityService {
         });
         post10 = button(box, "⏱ Posponer 10 min", false, new View.OnClickListener() {
             public void onClick(View v) { Sleep.postpone(SleepService.this, 10); }
+        });
+        // 8.7.18: suspender desde la propia capa (solo en el bloqueo automático), sin los 20 grupos de números.
+        pauseBtn = button(box, "⏸ Suspender hasta dormir", false, new View.OnClickListener() {
+            public void onClick(View v) { Sleep.pause(SleepService.this); }
         });
         button(box, "📞 Llamar", false, new View.OnClickListener() {
             public void onClick(View v) { leave(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:"))); }

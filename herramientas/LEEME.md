@@ -786,3 +786,8 @@ en GitHub Pages, **https://jaiderrico.github.io/APP_GYM/**, que se instala desde
   borra `arrFor/arrAt` y la próxima llegada vuelve a tener sus 10 min. El aviso de antes del inicio (`warn`) trae también «Suspender hasta dormir».
 - Receptor dinámico NOT_EXPORTED del servicio: acciones `SLEEP_POST` (de antes), `SLEEP_PAUSE` y `SLEEP_NOW`. Pruebas hechas: lógica pura (`SleepLogic`)
   en Java, y la ventana de la página en Chrome sin cabeza con un `NativeStore` simulado.
+
+### 8.7.18 · Suspender también desde la capa de bloqueo
+- `SleepService.java`: botón `pauseBtn` «⏸ Suspender hasta dormir» en la capa (solo si el bloqueo es automático y no es prueba; llama `Sleep.pause`).
+  Antes (8.7.17) solo estaba en la página y en las notificaciones, y no servía con el teléfono ya bloqueado. Sin códigos, a propósito (pedido de Jaider).
+
