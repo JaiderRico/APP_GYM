@@ -811,3 +811,26 @@ en GitHub Pages, **https://jaiderrico.github.io/APP_GYM/**, que se instala desde
   Al guardar/borrar hace clic en `#cpTabs [data-cp="caminar"]` para que v8615 redibuje su lista (sus funciones no son globales).
 - Dato de la caminadora de Jaider (Bluetooth `Treadmill-UM-0108FF`): conecta, pero no manda datos estándar (probado con SPAX y Ble FTMS el 2026-12-18),
   por eso se anota a mano. Si algún día se quiere automático, probar con una app de datos crudos antes de tocar la página.
+
+### 8.7.21 · Completar la cena, Antojitos de verdad, caminadora en vivo, sueño a 7 h y sin muñequitos
+**Solo app de Jaider.** Orden al final del index: v8719 → v8720 → v8721 → v8722 → v8723 → v8724 → `initV7();`.
+- `fuente/v8721_completar_cena.js`: las porciones de la cena son fijas (v8697); si no llega a lo que le queda del día (≥ 90 kcal), Pesar → Cena
+  muestra qué comer ADEMÁS y lo suma (`data-v8721-add`; deja `S.fix=true`, sin 🎯). En Comida → Hoy, `#v8721Day` hace lo mismo cuando ya están las tres
+  comidas (se guarda como snack). `window.v8721Extra(rows,k,p,noCarb)` → `[{id,g}]`. Sin claves de datos.
+- `fuente/v8719_antojitos.js` (reescrito; la lista de 8.7.19 NO era lo que quería): describe la comida que quiere hacer y dice si es viable para
+  almuerzo o cena, los gramos de cada cosa y qué sumar. Reconoce ingredientes en el teléfono (`local`); platos o palabras que no conoce → IA (`conIA`, solo
+  identifica; los gramos los calcula `calc` con `v8633Budget`). Respeta cantidades escritas (`r.u`). Guarda con `v8677Run.comida`.
+  `settings.v8719.items` = textos usados. La orden `antojo` de Claude y `claude_estado.antojitos` siguen igual.
+- `fuente/v8720_caminadora.js` (reescrito): temporizador en vivo (él cambia la velocidad en la app igual que en la máquina; km y kcal por tramos),
+  `localStorage mp_cam_live_v1`, y meta progresiva `settings.v8720 {min,kmh,ok,hard}` (reglas en el encabezado). `data.walks` suma `meta` y `feel`.
+- Modo sueño: `v8690_sueno.js` manda `hours:7` una sola vez (`settings.v8721sueno`); el valor por defecto nativo sigue en 8.
+- Se quitaron del index las animaciones 3D de ejercicios (`HYA`, `hyaBtn`, `#hyaModal`, «▶ Cómo se hace»). `fuente/v8610_hipertrofia.js` todavía las
+  trae como referencia: si vuelves a pegar ese bloque, no las regreses.
+- `fuente/v8722_uso.js`: mide el uso (Ajustes → Datos → «📊 Qué uso de la app»): segundos, visitas y toques por lugar y por tarjeta en
+  `localStorage mp_uso_v1` (no va en el respaldo). `claude_estado.uso` lo lleva para que Claude lo lea y proponga qué quitar. Si creas una
+  pantalla o pestaña nueva, agrégala a `TODOS`.
+- `fuente/v8723_ordenar.js`: Resumen corto (encabezado con el entreno de hoy o «Continuar»; lo que va después de `#homeExtras` queda en
+  `#v8723Mas`), y esconde `.v8641-hs`. En v8615 (fuente e index) «Registrar caminata» quedó solo para afuera y plegado. En el index base,
+  el calentamiento dice «sin descanso» cuando v8716 no lo da.
+- `fuente/v8724_objetivo.js`: un solo objetivo por serie. Envuelve `todayTarget` (descarga = mismo peso y reps para RIR 3; sigue el peso de hoy),
+  `v8618Base` (botones = objetivo ±1), `seriesGuidance` y `renderFocus` (sin botones de la vez pasada; peso inicial = objetivo, `ex.tgt21`).

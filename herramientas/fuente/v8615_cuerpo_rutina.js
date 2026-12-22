@@ -103,17 +103,16 @@
   function v8615RenderWalkForm(){
     const host=$('#cpWalkForm');if(!host)return;const w=v8615WalkEdit?walkList().find(x=>x.id===v8615WalkEdit):null;
     const last=[...walkList()].sort((a,b)=>b.date.localeCompare(a.date)||(b.at||0)-(a.at||0))[0];
-    const place=v8615Place||w?.place||last?.place||'cinta';
-    host.innerHTML=`<div class="card"><div class="row between" style="gap:8px"><strong>${w?'✏️ Editar caminata':'🚶 Registrar caminata'}</strong>${w?'<button type="button" class="secondary mini" data-walk-cancel>Cancelar</button>':''}</div>
-<div class="cp-seg" style="margin-top:10px"><button type="button" data-walk-place="cinta" class="${place==='cinta'?'on':''}">Caminadora</button><button type="button" data-walk-place="afuera" class="${place==='afuera'?'on':''}">Afuera</button></div>
+    const place=v8615Place||w?.place||'afuera'; // 8.7.21: la caminadora tiene su propia tarjeta (v8720)
+    host.innerHTML=`<details${w?' open':''}><summary>${w?'✏️ Editar caminata':'🚶 Registrar una caminata afuera'}</summary><div class="card"><div class="row between" style="gap:8px">${w?'<button type="button" class="secondary mini" data-walk-cancel>Cancelar</button>':''}</div>
 <div class="cp-grid"><div class="field"><label for="wkDate">Fecha</label><input type="date" id="wkDate" value="${esc(w?.date||today())}"></div>
 <div class="field"><label for="wkMin">Minutos</label><input type="number" id="wkMin" min="1" step="1" inputmode="numeric" placeholder="30" value="${w?esc(w.min):''}"></div>
 <div class="field"><label for="wkKmh">Velocidad (km/h)</label><input type="number" id="wkKmh" min="0" step="0.1" inputmode="decimal" placeholder="${last?.kmh?esc(last.kmh):'5.0'}" value="${w?.kmh?esc(w.kmh):''}"></div>
-<div class="field ${place==='cinta'?'':'cp-dim'}"><label for="wkIncl">Inclinación (%)</label><input type="number" id="wkIncl" min="0" max="20" step="0.5" inputmode="decimal" placeholder="${last?.incl?esc(last.incl):'0'}" value="${w?.incl?esc(w.incl):''}"></div>
+<div class="field ${place==='cinta'?'':'hidden'}"><label for="wkIncl">Inclinación (%)</label><input type="number" id="wkIncl" min="0" max="20" step="0.5" inputmode="decimal" placeholder="${last?.incl?esc(last.incl):'0'}" value="${w?.incl?esc(w.incl):''}"></div>
 <div class="field"><label for="wkKm">Distancia (km)</label><input type="number" id="wkKm" min="0" step="0.01" inputmode="decimal" placeholder="opcional" value="${w?.km?esc(w.km):''}"></div>
 <div class="field"><label for="wkNote">Nota</label><input id="wkNote" maxlength="80" placeholder="opcional" value="${esc(w?.note||'')}"></div></div>
 <p class="small" style="margin:8px 0 0">Si no pones distancia, la calculo con la velocidad y los minutos. Solo caminar: más de ${v8615N(V8615_TROTE)} km/h ya es casi trote.</p>
-<button type="button" class="primary" data-walk-save style="width:100%;margin-top:10px">${w?'Guardar cambios':'Guardar caminata'}</button></div>`;
+<button type="button" class="primary" data-walk-save style="width:100%;margin-top:10px">${w?'Guardar cambios':'Guardar caminata'}</button></div></details>`;
   }
   function v8615RenderWalks(){
     if(!$('#cpWalkForm'))return;if(!$('#wkMin'))v8615RenderWalkForm();

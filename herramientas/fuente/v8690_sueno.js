@@ -70,6 +70,8 @@
     }
     // 8.6.96: cuántas horas bloquea (6 a 10; recomendado 8).
     const slH=s=>s.hours||8;
+    // 8.7.21 (pedido de Jaider): pasa a 7 horas una sola vez; después manda lo que él elija.
+    setTimeout(()=>{try{const s=sleepInfo();if(!s||s.hours==null||data.settings.v8721sueno)return;if(s.hours===7||sleepCmd('hours:7')){data.settings.v8721sueno=true;persist(true);sleepPaint()}}catch(e){console.error(e)}},2500);
     function hoursBody(s){
       if(s.hours==null)return '';
       const b=n=>`<button type="button" class="${s.hours===n?'primary':'secondary'}" data-sl="hours:${n}">${n} h</button>`;

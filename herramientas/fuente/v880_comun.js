@@ -54,6 +54,17 @@
   // a: j = Mi Progreso (Jaider), e = Ella, l = Libre. Al publicar una versión, agrega arriba su entrada.
   const V88_APP=(typeof MP_PUBLICA!=='undefined'&&MP_PUBLICA)?'l':(MP_APK_IS_ELLA?'e':'j');
   const V88_NOV=[
+    {v:'8.7.21',f:'2026-12-21',i:[
+      ['j','🍽 Cena: si con tus porciones de siempre no llegas a las calorías del día, te dice qué comer además y lo sumas con un toque. También sale en Comida → Hoy si ya registraste todo y quedaste corto.'],
+      ['j','🍟 Antojitos cambió: escribes lo que quieres hacer (por ejemplo «torticas de papa con atún y mozzarella») y te dice si te sirve de almuerzo o cena, cuánto usar de cada cosa y qué proteína sumar.'],
+      ['j','🏃 Caminadora (Cuerpo → Caminar): ahora es temporizador. Tocas Empezar, le vas cambiando la velocidad igual que en la máquina y calcula tiempo, kilómetros y calorías. Te pone una meta del día que sube poco a poco.'],
+      ['j','📊 Ajustes → Datos → «Qué uso de la app»: mide en qué partes pasas más tiempo y cuáles no abres, para decidir qué quitar.'],
+      ['j','🏠 Resumen más corto: arriba lo de hoy, el entreno que toca (o «Continuar» si quedó a medias) y la semana. Lo demás está en «Ver más».'],
+      ['j','🚶 Un solo formulario de caminadora; el de abajo es para caminar afuera y sale plegado.'],
+      ['j','🎯 En cada serie, el peso y las repeticiones que ofrece son los del objetivo (una menos, igual o una más). En semana de descarga el objetivo es el mismo peso con menos repeticiones.'],
+      ['j','😴 Modo sueño: el bloqueo pasa de 8 a 7 horas antes de la alarma.'],
+      ['j','🧹 Quité los muñequitos de «Cómo se hace» de los ejercicios.'],
+    ]},
     {v:'8.6.80',f:'2026-12-08',i:[
       ['j','🍚 Volvió el arroz: los almuerzos y cenas del plan ahora llevan arroz junto a la papa, la criolla, el maduro o el patacón (menos caldo, pasta y arepa). Las porciones se reparten para seguir en tu meta, y la receta te dice cuánto arroz crudo medir.'],
       ['j','🥬 Arreglado: «repollo» en «Lo que tengo» ya no se cuenta como pollo.'],
