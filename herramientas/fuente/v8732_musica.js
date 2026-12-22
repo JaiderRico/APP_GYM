@@ -18,6 +18,7 @@
       if(document.visibilityState==='hidden')return;
       const has=hasMedia(),inl=$('#focusContent .v32-in');let el=$('#v32Mu');
       const was=playing;playing=has&&mediaKey('active');if(playing)seen=Date.now();
+      if(!mini&&Date.now()-touch>8000)mini=true;   // se encoge sola para no tapar
       const show=want()&&has&&!inl&&(inSession()||Date.now()-Math.max(seen,touch)<12e4);
       if(!show){el?.remove();key=''}
       else{

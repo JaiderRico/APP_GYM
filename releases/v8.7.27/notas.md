@@ -1,0 +1,3 @@
+- Menú del restaurante: cada plato en su propio botón, y el de esta semana ya queda cargado
+- Cálculo del almuerzo corregido (cebolla de huevo, té)
+- Los controles de música se encogen solos

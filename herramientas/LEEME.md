@@ -880,3 +880,8 @@ Orden al final del index: … v8730 → v8731 → v8732 → v8733 → v8734 → 
 - `fuente/v8719_antojitos.js`: «Más comida / Más proteína» (`settings.v8719.modo`), receta (`items[].rec`) y kcal por 100 g; alimento nuevo `molidamagra`.
   Valores revisados con USDA el 2026-12-22: molida 80/20 = 272 y 90/10 = 230 kcal/100 g cocida (la app usa 250), arroz sin aceite 130 (la app usa 145, con aceite), cebolla 40.
 - Prueba: Chrome sin cabeza con `window.__T=s=>eval(s)` puesto antes de `initV7();` (en una copia) para sembrar datos y manejar la app.
+
+### 8.7.27 · Menú del restaurante separado (solo Jaider)
+- `fuente/v8735_menu.js` (después de v8734, antes de `initV7();`): `v8735Sep(days)` deja una opción por botón al leer, guardar y con el menú ya guardado; porciones por
+  opción suelta en Pesar; siembra una vez el menú del 21 al 27 de diciembre (`settings.v8735`). En la base del index se cambiaron los dos textos que piden el menú a la IA
+  (foto: «Pasa este menú semanal a texto…», y «Ordenar con IA»). v8732: los controles flotantes se encogen a los 8 s.
