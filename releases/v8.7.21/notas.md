@@ -1,0 +1,7 @@
+- Cena: si no llegas a las calorías del día, te dice qué comer además y lo sumas con un toque.
+- Antojitos: escribes lo que quieres hacer y te dice si te sirve de almuerzo o cena, las cantidades y la proteína que falta.
+- Caminadora: temporizador en vivo con cambio de velocidad, kilómetros, calorías y una meta que sube poco a poco.
+- Entreno: el peso y las repeticiones que ofrece son los del objetivo; en semana de descarga, mismo peso y menos repeticiones.
+- Resumen más corto, con el entreno de hoy y «Continuar» si quedó a medias.
+- Ajustes → Datos → «Qué uso de la app».
+- Modo sueño: 7 horas antes de la alarma. Sin los muñequitos de «Cómo se hace».
