@@ -54,6 +54,10 @@
   // a: j = Mi Progreso (Jaider), e = Ella, l = Libre. Al publicar una versión, agrega arriba su entrada.
   const V88_APP=(typeof MP_PUBLICA!=='undefined'&&MP_PUBLICA)?'l':(MP_APK_IS_ELLA?'e':'j');
   const V88_NOV=[
+    {v:'8.7.25',f:'2026-12-21',i:[
+      ['j','💪 Press inclinado: baja a 25 kg por mancuerna, de 10 a 14 repeticiones y guardándote 1 o 2, para mejorar la técnica. Cuando hagas 14 en todas las series, te propone volver a 30.'],
+      ['j','🔒 Modo sueño: WhatsApp y Spotify solo se pueden usar en pantalla completa y entrando desde la pantalla de bloqueo. En miniatura, en media pantalla o con la barra lateral abierta, se vuelve a bloquear.'],
+    ]},
     {v:'8.7.24',f:'2026-12-21',i:[
       ['j','😴 Modo sueño: ya bloqueado, solo quedan Llamar, WhatsApp, Spotify y la salida con los 20 códigos. Se quitaron suspender y posponer de esa pantalla.'],
       ['j','🔒 Si desde WhatsApp o Spotify abres la barra lateral, otra app en ventana flotante o la pantalla dividida, el teléfono vuelve a la pantalla de bloqueo.'],

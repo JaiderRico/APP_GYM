@@ -862,3 +862,9 @@ en GitHub Pages, **https://jaiderrico.github.io/APP_GYM/**, que se instala desde
   Solo se lee el nombre del paquete de cada ventana.
 - Compilar: `apt-get update && apt-get install dalvik-exchange android-sdk-platform-23` y lo de 8.6.95.
 - `fuente/v8729_dos_calentamientos.js` (después de v8728): `warmupScheme` devuelve como máximo dos series.
+
+### 8.7.25 · Press inclinado a 25 kg
+- `fuente/v8730_press_tecnica.js` (solo Jaider, después de v8729): reglas en su encabezado; datos `settings.v8730`.
+- **Modo sueño** (Jaider encontró dos huecos en 8.7.24: segunda vez con la barra lateral, y Spotify en miniatura): `session` = app elegida en la capa y solo esa
+  vale (abrirla desde la barra no desbloquea); `intruders` nunca pasa a «de siempre»; `fills()` exige pantalla completa; `kick()` = atrás + inicio + capa.
+  `load` trae `sees`: si es false, la página pide apagar y prender el permiso.

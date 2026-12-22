@@ -41,6 +41,12 @@ public final class Sleep {
     static final String SPOTIFY = "com.spotify.music";
     static final String[] WHATSAPP = {"com.whatsapp", "com.whatsapp.w4b"};   // 8.7.24
 
+    /** WhatsApp o Spotify: se usan solo entrando desde la capa. */
+    static boolean chosen(String p) {
+        for (String w : WHATSAPP) if (w.equals(p)) return true;
+        return SPOTIFY.equals(p);
+    }
+
     static volatile String homeMsg = "", last = "";
 
     interface Found { void on(Location l); }
@@ -80,7 +86,7 @@ public final class Sleep {
             SharedPreferences p = prefs(c);
             long until = p.getLong("until", 0);
             long active = SleepLogic.active(now, p.getLong("start", 0), until) ? until : 0;
-            return "{\"ready\":" + (SleepService.instance != null) + ",\"enabled\":" + enabled(c)
+            return "{\"ready\":" + (SleepService.instance != null) + ",\"sees\":" + SleepService.sees() + ",\"enabled\":" + enabled(c)
                     + ",\"alarm\":" + alarm + ",\"until\":" + SleepLogic.until(now, alarm, span(c)) + ",\"hours\":" + hours(c)
                     + ",\"active\":" + active + ",\"perm\":" + fine(c) + ",\"bg\":" + background(c)
                     + ",\"home\":" + hasHome(c) + ",\"auto\":" + auto(c)

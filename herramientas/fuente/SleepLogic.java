@@ -91,6 +91,15 @@ final class SleepLogic {
     static boolean away(float distance, float accuracy) { return accuracy <= 300 && distance - accuracy > 400; }
 
     /** La capa solo tapa con el teléfono desbloqueado, sin llamada y fuera de reloj/teléfono. */
+    /** ¿La ventana llena la pantalla? (70 % o más; una miniatura o media pantalla, no) */
+    static boolean fills(int w, int h, int screenW, int screenH) { return (long) w * h * 10 >= (long) screenW * screenH * 7; }
+
+    /** 8.7.25: ¿esta app puede verse? chosen = WhatsApp o Spotify (solo la que se abrió desde la capa); el inicio, solo mientras esa app abre. */
+    static boolean pass(boolean allowed, boolean chosen, boolean session, boolean launcher, boolean grace) {
+        if (chosen) return session;
+        return allowed || (launcher && grace);
+    }
+
     /**
      * 8.7.24: ¿esta ventana es de otra app? type: 1 app, 2 teclado, 3 sistema, 4 capa de accesibilidad, 5 divisor. Una app cuenta siempre; lo que va
      * por encima (la barra lateral) solo si está abierta de verdad: su pestañita en el borde es delgada y no cuenta.

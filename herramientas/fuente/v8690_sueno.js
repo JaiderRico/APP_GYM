@@ -22,7 +22,7 @@
         ?`<p>⏰ Tu próxima alarma: <b>${slHour(s.alarm)}</b></p>`
         :'<p class="v8690-warn">⚠️ <b>No tienes ninguna alarma puesta.</b> Ponla antes de dormir: esta app no te despierta.</p>';
       return `${top}${autoBody(s)}
-        <p class="small">Quedan libres WhatsApp, Spotify, las llamadas y la alarma cuando suene. Si desde ahí abres otra app o la barra lateral, vuelve a bloquearse. <b>Salir antes es aburrido a propósito:</b> copiar 20 grupos de 8 números (en la prueba, 2).</p>
+        <p class="small">Quedan libres WhatsApp, Spotify, las llamadas y la alarma cuando suene. Si desde ahí abres otra app o la barra lateral, vuelve a bloquearse. <b>Salir antes es aburrido a propósito:</b> copiar 20 grupos de 8 números (en la prueba, 2).</p>${s&&s.ready&&s.sees===false?'<p class="small" style="color:var(--orange,#f59e0b)">Para bloquear también la barra lateral y las miniaturas, apaga y vuelve a prender el permiso de accesibilidad. <button type="button" class="secondary mini" data-sl="settings">Abrir permiso</button></p>':''}
         <button type="button" class="secondary" data-sl="clock">⏰ Poner o revisar la alarma</button>
         <button type="button" class="secondary" data-sl="test">Probar 2 minutos</button>
         <button type="button" class="secondary" data-sl="start">😴 Bloquear ya (hasta las ${slHour(s.until)}${byAlarm?'':`, ${slH(s)} horas`})</button>`;

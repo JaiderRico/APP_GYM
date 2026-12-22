@@ -1,0 +1,3 @@
+- Modo sueño: WhatsApp y Spotify solo en pantalla completa y entrando desde la pantalla de bloqueo; en miniatura o con la barra lateral, se vuelve a bloquear.
+- Press inclinado: 25 kg, 10 a 14 repeticiones, para mejorar la técnica.
+- «Empezar entrenamiento» ya no queda tapado por la barra de abajo.

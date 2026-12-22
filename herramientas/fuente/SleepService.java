@@ -52,6 +52,11 @@ public class SleepService extends AccessibilityService {
     private Set<String> allowed = new HashSet<String>();
     private Set<String> ignored = new HashSet<String>();
     private boolean allowedApp;
+    // 8.7.25: la app a la que se salió desde la capa (WhatsApp o Spotify). Solo esa vale: abrirla desde la barra lateral no quita el bloqueo.
+    private String session = "";
+    private Set<String> launchers = new HashSet<String>();
+    private final Set<String> intruders = new HashSet<String>();   // paquetes que ya abrieron algo encima (la barra lateral)
+    private long holdUntil;
     private long graceUntil, idleSince, checkedAt;
     private boolean checking;
     private View overlay;
@@ -70,7 +75,7 @@ public class SleepService extends AccessibilityService {
         instance = this;
         receiver = new BroadcastReceiver() {
             public void onReceive(Context c, Intent i) {
-                if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) allowedApp = false;
+                if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) { allowedApp = false; session = ""; }
                 idleSince = SystemClock.elapsedRealtime();
                 update();
             }
@@ -125,6 +130,12 @@ public class SleepService extends AccessibilityService {
 
     public void onInterrupt() { }
 
+    /** ¿El permiso ya deja ver qué apps hay abiertas? (a quien lo dio antes de 8.7.24 puede tocarle apagarlo y prenderlo) */
+    static boolean sees() {
+        try { return instance != null && (instance.getServiceInfo().getCapabilities() & 1) != 0 && !instance.getWindows().isEmpty(); }
+        catch (Throwable e) { return false; }
+    }
+
     /** Se llama desde el hilo de la página: todo lo de la capa debe correr en el hilo principal. */
     void begin() {
         handler.post(new Runnable() {
@@ -143,6 +154,14 @@ public class SleepService extends AccessibilityService {
 
     private void lists() {
         allowed = Sleep.allowed(this);
+        launchers = new HashSet<String>();
+        try {
+            for (android.content.pm.ResolveInfo i : getPackageManager().queryIntentActivities(
+                    new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0)) launchers.add(i.activityInfo.packageName);
+            android.content.pm.ResolveInfo h = getPackageManager().resolveActivity(
+                    new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0);
+            if (h != null) launchers.add(h.activityInfo.packageName);
+        } catch (Throwable ignoredError) { }
         ignored = new HashSet<String>();
         ignored.add("android");
         ignored.add("com.android.systemui");
@@ -164,14 +183,21 @@ public class SleepService extends AccessibilityService {
                 AccessibilityNodeInfo n = w.getRoot();
                 if (n == null) continue;
                 w.getBoundsInScreen(r);
-                if (w.getType() != 1) usual.add(n.getPackageName() + "|" + r.width() + "x" + r.height());
+                if (w.getType() != 1 && !intruders.contains(String.valueOf(n.getPackageName()))) usual.add(n.getPackageName() + "|" + r.width() + "x" + r.height());
                 n.recycle();
             }
         } catch (Throwable ignoredError) { }
     }
 
+    /** ¿Esta app puede estar a la vista ahora? Reloj, teléfono y alarma siempre; WhatsApp y Spotify solo la que se abrió desde la capa. */
+    private boolean pass(String p) {
+        return SleepLogic.pass(allowed.contains(p), Sleep.chosen(p), p.equals(session), launchers.contains(p),
+                SystemClock.elapsedRealtime() < graceUntil);
+    }
+
     /** ¿Hay otra app a la vista además de la permitida? (barra lateral abierta, ventana flotante, pantalla dividida) */
     private boolean foreign() {
+        boolean found = false, small = false, full = false;
         try {
             android.util.DisplayMetrics m = new android.util.DisplayMetrics();
             ((WindowManager) getSystemService(WINDOW_SERVICE)).getDefaultDisplay().getRealMetrics(m);
@@ -181,12 +207,33 @@ public class SleepService extends AccessibilityService {
                 if (n == null || n.getPackageName() == null) continue;
                 String p = n.getPackageName().toString();
                 w.getBoundsInScreen(r);
-                boolean ok = allowed.contains(p) || ignored.contains(p) || (w.getType() != 1 && usual.contains(p + "|" + r.width() + "x" + r.height()));
+                if (w.getType() == 1 && p.equals(session)) {
+                    if (SleepLogic.fills(r.width(), r.height(), m.widthPixels, m.heightPixels)) full = true; else small = true;
+                }
+                boolean ok = pass(p) || ignored.contains(p) || (w.getType() != 1 && usual.contains(p + "|" + r.width() + "x" + r.height()));
                 n.recycle();
-                if (SleepLogic.foreign(w.getType(), ok, r.width(), r.height(), m.widthPixels, m.heightPixels)) return true;
+                if (SleepLogic.foreign(w.getType(), ok, r.width(), r.height(), m.widthPixels, m.heightPixels)) {
+                    found = true;
+                    if (w.getType() != 1) intruders.add(p);
+                }
             }
         } catch (Throwable ignoredError) { }
-        return false;
+        // La app elegida en miniatura o en media pantalla deja ver otras: tampoco vale (los cuadros de diálogo no cuentan: su app sigue llena).
+        return found || (small && !full && SystemClock.elapsedRealtime() > graceUntil);
+    }
+
+    /** Vuelve a la capa: «atrás» cierra la barra lateral, «inicio» saca la otra app, y la capa sale un instante después. */
+    private void kick() {
+        allowedApp = false;
+        session = "";
+        graceUntil = 0;
+        holdUntil = SystemClock.elapsedRealtime() + 350;
+        performGlobalAction(GLOBAL_ACTION_BACK);
+        handler.postDelayed(new Runnable() {
+            public void run() { if (Sleep.prefs(SleepService.this).getLong("until", 0) > 0) performGlobalAction(GLOBAL_ACTION_HOME); }
+        }, 150);
+        handler.removeCallbacks(tick);
+        handler.postDelayed(tick, 360);
     }
 
     public void onAccessibilityEvent(AccessibilityEvent e) {
@@ -197,9 +244,16 @@ public class SleepService extends AccessibilityService {
         if (e.getEventType() != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED || e.getPackageName() == null) return;
         String p = e.getPackageName().toString();
         if (ignored.contains(p)) return;
-        boolean ok = allowed.contains(p);
-        if (!ok && SystemClock.elapsedRealtime() < graceUntil) return;
-        allowedApp = ok;
+        if (Sleep.prefs(this).getLong("until", 0) > 0) {
+            if (launchers.contains(p) && SystemClock.elapsedRealtime() < graceUntil) return;
+            boolean free = allowed.contains(p) && !Sleep.chosen(p);       // reloj, alarma y llamadas: siempre
+            if (free) allowedApp = true;
+            else if (!pass(p)) {
+                if (allowedApp && overlay == null && !launchers.contains(p)) { kick(); return; }
+                allowedApp = false;
+                session = "";
+            }
+        } else allowedApp = false;
         if (Sleep.prefs(this).getLong("until", 0) > 0 || Sleep.auto(this)) update();
     }
 
@@ -218,10 +272,8 @@ public class SleepService extends AccessibilityService {
             int mode = ((AudioManager) getSystemService(AUDIO_SERVICE)).getMode();
             boolean call = mode == AudioManager.MODE_RINGTONE || mode == AudioManager.MODE_IN_CALL
                     || mode == AudioManager.MODE_IN_COMMUNICATION;
-            if (allowedApp && screen && !keyguard && !call && SystemClock.elapsedRealtime() > graceUntil && foreign()) {
-                allowedApp = false;
-                performGlobalAction(GLOBAL_ACTION_HOME);     // cierra la barra lateral y saca la otra app
-            }
+            if (SystemClock.elapsedRealtime() < holdUntil) { handler.postDelayed(tick, 100); return; }
+            if (allowedApp && screen && !keyguard && !call && foreign()) { kick(); return; }
             if (SleepLogic.cover(true, screen, keyguard, call, allowedApp)) {
                 if (overlay == null) show();
                 paint(now, until);
@@ -488,6 +540,8 @@ public class SleepService extends AccessibilityService {
     /** Sale de la capa solo para llamar, WhatsApp o Spotify. */
     private void leave(Intent i) {
         try {
+            String to = i.getComponent() != null ? i.getComponent().getPackageName() : i.getPackage();
+            session = to == null ? "" : to;
             remember();
             Sleep.open(this, i);
             allowedApp = true;
