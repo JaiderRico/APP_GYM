@@ -22,7 +22,7 @@
         ?`<p>⏰ Tu próxima alarma: <b>${slHour(s.alarm)}</b></p>`
         :'<p class="v8690-warn">⚠️ <b>No tienes ninguna alarma puesta.</b> Ponla antes de dormir: esta app no te despierta.</p>';
       return `${top}${autoBody(s)}
-        <p class="small">Quedan libres Spotify, las llamadas, la alarma cuando suene y la pantalla de bloqueo. <b>Salir antes es aburrido a propósito:</b> copiar 20 grupos de 8 números (en la prueba, 2).</p>
+        <p class="small">Quedan libres WhatsApp, Spotify, las llamadas y la alarma cuando suene. Si desde ahí abres otra app o la barra lateral, vuelve a bloquearse. <b>Salir antes es aburrido a propósito:</b> copiar 20 grupos de 8 números (en la prueba, 2).</p>
         <button type="button" class="secondary" data-sl="clock">⏰ Poner o revisar la alarma</button>
         <button type="button" class="secondary" data-sl="test">Probar 2 minutos</button>
         <button type="button" class="secondary" data-sl="start">😴 Bloquear ya (hasta las ${slHour(s.until)}${byAlarm?'':`, ${slH(s)} horas`})</button>`;
@@ -66,7 +66,7 @@
       if(s.paused)return `<p class="v8690-warn">⏸ <b>Bloqueo suspendido</b> hasta que digas que te vas a dormir (o hasta tu alarma de las ${slHour(s.pauseUntil)}). También puedes tocar «Ya me voy a dormir» en la notificación.</p>
         <button type="button" class="primary" data-sl="pause:0">😴 Ya me voy a dormir</button>`;
       return `<button type="button" class="secondary" data-sl="pause:1">⏸ Suspender hasta que me vaya a dormir</button>
-        <p class="small" style="margin-top:4px">Sin códigos: no se bloquea hasta que toques «Ya me voy a dormir». Si llegas a casa con el bloqueo ya en curso, tienes 10 min libres con un aviso para suspenderlo.</p>`;
+        <p class="small" style="margin-top:4px">Solo antes de que se bloquee: no lo hace hasta que toques «Ya me voy a dormir». Ya bloqueado, la única salida son los códigos. Si llegas a casa con el bloqueo ya en curso, tienes 10 min libres con un aviso para suspenderlo.</p>`;
     }
     // 8.6.96: cuántas horas bloquea (6 a 10; recomendado 8).
     const slH=s=>s.hours||8;

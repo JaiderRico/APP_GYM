@@ -39,6 +39,7 @@ public final class Sleep {
     private Sleep() { }
 
     static final String SPOTIFY = "com.spotify.music";
+    static final String[] WHATSAPP = {"com.whatsapp", "com.whatsapp.w4b"};   // 8.7.24
 
     static volatile String homeMsg = "", last = "";
 
@@ -165,14 +166,12 @@ public final class Sleep {
     /** Minutos de aviso antes de que se bloquee solo (por defecto 10; 0 = sin aviso). */
     static int lead(Context c) { return config(c).getInt("lead", 10); }
 
-    /** ¿Se puede posponer «min» ahora? Solo el automático: antes de que empiece o en sus primeros 15 min. */
+    /** ¿Se puede posponer «min» ahora? Solo el automático y antes de que se bloquee. */
     static boolean canPost(Context c, long now, long alarm, int min) {
         if (!SleepLogic.canPost(postUsed(c, alarm), min * 60000L)) return false;
         SharedPreferences p = prefs(c);
         long until = p.getLong("until", 0);
-        if (SleepLogic.active(now, p.getLong("start", 0), until))
-            return p.getBoolean("auto", false) && !p.getBoolean("test", false)
-                    && now - p.getLong("start", 0) <= SleepLogic.POST_AFTER_START;
+        if (SleepLogic.active(now, p.getLong("start", 0), until)) return false;   // 8.7.24: ya bloqueado no se pospone
         return auto(c) && alarm > now && now < SleepLogic.autoStart(alarm, postUntil(c, alarm), span(c)) + SleepLogic.POST_AFTER_START;
     }
 
@@ -216,10 +215,9 @@ public final class Sleep {
     static boolean pause(Context c) {
         long now = System.currentTimeMillis(), alarm = nextAlarm(c);
         if (alarm <= now) return false;                       // sin alarma no hay nada que suspender
+        // 8.7.24: solo antes de que se bloquee. Ya bloqueado, la única salida son los códigos.
+        if (SleepLogic.active(now, prefs(c).getLong("start", 0), prefs(c).getLong("until", 0))) return false;
         config(c).edit().putLong("pauseUntil", alarm).remove("arrAt").commit();
-        SharedPreferences p = prefs(c);
-        // Solo suelta un bloqueo AUTOMÁTICO (uno hecho a mano o la prueba siguen pidiendo la salida tediosa).
-        if (p.getLong("until", 0) > 0 && p.getBoolean("auto", false) && !p.getBoolean("test", false)) clear(c);
         unwarn(c);
         last = "pausado";
         pauseNote(c, alarm);
@@ -467,7 +465,7 @@ public final class Sleep {
         return on != null && on.contains(c.getPackageName() + "/");
     }
 
-    /** Apps que nunca se tapan: reloj/alarma, teléfono y Spotify (pedido de Jaider). */
+    /** Apps que nunca se tapan: reloj/alarma, teléfono, WhatsApp y Spotify (pedido de Jaider). */
     static Set<String> allowed(Context c) {
         Set<String> s = new HashSet<String>();
         String[] base = {"com.google.android.deskclock", "com.android.deskclock", "com.sec.android.app.clockpackage",
@@ -476,6 +474,7 @@ public final class Sleep {
                 "com.google.android.dialer", "com.samsung.android.dialer", "com.samsung.android.incallui",
                 "com.android.dialer", "com.android.emergency", SPOTIFY};
         for (String b : base) s.add(b);
+        for (String b : WHATSAPP) s.add(b);
         try {
             for (ResolveInfo r : c.getPackageManager().queryIntentActivities(new Intent(AlarmClock.ACTION_SHOW_ALARMS), 0))
                 s.add(r.activityInfo.packageName);

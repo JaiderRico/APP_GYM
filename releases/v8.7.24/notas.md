@@ -1,0 +1,4 @@
+- Modo sueño: ya bloqueado solo quedan Llamar, WhatsApp, Spotify y la salida con códigos.
+- Si desde ahí abres la barra lateral u otra app, vuelve la pantalla de bloqueo.
+- Pantalla de bloqueo con diseño nuevo.
+- Calentamiento: máximo dos series por ejercicio.

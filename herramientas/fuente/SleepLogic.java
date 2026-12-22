@@ -91,6 +91,16 @@ final class SleepLogic {
     static boolean away(float distance, float accuracy) { return accuracy <= 300 && distance - accuracy > 400; }
 
     /** La capa solo tapa con el teléfono desbloqueado, sin llamada y fuera de reloj/teléfono. */
+    /**
+     * 8.7.24: ¿esta ventana es de otra app? type: 1 app, 2 teclado, 3 sistema, 4 capa de accesibilidad, 5 divisor. Una app cuenta siempre; lo que va
+     * por encima (la barra lateral) solo si está abierta de verdad: su pestañita en el borde es delgada y no cuenta.
+     */
+    static boolean foreign(int type, boolean known, int w, int h, int screenW, int screenH) {
+        if (known || type == 2 || type == 4 || type == 5 || w <= 0 || h <= 0) return false;
+        if (type == 1) return w * 100L >= screenW * 10L && h * 100L >= screenH * 5L;
+        return w * 100L >= screenW * 13L && h * 100L >= screenH * 15L;
+    }
+
     static boolean cover(boolean active, boolean screenOn, boolean keyguard, boolean inCall, boolean allowedApp) {
         return active && screenOn && !keyguard && !inCall && !allowedApp;
     }

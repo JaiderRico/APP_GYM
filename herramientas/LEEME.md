@@ -852,3 +852,13 @@ en GitHub Pages, **https://jaiderrico.github.io/APP_GYM/**, que se instala desde
   La copia que va en `v8725_ella.js` conserva la regla anterior.
 - `fuente/v8728_cambio_de_dia.js`: al cambiar el día con la app abierta, las fechas de entreno, peso, medidas y comida pasan a hoy. La app de Ella
   tiene el mismo problema de base y no se tocó.
+
+### 8.7.24 · Modo sueño más cerrado, WhatsApp y diseño nuevo (solo Jaider)
+- `SleepService.java`: la capa solo trae Llamar, WhatsApp, Spotify, «Apagar la pantalla» y la salida con códigos (fuera suspender y posponer; `Sleep.pause` y
+  `canPost` devuelven false con el bloqueo activo; antes de bloquearse siguen igual). Diseño: hora grande, barra de avance e íconos (`app()`).
+- **Otra app a la vista** (`foreign()` + `SleepLogic.foreign`): cada segundo y en cada TYPE_WINDOWS_CHANGED revisa `getWindows()`. Ventana de otra app, o una de
+  sistema grande que no estaba al salir de la capa (`remember()`), como la barra lateral de su Motorola edge 60 fusion → HOME y otra vez la capa. Las llamadas nunca.
+- Necesitó `canRetrieveWindowContent="true"` en `res/xml/sleep_service.xml` y `<package>` de WhatsApp en `<queries>` (parche del AXML con Python, sin apktool).
+  Solo se lee el nombre del paquete de cada ventana.
+- Compilar: `apt-get update && apt-get install dalvik-exchange android-sdk-platform-23` y lo de 8.6.95.
+- `fuente/v8729_dos_calentamientos.js` (después de v8728): `warmupScheme` devuelve como máximo dos series.

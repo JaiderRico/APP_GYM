@@ -54,6 +54,12 @@
   // a: j = Mi Progreso (Jaider), e = Ella, l = Libre. Al publicar una versión, agrega arriba su entrada.
   const V88_APP=(typeof MP_PUBLICA!=='undefined'&&MP_PUBLICA)?'l':(MP_APK_IS_ELLA?'e':'j');
   const V88_NOV=[
+    {v:'8.7.24',f:'2026-12-21',i:[
+      ['j','😴 Modo sueño: ya bloqueado, solo quedan Llamar, WhatsApp, Spotify y la salida con los 20 códigos. Se quitaron suspender y posponer de esa pantalla.'],
+      ['j','🔒 Si desde WhatsApp o Spotify abres la barra lateral, otra app en ventana flotante o la pantalla dividida, el teléfono vuelve a la pantalla de bloqueo.'],
+      ['j','✨ La pantalla de bloqueo tiene diseño nuevo: la hora grande, una barra con lo que falta y las apps con su ícono.'],
+      ['j','🔥 Calentamiento: máximo dos series por ejercicio, una suave y otra más cerca de tu peso.'],
+    ]},
     {v:'8.7.23',f:'2026-12-21',i:[
       ['j','🚶 Caminatas: te dice qué días caminar (3 o 4 por semana, tú eliges) según tu rutina, sin gastar los días de pierna. Empiezas con 30 minutos y sube 5 por semana hasta 45. En Resumen sale el aviso el día que toca.'],
       ['j','📅 Arreglo: si dejabas la app abierta de un día para otro, el entreno se guardaba con la fecha vieja. Tu push del lunes 21 había quedado el sábado 19 y ya está en su día.'],

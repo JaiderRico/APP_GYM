@@ -34,6 +34,7 @@
     },true);
     document.head.insertAdjacentHTML('beforeend',`<style id="v8723css">
       .v8641-hs{display:none!important}
+      #home #v8690Card,#home #todayBox,#home #aguaCard,#home #v20Hoy,#home #homeExtras{margin-top:14px}#home #v8690Card,#home #aguaCard,#home #v20Hoy{margin-bottom:0}
       #v8723Mas{margin-top:14px}#v8723Mas>summary,#cpWalkForm details>summary{cursor:pointer;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--panel);font-weight:700}
       #cpWalkForm details>.card{margin-top:8px}
     </style>`);

@@ -1,6 +1,7 @@
 package com.jaider.gimnasio;
 
 import android.accessibilityservice.AccessibilityService;
+import android.accessibilityservice.AccessibilityServiceInfo;
 import android.app.KeyguardManager;
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -21,6 +22,8 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.WindowManager;
 import android.view.accessibility.AccessibilityEvent;
+import android.view.accessibility.AccessibilityNodeInfo;
+import android.view.accessibility.AccessibilityWindowInfo;
 import android.view.inputmethod.InputMethodInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
@@ -34,7 +37,9 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * Tapa el teléfono mientras dura el modo sueño. Solo mira qué app está adelante (no lee la pantalla).
+ * Tapa el teléfono mientras dura el modo sueño. Solo mira qué apps tienen ventana abierta (el nombre del paquete); no lee lo que dice la pantalla.
+ * 8.7.24: en la capa solo quedan Llamar, WhatsApp, Spotify y la salida con códigos. Dentro de esas apps, abrir la barra lateral, una ventana
+ * flotante o la pantalla dividida con otra app vuelve a la capa ({@link #foreign}).
  * Nunca tapa la pantalla de bloqueo, las llamadas ni el reloj, y termina 1 min antes de la alarma.
  */
 public class SleepService extends AccessibilityService {
@@ -51,11 +56,11 @@ public class SleepService extends AccessibilityService {
     private boolean checking;
     private View overlay;
     private TextView clock, info, exitTitle, exitCode;
+    private View barDone, barLeft;
     private LinearLayout main, exit;
     private final Button[] keys = new Button[10];
     private ExitCode code;
     private BroadcastReceiver receiver, postReceiver;
-    private Button post5, post10, pauseBtn;
 
     private final Runnable tick = new Runnable() {
         public void run() { update(); }
@@ -94,6 +99,12 @@ public class SleepService extends AccessibilityService {
                         .invoke(this, postReceiver, pf, 4); // RECEIVER_NOT_EXPORTED
             else registerReceiver(postReceiver, pf);
         } catch (Throwable e) { postReceiver = null; }
+        try {
+            AccessibilityServiceInfo si = getServiceInfo();
+            si.eventTypes |= AccessibilityEvent.TYPE_WINDOWS_CHANGED;
+            si.flags |= AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS;
+            setServiceInfo(si);
+        } catch (Throwable ignoredError) { }
         lists();
         update();
     }
@@ -142,7 +153,47 @@ public class SleepService extends AccessibilityService {
         } catch (Throwable ignoredError) { }
     }
 
+    /** Ventanas de sistema de otras apps que ya estaban con la capa puesta (gestos del teléfono, burbujas…): esas no cuentan. */
+    private final Set<String> usual = new HashSet<String>();
+
+    private void remember() {
+        usual.clear();
+        try {
+            android.graphics.Rect r = new android.graphics.Rect();
+            for (AccessibilityWindowInfo w : getWindows()) {
+                AccessibilityNodeInfo n = w.getRoot();
+                if (n == null) continue;
+                w.getBoundsInScreen(r);
+                if (w.getType() != 1) usual.add(n.getPackageName() + "|" + r.width() + "x" + r.height());
+                n.recycle();
+            }
+        } catch (Throwable ignoredError) { }
+    }
+
+    /** ¿Hay otra app a la vista además de la permitida? (barra lateral abierta, ventana flotante, pantalla dividida) */
+    private boolean foreign() {
+        try {
+            android.util.DisplayMetrics m = new android.util.DisplayMetrics();
+            ((WindowManager) getSystemService(WINDOW_SERVICE)).getDefaultDisplay().getRealMetrics(m);
+            android.graphics.Rect r = new android.graphics.Rect();
+            for (AccessibilityWindowInfo w : getWindows()) {
+                AccessibilityNodeInfo n = w.getRoot();
+                if (n == null || n.getPackageName() == null) continue;
+                String p = n.getPackageName().toString();
+                w.getBoundsInScreen(r);
+                boolean ok = allowed.contains(p) || ignored.contains(p) || (w.getType() != 1 && usual.contains(p + "|" + r.width() + "x" + r.height()));
+                n.recycle();
+                if (SleepLogic.foreign(w.getType(), ok, r.width(), r.height(), m.widthPixels, m.heightPixels)) return true;
+            }
+        } catch (Throwable ignoredError) { }
+        return false;
+    }
+
     public void onAccessibilityEvent(AccessibilityEvent e) {
+        if (e.getEventType() == AccessibilityEvent.TYPE_WINDOWS_CHANGED) {
+            if (allowedApp && Sleep.prefs(this).getLong("until", 0) > 0) update();
+            return;
+        }
         if (e.getEventType() != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED || e.getPackageName() == null) return;
         String p = e.getPackageName().toString();
         if (ignored.contains(p)) return;
@@ -167,6 +218,10 @@ public class SleepService extends AccessibilityService {
             int mode = ((AudioManager) getSystemService(AUDIO_SERVICE)).getMode();
             boolean call = mode == AudioManager.MODE_RINGTONE || mode == AudioManager.MODE_IN_CALL
                     || mode == AudioManager.MODE_IN_COMMUNICATION;
+            if (allowedApp && screen && !keyguard && !call && SystemClock.elapsedRealtime() > graceUntil && foreign()) {
+                allowedApp = false;
+                performGlobalAction(GLOBAL_ACTION_HOME);     // cierra la barra lateral y saca la otra app
+            }
             if (SleepLogic.cover(true, screen, keyguard, call, allowedApp)) {
                 if (overlay == null) show();
                 paint(now, until);
@@ -252,16 +307,15 @@ public class SleepService extends AccessibilityService {
     private void paint(long now, long until) {
         clock.setText(hour(now));
         long min = (until - now + 59999) / 60000;
-        String why = Sleep.prefs(this).getBoolean("test", false) ? "Es una prueba"
-                : Math.abs(Sleep.nextAlarm(this) - SleepLogic.BEFORE_ALARM - until) < 2000 ? "Justo antes de tu alarma"
-                : "Cumples las " + Sleep.hours(this) + " horas";
-        info.setText("Suelta el teléfono y duerme.\n\nSe desbloquea a las " + hour(until)
-                + "\nFaltan " + (min >= 60 ? (min / 60) + " h " : "") + (min % 60) + " min · " + why);
-        long alarm = Sleep.nextAlarm(this);
-        post5.setVisibility(Sleep.canPost(this, now, alarm, 5) ? View.VISIBLE : View.GONE);
-        post10.setVisibility(Sleep.canPost(this, now, alarm, 10) ? View.VISIBLE : View.GONE);
-        pauseBtn.setVisibility(Sleep.prefs(this).getBoolean("auto", false) && !Sleep.prefs(this).getBoolean("test", false)
-                ? View.VISIBLE : View.GONE);
+        String why = Sleep.prefs(this).getBoolean("test", false) ? "es una prueba"
+                : Math.abs(Sleep.nextAlarm(this) - SleepLogic.BEFORE_ALARM - until) < 2000 ? "justo antes de tu alarma"
+                : "cumples las " + Sleep.hours(this) + " horas";
+        info.setText("Se desbloquea a las " + hour(until) + "\nFaltan " + (min >= 60 ? (min / 60) + " h " : "") + (min % 60) + " min · " + why);
+        long from = Sleep.prefs(this).getLong("start", now);
+        float done = until > from ? Math.max(0f, Math.min(1f, (now - from) / (float) (until - from))) : 0f;
+        ((LinearLayout.LayoutParams) barDone.getLayoutParams()).weight = done;
+        ((LinearLayout.LayoutParams) barLeft.getLayoutParams()).weight = 1f - done;
+        barDone.requestLayout();
         if (SystemClock.elapsedRealtime() - idleSince > (code == null ? IDLE_LOCK : 2 * IDLE_LOCK)) lock();
     }
 
@@ -276,37 +330,45 @@ public class SleepService extends AccessibilityService {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setGravity(Gravity.CENTER);
-        box.setBackgroundColor(Color.rgb(5, 8, 12));
+        box.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{Color.rgb(22, 29, 54), Color.rgb(10, 13, 26), Color.rgb(5, 7, 12)}));
         box.setPadding(dp(28), dp(20), dp(28), dp(20));
         LinearLayout root = box;
         main = panel(root);
         exit = panel(root);
         exit.setVisibility(View.GONE);
         box = main;
-        text(box, "😴", 46, Color.WHITE);
-        clock = text(box, "", 48, Color.rgb(230, 236, 245));
-        info = text(box, "", 16, Color.rgb(150, 160, 176));
+        // 8.7.24: hora grande, cuánto falta con una barra, las apps permitidas con su ícono y, al final, la salida.
+        clock = text(box, "", 68, Color.rgb(238, 242, 250));
+        clock.setTypeface(android.graphics.Typeface.create("sans-serif-light", 0));
+        clock.setPadding(0, 0, 0, 0);
+        info = text(box, "", 16, Color.rgb(158, 170, 192));
+        info.setPadding(0, dp(4), 0, dp(18));
+        LinearLayout track = new LinearLayout(this);
+        track.setBackground(round(Color.rgb(30, 38, 58), 4));
+        barDone = new View(this);
+        barDone.setBackground(round(Color.rgb(122, 146, 235), 4));
+        barLeft = new View(this);
+        track.addView(barDone, new LinearLayout.LayoutParams(0, dp(6), 0f));
+        track.addView(barLeft, new LinearLayout.LayoutParams(0, dp(6), 1f));
+        LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(dp(220), dp(6));
+        tp.bottomMargin = dp(40);
+        box.addView(track, tp);
+        LinearLayout apps = new LinearLayout(this);
+        apps.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams ap = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        ap.bottomMargin = dp(36);
+        box.addView(apps, ap);
+        app(apps, "Llamar", null, new Intent(Intent.ACTION_DIAL, Uri.parse("tel:")));
+        for (String wp : Sleep.WHATSAPP)
+            app(apps, wp.endsWith("w4b") ? "Business" : "WhatsApp", wp, getPackageManager().getLaunchIntentForPackage(wp));
+        app(apps, "Spotify", Sleep.SPOTIFY, getPackageManager().getLaunchIntentForPackage(Sleep.SPOTIFY));
         button(box, "Apagar la pantalla", true, new View.OnClickListener() {
             public void onClick(View v) { lock(); }
         });
-        post5 = button(box, "⏱ Posponer 5 min", false, new View.OnClickListener() {
-            public void onClick(View v) { Sleep.postpone(SleepService.this, 5); }
-        });
-        post10 = button(box, "⏱ Posponer 10 min", false, new View.OnClickListener() {
-            public void onClick(View v) { Sleep.postpone(SleepService.this, 10); }
-        });
-        // 8.7.18: suspender desde la propia capa (solo en el bloqueo automático), sin los 20 grupos de números.
-        pauseBtn = button(box, "⏸ Suspender hasta dormir", false, new View.OnClickListener() {
-            public void onClick(View v) { Sleep.pause(SleepService.this); }
-        });
-        button(box, "📞 Llamar", false, new View.OnClickListener() {
-            public void onClick(View v) { leave(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:"))); }
-        });
-        final Intent spotify = getPackageManager().getLaunchIntentForPackage(Sleep.SPOTIFY);
-        if (spotify != null) button(box, "🎵 Spotify", false, new View.OnClickListener() {
-            public void onClick(View v) { leave(spotify); }
-        });
-        button(box, "Necesito el teléfono de verdad", false, new View.OnClickListener() {
+        TextView need = text(box, "Necesito el teléfono de verdad", 14, Color.rgb(128, 140, 162));
+        need.setPadding(dp(16), dp(20), dp(16), dp(16));
+        need.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { askExit(); }
         });
         buildExit();
@@ -317,6 +379,34 @@ public class SleepService extends AccessibilityService {
         ((WindowManager) getSystemService(WINDOW_SERVICE)).addView(root, lp);
         overlay = root;
         idleSince = SystemClock.elapsedRealtime();
+    }
+
+    private GradientDrawable round(int color, int radius) {
+        GradientDrawable g = new GradientDrawable();
+        g.setCornerRadius(dp(radius));
+        g.setColor(color);
+        return g;
+    }
+
+    /** Una app permitida: su ícono y su nombre. Si no está instalada, no sale. */
+    private void app(LinearLayout row, String name, String pkg, final Intent open) {
+        if (open == null) return;
+        LinearLayout cell = new LinearLayout(this);
+        cell.setOrientation(LinearLayout.VERTICAL);
+        cell.setGravity(Gravity.CENTER);
+        cell.setContentDescription(name);
+        cell.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { leave(open); }
+        });
+        android.widget.ImageView icon = new android.widget.ImageView(this);
+        try {
+            if (pkg == null) pkg = open.resolveActivity(getPackageManager()).getPackageName();
+            icon.setImageDrawable(getPackageManager().getApplicationIcon(pkg));
+        } catch (Throwable e) { icon.setImageResource(android.R.drawable.ic_menu_call); }
+        cell.addView(icon, new LinearLayout.LayoutParams(dp(56), dp(56)));
+        TextView t = text(cell, name, 13, Color.rgb(200, 208, 222));
+        t.setPadding(0, dp(8), 0, 0);
+        row.addView(cell, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
     }
 
     private LinearLayout panel(LinearLayout root) {
@@ -343,7 +433,7 @@ public class SleepService extends AccessibilityService {
             k.setTextColor(Color.rgb(230, 236, 245));
             GradientDrawable bg = new GradientDrawable();
             bg.setCornerRadius(dp(14));
-            bg.setColor(Color.rgb(24, 31, 42));
+            bg.setColor(Color.rgb(30, 38, 58));
             k.setBackground(bg);
             k.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) { press(k.getText().charAt(0)); }
@@ -395,9 +485,10 @@ public class SleepService extends AccessibilityService {
         }
     }
 
-    /** Sale de la capa solo para llamar o poner Spotify. */
+    /** Sale de la capa solo para llamar, WhatsApp o Spotify. */
     private void leave(Intent i) {
         try {
+            remember();
             Sleep.open(this, i);
             allowedApp = true;
             graceUntil = SystemClock.elapsedRealtime() + 2500;
@@ -433,7 +524,7 @@ public class SleepService extends AccessibilityService {
         b.setTextColor(main ? Color.rgb(5, 8, 12) : Color.rgb(200, 208, 220));
         GradientDrawable bg = new GradientDrawable();
         bg.setCornerRadius(dp(14));
-        bg.setColor(main ? Color.rgb(74, 222, 128) : Color.rgb(24, 31, 42));
+        bg.setColor(main ? Color.rgb(122, 146, 235) : Color.rgb(30, 38, 58));
         b.setBackground(bg);
         b.setOnClickListener(click);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(52));
