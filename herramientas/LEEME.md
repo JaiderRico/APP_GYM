@@ -885,3 +885,9 @@ Orden al final del index: … v8730 → v8731 → v8732 → v8733 → v8734 → 
 - `fuente/v8735_menu.js` (después de v8734, antes de `initV7();`): `v8735Sep(days)` deja una opción por botón al leer, guardar y con el menú ya guardado; porciones por
   opción suelta en Pesar; siembra una vez el menú del 21 al 27 de diciembre (`settings.v8735`). En la base del index se cambiaron los dos textos que piden el menú a la IA
   (foto: «Pasa este menú semanal a texto…», y «Ordenar con IA»). v8732: los controles flotantes se encogen a los 8 s.
+
+### 8.7.28 · Agua según el ritmo y arena detallada (solo Jaider)
+- `fuente/v8726_agua.js`: avisos por ritmo (`plan()`, `ritmo()`, `piso()`; reglas en el encabezado) y «Próximo aviso» en la tarjeta. Dato nuevo `settings.agua.hs {d,t}`.
+  Los ids `agua_AaBB…` comparten el hashCode de Java a propósito, para que en el teléfono un aviso reemplace al anterior (no se tocó código nativo).
+  **La de Ella sigue con la versión de antes.**
+- `fuente/v8733_reloj_arena.js`: la arena se dibuja en un `<canvas>` (granos, capas, embudo, rebotes); con «reducir movimiento» queda quieta.

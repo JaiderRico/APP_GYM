@@ -1,0 +1,3 @@
+- Avisos de agua según cómo vas: más seguidos si te atrasas, ninguno si ya completaste la meta
+- Los avisos de agua ya no se amontonan
+- Reloj de arena con granos, capas y movimiento detallado
