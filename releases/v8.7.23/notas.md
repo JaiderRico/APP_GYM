@@ -1,0 +1,2 @@
+- Arreglo: el entreno se guardaba con la fecha vieja si la app quedaba abierta de un día para otro. El push del lunes 21 vuelve a su día.
+- Caminatas: qué días caminar según la rutina (3 o 4 por semana), 30 minutos para empezar y 5 más por semana hasta 45.

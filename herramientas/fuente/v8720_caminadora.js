@@ -3,8 +3,10 @@
   // Tarjeta «🏃 Caminadora» arriba de Cuerpo → Caminar. La caminadora no manda datos, así que la app hace de tablero: «▶ Empezar»,
   // y cada vez que Jaider sube o baja la velocidad en la máquina la cambia aquí; la app lleva tiempo, km y kcal por tramos.
   // En vivo: localStorage mp_cam_live_v1 {date,at,run,v,ms,km,kc,goal,said} (sigue contando con la app cerrada; tope 3 h).
-  // Meta del día: settings.v8720 {min,kmh,ok,hard}. Dos caminatas cumplidas (o una «fácil») → +2 min hasta 40; luego +0,2 km/h y
-  // vuelve a 34 min (tope 6,2 km/h: solo camina). Dos «duras» seguidas → baja. Los días de pierna: 20 min suaves y no mueven el nivel.
+  // Plan (8.7.23): settings.v8720 {veces:3|4,min,kmh,ok,hard,up}. Días de caminata según su rutina (`plan()`): primero los de descanso, luego los de
+  // tren superior; nunca los de pierna. Si le quedan menos días que caminatas por hacer, también toca hoy. Empieza en 30 min y sube 5 por semana
+  // (cuando cumple las de la semana) hasta 45; luego +0,2 km/h y vuelve a 35 (tope 6,2 km/h: solo camina). Dos «duras» seguidas → baja.
+  // En Resumen sale `#v20Hoy` los días que toca, hasta que la hace.
   // Guarda en `data.walks` (place:'cinta', src:'cam', meta, feel), así cuenta en «Esta semana» y en el gasto del día.
   // «Anotar una que ya hice» = el formulario de 8.7.20 (`cal` = calorías de la pantalla, solo de referencia).
   if(typeof V8661_ON!=='undefined'&&V8661_ON){
@@ -29,17 +31,39 @@
       return c;
     }
     const isLeg=()=>{try{return /pierna/i.test(HYP_PLAN[dayOf(today())]?.title||'')}catch{return false}};
+    const legOf=d=>{try{const r=ROUTINES[d]||HYP_PLAN[d];return /pierna/i.test(r?.title||'')}catch{return false}};
+    function plan(){
+      const c=lvl(),n=c.veces===4?4:3,vac=d=>!(ROUTINES[d]?.items||[]).length,D=[1,2,3,4,5,6,7].filter(d=>!legOf(d)),out=D.filter(vac).slice(0,n);
+      // los demás, lo más separados posible de los ya elegidos
+      while(out.length<n){const r=D.filter(d=>!out.includes(d));if(!r.length)break;const sep=d=>out.length?Math.min(...out.map(o=>Math.min(Math.abs(o-d),7-Math.abs(o-d)))):7;r.sort((a,b)=>sep(b)-sep(a)||a-b);out.push(r[0])}
+      return out.sort((a,b)=>a-b);
+    }
+    const hechas=()=>{const [a,b]=weekRange();return new Set(camList().filter(w=>w.date>=a&&w.date<=b&&Number(w.min)>=10).map(w=>w.date))};
+    function toca(){
+      const P=plan(),d=dayOf(today()),H=hechas();if(H.has(today())||H.size>=P.length)return false;if(P.includes(d))return true;
+      return !legOf(d)&&P.filter(x=>x>d).length<P.length-H.size;
+    }
     function goal(){const c=lvl();return isLeg()?{min:20,kmh:Math.max(3.5,r1(c.kmh-.6)),leg:true}:{min:c.min,kmh:c.kmh}}
     function progress(w,g,feel){
-      const c=lvl();if(g.leg)return 'Hoy era de pierna, así que tu meta sigue igual.';
+      const c=lvl();if(g.leg)return 'Fue suave por ser día de pierna; tu meta sigue igual.';
       const avg=kmOf(w)/(w.min/60),done=w.min>=g.min*.9&&avg>=g.kmh-.35;
-      if(feel==='dura'){c.ok=0;c.hard=(c.hard||0)+1;if(c.hard<2)return 'La próxima repites la misma meta.';c.hard=0;c.min>24?c.min-=4:c.kmh=Math.max(3.5,r1(c.kmh-.3));return 'Van dos duras seguidas: bajo un poco la meta.'}
-      c.hard=0;if(!done){c.ok=0;return 'No llegaste a la meta de hoy; la próxima la repites.'}
-      c.ok=(c.ok||0)+1;if(feel!=='facil'&&c.ok<2)return 'Meta cumplida. Una más así y sube.';
-      c.ok=0;if(avg>c.kmh)c.kmh=clamp(r1(avg),3.5,MAXV);
-      if(c.min<40)c.min=Math.min(40,c.min+2);else if(c.kmh<MAXV){c.kmh=Math.min(MAXV,r1(c.kmh+.2));c.min=34}
-      return '¡Meta cumplida! La próxima sube.';
+      if(feel==='dura'){c.hard=(c.hard||0)+1;if(c.hard<2)return 'La próxima repites la misma meta.';c.hard=0;c.min>25?c.min-=5:c.kmh=Math.max(3.5,r1(c.kmh-.3));return 'Van dos duras seguidas: bajo un poco la meta.'}
+      c.hard=0;if(!done)return 'No llegaste a la meta de hoy; la próxima la repites.';
+      w.ok=true;const [a,b]=weekRange(),n=camList().filter(x=>x.ok&&x.date>=a&&x.date<=b).length,need=plan().length;
+      if(c.up===a)return '¡Meta cumplida!';
+      if(n<need)return `Meta cumplida: ${n} de ${need} esta semana.`;
+      c.up=a;if(c.min<45)c.min=Math.min(45,c.min+5);else if(c.kmh<MAXV){c.kmh=Math.min(MAXV,r1(c.kmh+.2));c.min=35}
+      return `¡Cumpliste las ${need} de la semana! La próxima son ${c.min} min a ${N(c.kmh)} km/h.`;
     }
+    // Resumen: solo los días que toca
+    function inicio(){
+      const at=$('#todayBox');if(!at)return;let e=$('#v20Hoy');const on=!L&&!fin&&toca();
+      if(!on){e?.remove();return}
+      const g=goal(),x=`${g.min} min a ${N(g.kmh)} km/h`;if(e?.dataset.x===x)return;e?.remove();
+      at.insertAdjacentHTML('afterend',`<div class="card nudge" id="v20Hoy"><span style="font-size:26px">🚶</span><div class="t"><strong>Hoy toca caminata</strong><div class="small">${x}</div></div><button type="button" class="primary mini" data-v20-ir>Ir</button></div>`);$('#v20Hoy').dataset.x=x;
+    }
+    document.addEventListener('click',e=>{if(!e.target.closest?.('[data-v20-ir]'))return;go('cuerpo');document.querySelector('#cpTabs [data-cp="caminar"]')?.click();window.scrollTo(0,0)});
+    setInterval(()=>{try{if($('#home')?.classList.contains('active'))inicio()}catch(e){console.error(e)}},1000);
     // ---------- En vivo ----------
     const LK='mp_cam_live_v1',TOPE=3*36e5;let L=null,fin=null;
     try{L=JSON.parse(localStorage.getItem(LK)||'null')}catch{}
@@ -84,14 +108,18 @@
         <button type="button" class="secondary v20-w" data-v20-drop>No guardarla</button>`;
     }
     function goalHtml(){
-      const g=goal(),hoy=camList().some(w=>w.date===today()&&w.src==='cam');
-      return `${hoy?'<p class="small" style="margin:4px 0">✅ Ya caminaste hoy. Si haces otra, que sea opcional.</p>':''}<div class="v20-goal"><small>${g.leg?'Hoy, suave':hoy?'Tu próxima meta':'Tu meta de hoy'}</small><b>${g.min} min a ${N(g.kmh)} km/h</b>
-        <span>${g.leg?'Es día de pierna: corta y suave para no quitarle fuerza al entreno.':'Los primeros 3 y los últimos 2 minutos van más suaves. Debes poder hablar sin ahogarte: así gastas grasa sin cansar las piernas para entrenar.'}</span></div>
-        <button type="button" class="primary v20-w" data-v20-start>▶ Empezar caminata</button>`;
+      const g=goal(),H=hechas(),P=plan(),hoy=H.has(today()),d=dayOf(today()),[a]=weekRange(),si=toca(),c=lvl();
+      const dias=[1,2,3,4,5,6,7].map(i=>{const f=addDaysStr(a,i-1),ok=H.has(f);return `<div class="${ok?'ok':P.includes(i)?'si':''}${i===d?' hoy':''}"><b>${DAY_SHORT[i][0]}</b><span>${ok?'✓':P.includes(i)?'🚶':legOf(i)?'🦵':'·'}</span></div>`}).join('');
+      const tit=hoy?'Tu próxima caminata':si?'Hoy toca caminata':g.leg?'Hoy es día de pierna: mejor descansa':'Hoy no toca caminata';
+      return `<div class="v20-dias">${dias}</div><div class="v20-goal"><small>${hoy?'✅ Ya caminaste hoy · ':''}${Math.min(H.size,P.length)} de ${P.length} esta semana</small><b>${tit}</b>
+        <span><strong>${hoy?`${c.min} min a ${N(c.kmh)} km/h`:`${g.min} min a ${N(g.kmh)} km/h`}</strong>${!hoy&&g.leg?' si igual quieres caminar, suave':''}. Empieza y termina más suave. Debes poder hablar, pero con esfuerzo.</span></div>
+        <button type="button" class="${si?'primary':'secondary'} v20-w" data-v20-start>▶ ${si?'Empezar caminata':'Caminar de todas formas'}</button>
+        <div class="v20-vz"><span>Caminatas por semana</span>${[3,4].map(n=>`<button type="button" class="secondary ${(c.veces===4?4:3)===n?'on':''}" data-v20-veces="${n}">${n}</button>`).join('')}</div>`;
     }
     function act(t){
       const v=t.closest('[data-v20-v]');
       if(t.closest('[data-v20-start]')){const g=goal();L={date:today(),at:Date.now(),run:true,v:Math.max(3,r1(g.kmh-1)),ms:0,km:0,kc:0,goal:g,said:'suave'};store();render();return true}
+      const vz=t.closest('[data-v20-veces]');if(vz){lvl().veces=Number(vz.dataset.v20Veces);persist(true);render();return true}
       if(L){
         if(v){flush();L.v=clamp(r1(L.v+Number(v.dataset.v20V)),0,10);store();paint();return true}
         if(t.closest('[data-v20-goalv]')){flush();L.v=phase().v||L.v;store();paint();return true}
@@ -154,6 +182,8 @@ ${rows?`<div class="cp-list" style="margin-top:8px">${rows}</div>`:''}</div>`;
     });
     setInterval(()=>{try{tick()}catch(e){console.error(e)}},1000);
     document.head.insertAdjacentHTML('beforeend',`<style id="v8720css">
+      .v20-dias{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:10px 0}.v20-dias div{text-align:center;padding:7px 0;border-radius:11px;border:1px solid var(--line);color:var(--muted)}.v20-dias b,.v20-dias span{display:block;font-size:13px}.v20-dias .si{border-color:var(--green);color:var(--text)}.v20-dias .ok{background:var(--green);color:var(--ink,#06110b)}.v20-dias .hoy{box-shadow:0 0 0 2px var(--green)}
+      .v20-goal span strong{color:var(--text)}.v20-vz{display:flex;align-items:center;gap:8px;font-size:14px;margin-top:4px}.v20-vz span{flex:1;color:var(--muted)}.v20-vz button{margin:0;padding:8px 16px}.v20-vz .on{border-color:var(--green);color:var(--green)}
       .v20-goal{display:flex;flex-direction:column;gap:3px;margin:8px 0}.v20-goal small,.v20-goal span{color:var(--muted);font-size:13px}.v20-goal b{font-size:24px}
       .v20-w{width:100%;margin:8px 0}.v20-tip{font-size:17px;font-weight:700;color:var(--green);margin:8px 0 0}
       .v20-clock{font-size:58px;line-height:1.1;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;margin:6px 0}

@@ -5,8 +5,8 @@
   cambio es también para ella. **Mi Progreso Libre** sigue obsoleta en 8.6.29.
 - `mp.py extraer/publicar` exigen que la versión base tenga la APK de todas las de `mp.APPS`: para publicar solo la de Jaider, reduce `mp.APPS` a
   `{'jaider': ...}`. La de Ella se arma desde **su** última APK (`subir_version('ella', vieja, nueva)` + `armar('ella', apk_vieja, destino)`).
-  Ojo: el Release «Latest» debe traer la APK de Ella para que su app encuentre la actualización; si publicas solo la de Jaider, copia la última de Ella
-  a la carpeta nueva (ya firmada; el workflow la deja igual).
+  La app de Ella busca entre los últimos 20 Releases el más nuevo que traiga su APK, así que se puede publicar solo la de Jaider.
+- 2026-12-21: después de 8.7.22 Jaider pidió **no hacer nada más en la de Ella** hasta que él lo diga.
 
 ## 📱 Versión para iPhone (web app, desde 2026-12-08)
 Jaider pidió una versión para **otra persona con iPhone**. No hay .ipa (exigiría cuenta de Apple Developer): es una **web app**
@@ -846,3 +846,9 @@ en GitHub Pages, **https://jaiderrico.github.io/APP_GYM/**, que se instala desde
 - `fuente/v8727_logros_semana.js` (**solo Jaider**, después de v8726): pestañas de Logros, `#v8727Sem` en Comida → Semana, apagar el aviso del menú
   (`settings.v8727.menuOff`) y letra mínima de ~12 px.
 - Las dos APK salen con el mismo número: `mp.py publicar` normal (con las dos en `mp.APPS`) vuelve a servir desde 8.7.21.
+
+### 8.7.23 · Plan de caminatas (solo Jaider)
+- `fuente/v8720_caminadora.js`: días de caminata según la rutina (`plan()`), 3 o 4 por semana, +5 min por semana hasta 45, y `#v20Hoy` en Resumen.
+  La copia que va en `v8725_ella.js` conserva la regla anterior.
+- `fuente/v8728_cambio_de_dia.js`: al cambiar el día con la app abierta, las fechas de entreno, peso, medidas y comida pasan a hoy. La app de Ella
+  tiene el mismo problema de base y no se tocó.
