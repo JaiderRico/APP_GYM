@@ -54,6 +54,12 @@
   // a: j = Mi Progreso (Jaider), e = Ella, l = Libre. Al publicar una versión, agrega arriba su entrada.
   const V88_APP=(typeof MP_PUBLICA!=='undefined'&&MP_PUBLICA)?'l':(MP_APK_IS_ELLA?'e':'j');
   const V88_NOV=[
+    {v:'8.7.22',f:'2026-12-21',i:[
+      ['je','💧 Agua: te dice cuánta tomar según tu peso y si entrenas, la anotas con un toque y te recuerda durante el día. Si ya vas al día, no te avisa.'],
+      ['j','🏆 Logros en tres pestañas: Ejercicios, Semana y Año.'],
+      ['j','📆 Comida → Semana: calorías y proteína de cada día frente a tu meta. El aviso del menú vencido se puede apagar.'],
+      ['j','🔎 Letra más grande en gráficas, calendarios y la barra de abajo.'],
+    ]},
     {v:'8.7.21',f:'2026-12-21',i:[
       ['j','🍽 Cena: si con tus porciones de siempre no llegas a las calorías del día, te dice qué comer además y lo sumas con un toque. También sale en Comida → Hoy si ya registraste todo y quedaste corto.'],
       ['j','🍟 Antojitos cambió: escribes lo que quieres hacer (por ejemplo «torticas de papa con atún y mozzarella») y te dice si te sirve de almuerzo o cena, cuánto usar de cada cosa y qué proteína sumar.'],

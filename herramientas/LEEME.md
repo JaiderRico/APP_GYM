@@ -839,3 +839,10 @@ en GitHub Pages, **https://jaiderrico.github.io/APP_GYM/**, que se instala desde
   v8725 trae el cuestionario completo, la meta de comida, «¿Qué quieres comer?», caminatas y las mejoras del entreno (detalle en su encabezado);
   datos en `settings.e87`. En v870 los snacks dependen de `window.e87NoSnacks`, y `applyPrefs` muestra Cuerpo con `herPrefs().walk`.
   No lleva modo sueño, voz ni botones en la ventana flotante (faltan esas clases nativas en su APK) y, a propósito, no mide su uso.
+
+### 8.7.22 · Agua, Logros en pestañas y semana de Comida
+- `fuente/v8726_agua.js` (**Jaider y Ella**, el mismo bloque; al final, antes de `initV7();`): tarjeta `#aguaCard` en Inicio, meta por peso y entreno, y
+  avisos `agua_<hora>` que se saltan si va al día. Datos `settings.agua`. En la de Ella depende de `settings.e87.agua`. Nunca debe pedir tomar mucha agua de golpe.
+- `fuente/v8727_logros_semana.js` (**solo Jaider**, después de v8726): pestañas de Logros, `#v8727Sem` en Comida → Semana, apagar el aviso del menú
+  (`settings.v8727.menuOff`) y letra mínima de ~12 px.
+- Las dos APK salen con el mismo número: `mp.py publicar` normal (con las dos en `mp.APPS`) vuelve a servir desde 8.7.21.

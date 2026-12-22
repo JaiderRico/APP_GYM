@@ -1,0 +1,4 @@
+- Agua: cuánta tomar según tu peso y tu entreno, anotarla con un toque y recordatorios durante el día (en las dos apps).
+- Logros en tres pestañas: Ejercicios, Semana y Año.
+- Comida → Semana: calorías y proteína de cada día frente a la meta.
+- Letra más grande en gráficas y calendarios.

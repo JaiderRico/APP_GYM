@@ -2,7 +2,7 @@
   // Va al final, justo antes de `initV7();`, en el index de Ella (después de v930). Archivo armado a partir de los bloques de Jaider; NO copiar
   // aquí cosas personales suyas (restaurante, rutina, porciones de 250 g, puente con Claude, medición de uso).
   // (1) Cuestionario completo: datos, objetivo, apetito y qué secciones quiere. Sale al activar la app y UNA vez a quien ya la tenía.
-  //     Datos: settings.e87 {sexo,edad,talla,peso,act,dias,obj,comida,snacks,ciclo,kcal,prot,done} y herPrefs {meals,measures,walk}.
+  //     Datos: settings.e87 {sexo,edad,talla,peso,act,dias,obj,comida,snacks,agua,ciclo,kcal,prot,done} y herPrefs {meals,measures,walk}.
   // (2) Comida: meta del día con lo que falta, y «¿Qué quieres comer?» (antojitos con cantidades). (3) Caminata con temporizador y meta progresiva.
   // (4) Entreno: un solo objetivo por serie, descarga más suave, calentamientos seguidos, el peso que subes se queda, orden de la rutina,
   //     superserie con el descanso mayor, y agregar/cambiar/quitar ejercicios en pleno entreno (v8630, pegado aparte antes de este).
@@ -25,16 +25,17 @@
     const PRE=onbSteps,SEC=[['comida','🍽','¿Quieres registrar tus comidas?','La pestaña <b>Comida</b> te dice cuánto llevas, cuánto te falta y cuánto comer de lo que se te antoje.'],
       ['snacks','🥤','¿Te cuesta comer lo suficiente?','Si dices que sí, te propongo snacks pequeños con bastante energía y te los recuerdo.'],
       ['walk','🚶','¿Quieres medir tus caminatas?','Un temporizador para caminadora o para caminar afuera, con una meta que sube poco a poco.'],
+      ['agua','💧','¿Quieres llevar la cuenta del agua?','Te digo cuánta tomar y te la recuerdo durante el día.'],
       ['ciclo','🌸','¿Quieres registrar tu ciclo?','Sirve para ajustar el entreno según cómo te sientes. Solo lo ves tú en tu app.']];
     onbSteps=function(){
       const old=PRE.apply(this,arguments),a=onb.a,s=['hi','theme','e_datos','e_obj','e_act','comida'];
-      if(a.comida)s.push('snacks');s.push('walk','measures');if(a.measures)s.push('prio');if(a.sexo!=='h')s.push('ciclo');
+      if(a.comida)s.push('snacks');s.push('agua','walk','measures');if(a.measures)s.push('prio');if(a.sexo!=='h')s.push('ciclo');
       if(old.includes('jaider'))s.push('jaider');if(old.includes('cloud'))s.push('cloud');return s.concat('done');
     };
     const _show=showOnboarding;
     showOnboarding=function(){
       const r=_show.apply(this,arguments),c=e87();
-      Object.assign(onb.a,{sexo:c.sexo||'',edad:c.edad||'',talla:c.talla||'',peso:lastWeight()||c.peso||'',obj:c.obj||'',act:c.act||'',dias:c.dias||0,comida:c.done?!!c.comida:true,snacks:!!c.snacks,walk:!!herPrefs().walk,ciclo:c.ciclo!==false});
+      Object.assign(onb.a,{sexo:c.sexo||'',edad:c.edad||'',talla:c.talla||'',peso:lastWeight()||c.peso||'',obj:c.obj||'',act:c.act||'',dias:c.dias||0,comida:c.done?!!c.comida:true,snacks:!!c.snacks,agua:!!c.agua,walk:!!herPrefs().walk,ciclo:c.ciclo!==false});
       renderOnb();return r;
     };
     const _ren=renderOnb;
@@ -51,7 +52,7 @@
       else if(k==='done'){
         const m=metas(a),y=(b,t)=>`<li class="${b?'':'no'}">${b?'✅':'➖'} ${t}</li>`;
         h=`<div class="hg-q">✨</div><h1>¡Todo listo!</h1>${a.comida?`<p>Tu meta del día: <b>${nEs(m.kcal,0)} kcal</b> y <b>${m.prot} g</b> de proteína.${m.suave?' Por tu edad o tu peso no te pongo a comer menos: la meta es mantenerte.':''}</p>`:''}
-          <ul class="hg-sum e87-l">${y(1,'Entrenar')}${y(a.comida,'Comida')}${a.comida?y(a.snacks,'Snacks con energía'):''}${y(a.walk,'Caminatas')}${y(a.measures,'Peso y medidas')}${a.sexo!=='h'?y(a.ciclo,'Ciclo'):''}${steps.includes('jaider')?y(a.viewJaider,'Ver entrenos de Jaider'):''}${steps.includes('cloud')?y(a.cloud,'Copia en la nube'):''}</ul>
+          <ul class="hg-sum e87-l">${y(1,'Entrenar')}${y(a.comida,'Comida')}${a.comida?y(a.snacks,'Snacks con energía'):''}${y(a.agua,'Agua')}${y(a.walk,'Caminatas')}${y(a.measures,'Peso y medidas')}${a.sexo!=='h'?y(a.ciclo,'Ciclo'):''}${steps.includes('jaider')?y(a.viewJaider,'Ver entrenos de Jaider'):''}${steps.includes('cloud')?y(a.cloud,'Copia en la nube'):''}</ul>
           <p>Lo cambias cuando quieras en Ajustes ⚙.</p><button class="hg-btn" data-onb-finish>Entrar a mi app</button><button class="hg-ghost" data-onb-back>Atrás</button>`}
       if(!h)return _ren.apply(this,arguments);
       gateEl().innerHTML=`<div class="hg-card still"><div class="hg-dots">${steps.map((_,i)=>`<i class="${i===onb.i?'on':''}"></i>`).join('')}</div>${h}${k!=='done'?'<button class="hg-ghost" data-onb-back>Atrás</button>':''}</div>`;
@@ -80,20 +81,20 @@
     const _fin=finishOnboarding;
     finishOnboarding=function(){
       const a={...onb.a},c=e87();
-      Object.assign(c,{sexo:a.sexo,edad:Number(a.edad),talla:Number(a.talla),peso:Number(a.peso),act:Number(a.act),dias:a.dias,obj:a.obj,comida:!!a.comida,snacks:!!(a.comida&&a.snacks),ciclo:a.sexo!=='h'&&!!a.ciclo,done:true});
+      Object.assign(c,{sexo:a.sexo,edad:Number(a.edad),talla:Number(a.talla),peso:Number(a.peso),act:Number(a.act),dias:a.dias,obj:a.obj,comida:!!a.comida,snacks:!!(a.comida&&a.snacks),agua:!!a.agua,ciclo:a.sexo!=='h'&&!!a.ciclo,done:true});
       if(Number(a.peso)>0&&Number(lastWeight())!==Number(a.peso)){data.bodyWeights=(data.bodyWeights||[]).filter(w=>w.date!==today());data.bodyWeights.push({id:uid(),date:today(),kg:Number(a.peso)})}
       const r=_fin.apply(this,arguments),p=herPrefs(),rm=s81().reminders;
       p.meals=c.comida;p.walk=!!a.walk;rm.meals=c.comida;rm.snacks=c.snacks;data.settings.h87={...(data.settings.h87||{at:Date.now()}),seen:Date.now()};
-      herSavePrefs();aplicar();applyPrefs();try{renderFood();renderHerHome();pushReminders()}catch(e){console.error(e)}return r;
+      herSavePrefs();aplicar();applyPrefs();try{renderFood();renderHerHome();window.aguaPintar?.();pushReminders()}catch(e){console.error(e)}return r;
     };
     // Ajustes → Mi app: caminatas, snacks y ciclo
     const _set=herSettingsHtml;
     herSettingsHtml=function(){
       const h=_set.apply(this,arguments),c=e87(),p=herPrefs(),sw=(k,t,s,v)=>`<label class="hp-row"><span><b>${t}</b><small>${s}</small></span><input type="checkbox" class="hp-sw" data-e87-sw="${k}" ${v?'checked':''}></label>`;
-      return h.replace(/(<button type="button" class="secondary"[^>]*data-hp-onb)/,`${sw('walk','Caminatas','Temporizador y meta en la pestaña Cuerpo.',p.walk)}${sw('snacks','Snacks con energía','Ideas y recordatorios para comer lo suficiente.',c.snacks)}${c.sexo!=='h'?sw('ciclo','Mi ciclo','Registro del ciclo en Inicio.',c.ciclo!==false):''}$1`);
+      return h.replace(/(<button type="button" class="secondary"[^>]*data-hp-onb)/,`${sw('agua','Agua','Cuánta tomar y recordatorios, en Inicio.',c.agua)}${sw('walk','Caminatas','Temporizador y meta en la pestaña Cuerpo.',p.walk)}${sw('snacks','Snacks con energía','Ideas y recordatorios para comer lo suficiente.',c.snacks)}${c.sexo!=='h'?sw('ciclo','Mi ciclo','Registro del ciclo en Inicio.',c.ciclo!==false):''}$1`);
     };
     document.addEventListener('change',e=>{
-      const k=e.target.dataset?.e87Sw;if(k){const c=e87(),p=herPrefs();if(k==='walk')p.walk=e.target.checked;else c[k]=e.target.checked;if(k==='snacks')s81().reminders.snacks=c.snacks;herSavePrefs();aplicar();applyPrefs();try{renderFood()}catch{}return}
+      const k=e.target.dataset?.e87Sw;if(k){const c=e87(),p=herPrefs();if(k==='walk')p.walk=e.target.checked;else c[k]=e.target.checked;if(k==='snacks')s81().reminders.snacks=c.snacks;herSavePrefs();aplicar();applyPrefs();try{renderFood();window.aguaPintar?.();pushReminders()}catch{}return}
       if(e.target.dataset?.hp==='meals'){e87().comida=e.target.checked;persist(true);aplicar()}
     });
     // A quien ya tenía la app se le pregunta una vez
