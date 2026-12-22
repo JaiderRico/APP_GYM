@@ -7,7 +7,7 @@
     const ES=n=>/^press inclinado( con mancuernas)?$/i.test(String(n||'').trim()),BAJO=25,ALTO=30;
     const c30=()=>data.settings.v8730=data.settings.v8730||{desde:today()};
     function rango(reps){
-      for(const r of [...Object.values(data.customRoutines||{}),...Object.values(HYP_PLAN)])for(const n of r?.items||[])if(ES(n)){
+      for(const r of [...Object.values(data.customRoutines||{}),...Object.values(HYP_PLAN)])for(const n of r?.items||[])if(ES(n)&&!r.prescription?.[n]?.mano){ // mano = lo cambió él en el editor (v8731)
         r.prescription=r.prescription||{};r.prescription[n]={...(r.prescription[n]||{sets:3}),reps,rir:'1–2'}}
       rebuildRoutines();
     }

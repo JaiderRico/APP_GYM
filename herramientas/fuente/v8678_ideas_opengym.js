@@ -34,21 +34,24 @@
 
     /* ---------- (1) Mapa del cuerpo ---------- */
     let v78MapMode='sets';
+    // 8.7.26: silueta redibujada. Cada trazo es la mitad derecha (x desde el centro); v78Par lo pone en su figura y lo refleja.
+    const v78Par=(cx,L)=>[1,-1].map(k=>`<g transform="translate(${cx} 4) scale(${k} 1)">${L.map(d=>`<path d="${d}"/>`).join('')}</g>`);
+    const V78_DELT='M17 37C25 37.500 29.500 43 30 53C26.500 53.500 24 51 22.500 47.500C21 43.500 19.500 40 17 37Z';
     const V78_SHAPES={
-      'Hombro':['<ellipse cx="36" cy="42" rx="8" ry="7"/>','<ellipse cx="84" cy="42" rx="8" ry="7"/>'],
-      'Pecho':['<path d="M41 40h18v18c-6 3-13 2-18-2z"/>','<path d="M61 40h18v16c-5 4-12 5-18 2z"/>'],
-      'Bíceps':['<ellipse cx="30" cy="64" rx="6" ry="12"/>','<ellipse cx="90" cy="64" rx="6" ry="12"/>'],
-      'Abdomen':['<rect x="49" y="61" width="22" height="42" rx="7"/>'],
-      'Cuádriceps':['<ellipse cx="49" cy="142" rx="9" ry="24"/>','<ellipse cx="71" cy="142" rx="9" ry="24"/>'],
-      'Aductores':['<ellipse cx="56" cy="129" rx="3.5" ry="13"/>','<ellipse cx="64" cy="129" rx="3.5" ry="13"/>'],
-      'Hombro posterior':['<ellipse cx="156" cy="42" rx="8" ry="7"/>','<ellipse cx="204" cy="42" rx="8" ry="7"/>'],
-      'Espalda':['<path d="M163 35h34l-5 58h-24z"/>'],
-      'Tríceps':['<ellipse cx="150" cy="64" rx="6" ry="12"/>','<ellipse cx="210" cy="64" rx="6" ry="12"/>'],
-      'Glúteo':['<ellipse cx="171" cy="113" rx="10" ry="9"/>','<ellipse cx="189" cy="113" rx="10" ry="9"/>'],
-      'Femoral':['<ellipse cx="170" cy="144" rx="8" ry="20"/>','<ellipse cx="190" cy="144" rx="8" ry="20"/>'],
-      'Pantorrilla':['<ellipse cx="170" cy="188" rx="6" ry="13"/>','<ellipse cx="190" cy="188" rx="6" ry="13"/>','<ellipse cx="49" cy="188" rx="5" ry="12"/>','<ellipse cx="71" cy="188" rx="5" ry="12"/>']
+      'Hombro':v78Par(60,[V78_DELT]),
+      'Pecho':v78Par(60,['M1 40.500C6 37.500 13 37 17 39.500C20 43 21.500 47 21 51C18 57.500 8 59.500 1 56Z']),
+      'Bíceps':v78Par(60,['M24.500 55C27.500 55.500 30.500 56 31 60C32.300 66 33 71 32 75.500C29.500 76.500 27.500 74.500 26.500 70C25.300 65 24.300 60 24.500 55Z']),
+      'Abdomen':v78Par(60,['M1 60C4.500 61 7.500 61 9.500 60.500V68H1Z','M1 69.500H9.500V77.500H1Z','M1 79H9.500C9.500 83 9.300 85 9 87H1Z','M1 88.500H8.800C8 98 5 105 1 109Z','M12 60.500C16 59.500 18.500 58 20.500 56C20 66 17.500 74 17 84C17 89 17.300 92 17.800 95C15 95 12.500 92 12 88Z']),
+      'Cuádriceps':v78Par(60,['M11 106C15 112 16.500 128 14.500 142C13 147 10.500 146 9.500 141C7 130 6.500 118 11 106Z','M17.500 104C21.500 108 22.500 126 20 143C18.500 147 16.500 147 16.300 143C18 128 17 115 17.500 104Z','M7.800 132C8.500 138 9 143 11 148C9.500 151 7.500 149 7.300 146C6.900 141 6.800 136 7.800 132Z']),
+      'Aductores':v78Par(60,['M2.500 116C6 113 8 110 9 108C7 116 6.300 123 6.800 131C5 128 3.500 123 2.500 116Z']),
+      'Hombro posterior':v78Par(180,[V78_DELT]),
+      'Espalda':v78Par(180,['M1 26H5C5.500 32 8 34.500 15 37C12 42 7 49 1 61Z','M8.500 49C11 43.500 14 40.500 17 39.500C19 42 20.500 46 21 50.500C16 47 12 46.500 8.500 49Z','M5.500 57C10 50 15 49.500 21 53C21.500 64 18.500 73 16.500 81C11 80 5.500 74 2.500 65Z','M1 67C3 74 7 79.500 14 83.500C11 89 6 92.500 1 94Z']),
+      'Tríceps':v78Par(180,['M24.500 55C27.500 54.500 30.500 55 31 59C33 66 33.500 73 32.500 78C30 77 27.500 75 26.500 70C25.300 65 24.300 60 24.500 55Z']),
+      'Glúteo':v78Par(180,['M1 97C7 92 16 94 20 101C22.500 108 22 114 18 117C11 120 4 119 1 114Z']),
+      'Femoral':v78Par(180,['M4 122C7 121.500 10 121.500 12 121C12.500 131 12 141 10.500 150C8 149 7.500 147 7.500 143C6.500 135 5 128 4 122Z','M14 121C17 120.500 20 119 22 117C23 129 21.500 141 19 150C16.500 151 14 150.500 13 149C14.500 140 14.500 130 14 121Z']),
+      'Pantorrilla':[...v78Par(60,['M18.500 158C20 166 19 177 16.500 186C15 178 15.800 166 18.500 158Z','M8.500 158C7.800 167 9 177 11 186C12 176 11 165 8.500 158Z']),...v78Par(180,['M8 156C10.500 154.500 12.500 155 13.300 157C13.800 166 13 175 11.500 182C8.500 177 7 166 8 156Z','M14.700 157C16.500 154.500 19 155 20 157.500C21 166 19 176 16 183C14.600 175 14.300 166 14.700 157Z'])]
     };
-    const v78Base=cx=>`<g class="v78-base"><circle cx="${cx}" cy="18" r="11"/><rect x="${cx-5}" y="27" width="10" height="7" rx="2"/><path d="M${cx-24} 34h48l-4 72h-40z"/><rect x="${cx-35}" y="36" width="11" height="44" rx="5"/><rect x="${cx+24}" y="36" width="11" height="44" rx="5"/><rect x="${cx-38}" y="78" width="10" height="34" rx="5"/><rect x="${cx+28}" y="78" width="10" height="34" rx="5"/><rect x="${cx-21}" y="104" width="19" height="110" rx="8"/><rect x="${cx+2}" y="104" width="19" height="110" rx="8"/></g>`;
+    const v78Base=cx=>`<g class="v78-base"><ellipse cx="${cx}" cy="15" rx="8.500" ry="10.500"/>${v78Par(cx,['M0 20H5C5.500 29 7 32 13 34C21 36.500 28 38 30 46C32 54 33 62 34.500 70C37 80 39.500 90 41 101C42 106 42 111 40 114C38 116 35.500 114 35 110C33 99 29 91 27 82C25 74 24 66 22.700 57C21.500 68 19.500 76 18.500 84C18 92 20.500 99 22.300 108C24.300 122 23.300 138 21 150C22 163 21 176 17.500 192C16.800 199 17.300 204 20 210C21 213.500 17 215 12 214.500C9 214 9 208 9.500 201C8 188 6.300 176 6.700 162C6.300 148 4.500 134 2 118L0 116Z']).join('')}</g>`;
     function v78LastTrained(){const r={};for(const w of data.workouts||[])for(const e of w.exercises||[]){if(!(e.sets||[]).some(v78Eff))continue;for(const m of musclesOf(e.name))if(!r[m]||w.date>r[m])r[m]=w.date}return r}
     function v78BodySvg(){
       const ws=muscleWeek||weekOf(today()),done=muscleSetsDone(ws),last=v78LastTrained(),t=today();
@@ -57,13 +60,13 @@
       const shapes=Object.entries(V78_SHAPES).map(([m,arr])=>`<g class="v78-m" data-v78-m="${esc(m)}" fill="${col(m)}"><title>${esc(tip(m))}</title>${arr.join('')}</g>`).join('');
       const legend=v78MapMode==='rest'?'<span><i style="background:#e5534b"></i>0–1 días</span><span><i style="background:#e0a030"></i>2–3</span><span><i style="background:var(--green)"></i>4–7 · listo</span><span><i style="background:var(--v78-none)"></i>+7 o nunca</span>':'<span><i style="background:#e0a030"></i>Corto</span><span><i style="background:var(--green)"></i>En rango</span><span><i style="background:#4aa3ff"></i>De más</span><span><i style="background:var(--v78-none)"></i>Nada</span>';
       const forgot=v78MapMode==='rest'?MUSCLE_ORDER.filter(m=>{const d=last[m];return !d||(parseD(t)-parseD(d))/864e5>7}):[];
-      return `<div class="v78-body"><div class="v78-seg"><button class="${v78MapMode==='sets'?'on':''}" data-v78-map="sets">Series</button><button class="${v78MapMode==='rest'?'on':''}" data-v78-map="rest">Descanso</button></div><svg viewBox="0 0 240 222" role="img" aria-label="Mapa del cuerpo por músculo">${v78Base(60)}${v78Base(180)}${shapes}<text x="60" y="221" text-anchor="middle">Frente</text><text x="180" y="221" text-anchor="middle">Espalda</text></svg><div class="v78-legend">${legend}</div><div class="small v78-mtip" id="v78MTip">Toca un músculo para ver el detalle.</div>${forgot.length?`<p class="small">Más de una semana sin entrenar: ${esc(forgot.join(', '))}.</p>`:''}</div>`;
+      return `<div class="v78-body"><div class="v78-seg"><button class="${v78MapMode==='sets'?'on':''}" data-v78-map="sets">Series</button><button class="${v78MapMode==='rest'?'on':''}" data-v78-map="rest">Descanso</button></div><svg viewBox="0 0 240 234" role="img" aria-label="Mapa del cuerpo por músculo">${v78Base(60)}${v78Base(180)}${shapes}<text x="60" y="232" text-anchor="middle">Frente</text><text x="180" y="232" text-anchor="middle">Espalda</text></svg><div class="v78-legend">${legend}</div><div class="small v78-mtip" id="v78MTip">Toca un músculo para ver el detalle.</div>${forgot.length?`<p class="small">Más de una semana sin entrenar: ${esc(forgot.join(', '))}.</p>`:''}</div>`;
     }
     const _mh78=muscleHtml;
     muscleHtml=function(){const h=_mh78.apply(this,arguments);try{return h.replace('<div class="mlist">',v78BodySvg()+'<div class="mlist">')}catch(e){console.error(e);return h}};
     document.addEventListener('click',e=>{
       const b=e.target.closest('[data-v78-map]');if(b){v78MapMode=b.dataset.v78Map;try{renderAchExtras()}catch(err){console.error(err)}return}
-      const m=e.target.closest('[data-v78-m]');if(m){const t=m.querySelector('title')?.textContent||'';const tip=$('#v78MTip');if(tip)tip.textContent=t}
+      const m=e.target.closest('[data-v78-m]');if(m){const t=m.querySelector('title')?.textContent||'';const tip=$('#v78MTip');if(tip)tip.textContent=t;m.parentNode.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));m.classList.add('on')}
     });
 
     /* ---------- (2) Escribir un entreno pasado ---------- */

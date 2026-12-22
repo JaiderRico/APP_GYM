@@ -1,0 +1,6 @@
+- Rutinas: editor nuevo por días, súper series, arrastrar para ordenar y borrador que no se pierde
+- Antojitos: cómo prepararlo, la mayor cantidad para tus calorías y kcal por 100 g
+- Agua en botellas de 400 ml
+- Descanso con reloj de arena
+- Música: volumen, listas y controles dentro del entreno
+- Gráficas del cuerpo nuevas

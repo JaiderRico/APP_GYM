@@ -868,3 +868,15 @@ en GitHub Pages, **https://jaiderrico.github.io/APP_GYM/**, que se instala desde
 - **Modo sueño** (Jaider encontró dos huecos en 8.7.24: segunda vez con la barra lateral, y Spotify en miniatura): `session` = app elegida en la capa y solo esa
   vale (abrirla desde la barra no desbloquea); `intruders` nunca pasa a «de siempre»; `fills()` exige pantalla completa; `kick()` = atrás + inicio + capa.
   `load` trae `sees`: si es false, la página pide apagar y prender el permiso.
+
+### 8.7.26 · Rutinas nuevas, música, reloj de arena, gráficas del cuerpo, agua 400 ml y Antojitos con receta (solo Jaider)
+Orden al final del index: … v8730 → v8731 → v8732 → v8733 → v8734 → `initV7();`. El detalle de cada uno está en su encabezado.
+- `fuente/v8731_rutinas.js`: editor de rutinas completo. Datos: `customRoutines[id].ss {ejercicio: grupo}` (súper series), `prescription[n].mano`, borrador en
+  `localStorage mp_rdraft_v1`; el descanso elegido va a `settings.restCustom`. v8730 respeta `mano`.
+- `fuente/v8732_musica.js` + `fuente/Ext2.java` (classes7.dex: se cambió solo `Ext2.smali`: `javac --release 8` con stub de QuickWidget → `dalvik-exchange` →
+  `baksmali` → `smali a`): volumen, `find:` (MEDIA_PLAY_FROM_SEARCH) y `open:`. Datos `settings.v8732`.
+- `fuente/v8733_reloj_arena.js`: dibujo del descanso (`settings.v8733.anillo` = volver al anillo). `fuente/v8734_graficas_cuerpo.js`: `bodyChartHtml`. La silueta está en v8678.
+- `fuente/v8726_agua.js`: botellas de 400 ml. **La de Ella sigue con la versión de antes** (Jaider pidió no tocarla).
+- `fuente/v8719_antojitos.js`: «Más comida / Más proteína» (`settings.v8719.modo`), receta (`items[].rec`) y kcal por 100 g; alimento nuevo `molidamagra`.
+  Valores revisados con USDA el 2026-12-22: molida 80/20 = 272 y 90/10 = 230 kcal/100 g cocida (la app usa 250), arroz sin aceite 130 (la app usa 145, con aceite), cebolla 40.
+- Prueba: Chrome sin cabeza con `window.__T=s=>eval(s)` puesto antes de `initV7();` (en una copia) para sembrar datos y manejar la app.

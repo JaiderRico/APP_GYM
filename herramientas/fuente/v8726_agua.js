@@ -4,12 +4,14 @@
   // +500 ml si hoy entrena y +250 ml si caminó 20 min o más; tope 3,5 L. Se puede fijar a mano.
   // Recordatorios `agua_<hora>` cada N horas entre dos horas: el de una hora se pasa a mañana si ya va al día con lo que tocaba a esa hora.
   // Datos: settings.agua {on, desde, hasta, cada, fija, d:{fecha:[ml,…]}} (60 días). Acción del aviso: `agua:250`.
+  // 8.7.26: botellas de 400 ml (`BOT`, `botellas()`): la meta automática se redondea a botellas completas (máximo 8 = 3,2 L) y cada una se llena con lo anotado.
   // En la de Ella depende de settings.e87.agua (cuestionario y Ajustes).
   {
     const ELLA=typeof MP_APK_IS_ELLA!=='undefined'&&MP_APK_IS_ELLA;
     const cfg=()=>{const s=data.settings,c=s.agua=Object.assign({on:true,desde:6,hasta:19,cada:2,fija:0,d:{}},s.agua||{});if(!c.d||typeof c.d!=='object')c.d={};return c};
     const activa=()=>!ELLA||!!data.settings.e87?.agua;
     const tomada=(d=today())=>(cfg().d[d]||[]).reduce((n,x)=>n+x,0);
+    const BOT=400,nB=ml=>(ml/BOT).toLocaleString('es-CO',{maximumFractionDigits:1});
     const L=ml=>(ml/1000).toLocaleString('es-CO',{maximumFractionDigits:2})+' L';
     function meta(){
       const c=cfg();if(c.fija>0)return {ml:c.fija,por:'la pusiste tú'};
@@ -18,7 +20,7 @@
       const entrena=(data.workouts||[]).some(w=>w.date===t)||(ROUTINES[dayOf(t)]?.items||[]).length>0;
       if(entrena){ml+=500;mas.push('hoy entrenas')}
       if((data.walks||[]).filter(w=>w.date===t).reduce((n,w)=>n+(Number(w.min)||0),0)>=20){ml+=250;mas.push('caminaste')}
-      return {ml:Math.min(3500,ml),por:mas.length?`por tu peso y porque ${mas.join(' y ')}`:'por tu peso'};
+      return {ml:Math.min(8,Math.round(ml/BOT))*BOT,por:mas.length?`por tu peso y porque ${mas.join(' y ')}`:'por tu peso'};
     }
     const horas=()=>{const c=cfg(),o=[];for(let h=Number(c.desde);h<=Number(c.hasta);h+=Math.max(1,Number(c.cada)))o.push(h);return o};
     // Lo que debería llevar a una hora: parejo entre la primera y la última
@@ -28,13 +30,22 @@
       const antes=tomada()-ml,m=meta().ml;persist(true);pintar();try{pushReminders()}catch{}
       toast(antes<m&&tomada()>=m?'💧 ¡Meta de agua cumplida!':`💧 Llevas ${L(tomada())} de ${L(m)}`);
     }
+    // Botella de vidrio traslúcido: q = qué tan llena (0 a 1)
+    let ult=0;
+    function botella(i,q,nueva){
+      const y=74-q*56,id='ag'+i,F='M12 3h10v7c0 3 7 6 7 13v46a6 6 0 0 1-6 6H11a6 6 0 0 1-6-6V23c0-7 7-10 7-13z';
+      return `<svg viewBox="0 0 34 78" class="${nueva?'nueva':''}" aria-hidden="true"><defs><linearGradient id="${id}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9adcff" stop-opacity=".6"/><stop offset="1" stop-color="#2b8fe0" stop-opacity=".78"/></linearGradient><linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cfeaff" stop-opacity=".3"/><stop offset=".35" stop-color="#cfeaff" stop-opacity=".05"/><stop offset="1" stop-color="#cfeaff" stop-opacity=".18"/></linearGradient><clipPath id="${id}c"><path d="${F}"/></clipPath></defs>
+        <path d="${F}" fill="url(#${id}g)"/>${q>0?`<g clip-path="url(#${id}c)"><g class="w"><path d="M-6 ${y}q5.500-2.600 11.500 0t11.500 0 11.500 0 11.500 0V80H-6z" fill="url(#${id}w)"/><path d="M-6 ${y}q5.500-2.600 11.500 0t11.500 0 11.500 0 11.500 0" fill="none" stroke="#e6f7ff" stroke-opacity=".8"/></g></g>`:''}
+        <path d="${F}" fill="none" stroke="#bfe4ff" stroke-opacity=".5" stroke-width="1.2"/><path d="M9.500 27v34" stroke="#fff" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/><rect x="11" y="0" width="12" height="5" rx="1.800" fill="#7cc8f8" fill-opacity=".75"/></svg>`;
+    }
+    function botellas(v,ml){const n=Math.min(10,Math.ceil(ml/BOT)),a=ult;ult=v;return `<div class="agua-bs" role="img" aria-label="${nB(v)} de ${n} botellas de 400 ml">${Array.from({length:n},(_,i)=>botella(i,Math.max(0,Math.min(1,v/BOT-i)),v>a&&v/BOT>i&&a/BOT<i+1)).join('')}</div>`}
     function html(){
       const m=meta(),v=tomada(),h=new Date().getHours(),falta=Math.max(0,m.ml-v),atras=debe(h)-v,D=[];
       for(let i=6;i>=1;i--){const x=addDaysStr(today(),-i);if(cfg().d[x])D.push(tomada(x))}
       // Nunca pide ponerse al día de golpe, y menos de noche
-      const est=v>=m.ml?'Meta cumplida. No hace falta tomar más por tomar.':h>=Number(cfg().hasta)+1?'Por hoy está bien así: no intentes completarla de golpe antes de dormir. Mañana empieza temprano.':atras>=250&&h>=Number(cfg().desde)?'Vas corto para esta hora: toma un vaso ahora y sigue de a poco.':`Te faltan ${L(falta)}. Vas bien.`;
-      return `<div class="agua-h"><strong>💧 Agua</strong><b>${L(v)} <small>de ${L(m.ml)}</small></b></div><p class="agua-b"><i style="width:${Math.min(100,v/m.ml*100)}%"></i></p>
-        <div class="small">${est}</div><div class="agua-r"><button type="button" class="secondary" data-agua="250">+ Vaso<small>250 ml</small></button><button type="button" class="secondary" data-agua="500">+ Botella<small>500 ml</small></button><button type="button" class="secondary" data-agua-otro>+ Otra<small>cantidad</small></button></div>
+      const est=v>=m.ml?'Meta cumplida. No hace falta tomar más por tomar.':h>=Number(cfg().hasta)+1?'Por hoy está bien así: no intentes completarla de golpe antes de dormir. Mañana empieza temprano.':atras>=250&&h>=Number(cfg().desde)?'Vas corto para esta hora: toma media botella ahora y sigue de a poco.':`Te faltan ${L(falta)}. Vas bien.`;
+      return `<div class="agua-h"><strong>💧 Agua</strong><b>${L(v)} <small>de ${L(m.ml)}</small></b></div>${botellas(v,m.ml)}
+        <div class="small"><b>${nB(v)} de ${nB(m.ml)} botellas.</b> ${est}</div><div class="agua-r"><button type="button" class="agua-m" data-agua="400">+ Botella<small>400 ml</small></button><button type="button" class="secondary" data-agua="200">+ Media<small>200 ml</small></button><button type="button" class="secondary" data-agua-otro>+ Otra<small>cantidad</small></button></div>
         <details class="agua-d"><summary>Más</summary><p class="small">La meta sale ${m.por}. Cuenta agua, té y otras bebidas. Si tienes un problema de riñón o de corazón, pregunta primero a tu médico.</p>
         ${D.length>1?`<p class="small">Promedio de los últimos días anotados: <b>${L(D.reduce((a,b)=>a+b,0)/D.length)}</b>.</p>`:''}
         <div class="agua-r">${v?'<button type="button" class="secondary" data-agua-un>↩ Quitar la última</button>':''}<button type="button" class="secondary" data-agua-meta>✎ Cambiar la meta</button></div>${avisos()}</details>`;
@@ -55,7 +66,7 @@
         if(!activa()||!cfg().on)return out;
         const t=today(),tm=addDaysStr(t,1),now=Date.now(),v=tomada(),m=meta().ml,H=horas(),un=Math.round(m/Math.max(1,H.length)/50)*50;
         H.forEach(h=>{const hm=String(h).padStart(2,'0')+':00';let at=tsAt(t,hm);if(at<=now||v>=debe(h)-50)at=tsAt(tm,hm);
-          out.push({id:'agua_'+h,at,repeat:864e5,maxLate:45*6e4,title:'💧 Toma agua',text:`Un vaso o dos (unos ${un} ml) y sigues al día. Tócalo para anotar un vaso.`,action:'agua:250',button:'Anotar vaso'})});
+          out.push({id:'agua_'+h,at,repeat:864e5,maxLate:45*6e4,title:'💧 Toma agua',text:`Unos ${un} ml de tu botella y sigues al día. Tócalo cuando te termines una botella de 400 ml.`,action:'agua:400',button:'Anotar botella'})});
       }catch(e){console.error(e)}
       return out;
     };
@@ -80,7 +91,10 @@
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')try{pintar()}catch{}});
     document.head.insertAdjacentHTML('beforeend',`<style id="aguacss">
       .agua-h{display:flex;justify-content:space-between;align-items:baseline}.agua-h b{font-size:18px}.agua-h small{font-size:13px;color:var(--muted);font-weight:400}
-      .agua-b{height:10px;border-radius:10px;background:var(--panel2);overflow:hidden;margin:8px 0}.agua-b i{display:block;height:100%;background:#38a5e8;border-radius:10px}
+      #aguaCard{background:linear-gradient(160deg,color-mix(in srgb,#4fb3f5 17%,transparent),color-mix(in srgb,var(--panel) 62%,transparent) 65%);border-color:color-mix(in srgb,#7cc8f8 32%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+      .agua-bs{display:flex;justify-content:center;gap:clamp(3px,1.6vw,9px);margin:14px 0 12px}.agua-bs svg{flex:0 1 38px;min-width:0;height:auto;overflow:visible}
+      .agua-bs .nueva .w{animation:aguaS .8s cubic-bezier(.2,.8,.3,1) both}@keyframes aguaS{from{transform:translateY(40px)}to{transform:none}}@media (prefers-reduced-motion:reduce){.agua-bs .w{animation:none!important}}
+      .agua-r .agua-m{border:1px solid #7cc8f866;background:color-mix(in srgb,#38a5e8 32%,transparent);color:var(--text);border-radius:14px;font-weight:700}
       .agua-r{display:flex;gap:8px;margin-top:10px}.agua-r button{flex:1;margin:0;padding:10px 4px;min-width:0}.agua-r small{display:block;font-size:12px;opacity:.75;font-weight:400}
       .agua-d{margin-top:8px}.agua-d>summary{color:var(--muted);font-size:14px;padding:6px 0}#aguaCard select{width:auto}
     </style>`);
