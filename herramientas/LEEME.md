@@ -1,11 +1,12 @@
 # Cómo modificar Mi Progreso (guía para Claude u otra persona)
 
-## ⚠️ Hasta nuevo aviso (desde 2026-11-25, después de 8.6.29): solo se actualiza la app de Jaider
-Jaider pidió que **solo su versión (Mi Progreso) reciba actualizaciones**. **Mi Progreso Ella** y **Mi Progreso Libre** quedan
-**obsoletas** en 8.6.29: no les apliques cambios ni publiques versiones nuevas de ellas hasta que Jaider diga lo contrario.
-Para publicar: `mp.py extraer` y `mp.py publicar` exigen la APK de Ella de la versión base, así que corre `publicar` con
-`mp.APPS` reducido a `{'jaider': ...}` (como en 8.6.13–8.6.28) y **no** corras `mp.py libre`. Lo de abajo sobre "tres apps"
-vale solo cuando Jaider las vuelva a activar.
+## ⚠️ Qué apps se actualizan (desde 2026-12-21)
+- **Mi Progreso** (Jaider): siempre. **Mi Progreso Ella**: volvió a actualizarse en **8.7.21** porque Jaider lo pidió; solo cuando él diga que un
+  cambio es también para ella. **Mi Progreso Libre** sigue obsoleta en 8.6.29.
+- `mp.py extraer/publicar` exigen que la versión base tenga la APK de todas las de `mp.APPS`: para publicar solo la de Jaider, reduce `mp.APPS` a
+  `{'jaider': ...}`. La de Ella se arma desde **su** última APK (`subir_version('ella', vieja, nueva)` + `armar('ella', apk_vieja, destino)`).
+  Ojo: el Release «Latest» debe traer la APK de Ella para que su app encuentre la actualización; si publicas solo la de Jaider, copia la última de Ella
+  a la carpeta nueva (ya firmada; el workflow la deja igual).
 
 ## 📱 Versión para iPhone (web app, desde 2026-12-08)
 Jaider pidió una versión para **otra persona con iPhone**. No hay .ipa (exigiría cuenta de Apple Developer): es una **web app**
@@ -834,3 +835,7 @@ en GitHub Pages, **https://jaiderrico.github.io/APP_GYM/**, que se instala desde
   el calentamiento dice «sin descanso» cuando v8716 no lo da.
 - `fuente/v8724_objetivo.js`: un solo objetivo por serie. Envuelve `todayTarget` (descarga = mismo peso y reps para RIR 3; sigue el peso de hoy),
   `v8618Base` (botones = objetivo ±1), `seriesGuidance` y `renderFocus` (sin botones de la vez pasada; peso inicial = objetivo, `ex.tgt21`).
+- **App de Ella 8.7.21**: `fuente/v8630_editar_rutina.js` (igual que en la de Jaider) y después `fuente/v8725_ella.js`, justo antes de `initV7();`.
+  v8725 trae el cuestionario completo, la meta de comida, «¿Qué quieres comer?», caminatas y las mejoras del entreno (detalle en su encabezado);
+  datos en `settings.e87`. En v870 los snacks dependen de `window.e87NoSnacks`, y `applyPrefs` muestra Cuerpo con `herPrefs().walk`.
+  No lleva modo sueño, voz ni botones en la ventana flotante (faltan esas clases nativas en su APK) y, a propósito, no mide su uso.

@@ -5,3 +5,4 @@
 - Resumen más corto, con el entreno de hoy y «Continuar» si quedó a medias.
 - Ajustes → Datos → «Qué uso de la app».
 - Modo sueño: 7 horas antes de la alarma. Sin los muñequitos de «Cómo se hace».
+- Mi Progreso Ella: vuelve a actualizarse. Preguntas al inicio para dejarla a la medida, meta de comida, «¿Qué quieres comer?», caminatas y mejoras del entreno.

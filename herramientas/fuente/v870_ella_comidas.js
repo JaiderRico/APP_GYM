@@ -79,7 +79,7 @@
       const t=today(),now=new Date(),hm=now.getHours()*60+now.getMinutes(),r=s81().reminders;
       const due=H87_SLOTS.filter(([k,v])=>{const [h,m]=String(r[k]||v).split(':').map(Number);return hm>=h*60+m}).length;
       const n=h87Snacks(t).length;
-      const x=h87Idea(t,n);if(due>n&&x){extra=`<div class="card her-banner" data-her-go="food"><div class="ic">🥤</div><div><strong>Toca tu snack ${n+1} de ${H87_SLOTS.length}</strong><span class="small">Idea: ${esc(x.t)} (~${x.k} kcal). Regístralo cuando lo comas.</span></div><span class="go">›</span></div>`}
+      const x=h87Idea(t,n);if(!window.e87NoSnacks&&due>n&&x){extra=`<div class="card her-banner" data-her-go="food"><div class="ic">🥤</div><div><strong>Toca tu snack ${n+1} de ${H87_SLOTS.length}</strong><span class="small">Idea: ${esc(x.t)} (~${x.k} kcal). Regístralo cuando lo comas.</span></div><span class="go">›</span></div>`}
     }catch(e){console.error(e)}
     return extra+_h87Banners.apply(this,arguments);
   };
@@ -130,14 +130,14 @@
   const H87_AI='Contexto importante: a esta persona le cuesta comer (poco apetito) y quiere ganar masa. Pídele que registre todas sus comidas y recomiéndale varios snacks al día altos en calorías y poco saciantes (batidos con leche entera, frutos secos, mantequilla de maní, queso, aguacate, fruta deshidratada, avena líquida); nada de recomendar comer menos ni alimentos que llenen mucho con pocas calorías.';
   const _h87Ask=aiAsk;
   aiAsk=function(o){
-    try{if(o&&typeof o.system==='string'&&!/json/i.test(o.system)&&(/nutri|aliment|comida|coach/i.test(o.system)||/Comidas/.test(String(o.user||''))))o={...o,system:o.system+' '+H87_AI}}catch{}
+    try{if(!window.e87NoSnacks&&o&&typeof o.system==='string'&&!/json/i.test(o.system)&&(/nutri|aliment|comida|coach/i.test(o.system)||/Comidas/.test(String(o.user||''))))o={...o,system:o.system+' '+H87_AI}}catch{}
     return _h87Ask.call(this,o);
   };
 
   // Aviso una sola vez (después del cuestionario inicial).
   function h87Notice(){
     try{
-      const st=data.settings.h87||{};if(st.seen||!herPrefs().done||$('#h87Over'))return;
+      const st=data.settings.h87||{};if(st.seen||window.e87NoSnacks||!data.settings.e87?.done||!herPrefs().done||$('#h87Over'))return;
       document.body.insertAdjacentHTML('beforeend',`<div class="h87-over" id="h87Over"><div class="h87-box"><div style="font-size:38px">🍽</div><h2>Desde ahora registras tus comidas</h2>
         <p>Tu progreso depende tanto de lo que comes como del entreno. Anota cada comida (con las comidas fijas es un toque).</p>
         <p>Como te cuesta comer, te voy a recordar ${H87_SLOTS.length} snacks al día que suman calorías sin llenarte: batidos, frutos secos, queso con bocadillo… En la pestaña <b>Comida</b> tienes ideas y un botón para registrarlos.</p>
