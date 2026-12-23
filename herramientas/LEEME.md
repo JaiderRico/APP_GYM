@@ -895,3 +895,9 @@ Orden al final del index: … v8730 → v8731 → v8732 → v8733 → v8734 → 
 ### 8.7.29 · Semana de respaldo = la de Jaider (solo Jaider)
 - `fuente/v8736_semana_fija.js` (después de v8735, antes de `initV7();`): `HYP_ORIG` copia a `HYP_PLAN`, así un día sin rutina propia ya no vuelve a la semana
   vieja (pierna miércoles y jueves) cuando `settings.hypOff` está puesto. Limpieza de una vez: `settings.v8736`.
+
+### 8.7.30 · Claude corrige, borra y deshace (solo Jaider)
+- `fuente/v8737_claude_corrige.js` (después de v8736, antes de `initV7();`): más órdenes en `window.v8677Run` (lista completa en su encabezado) y `deshacer {orden}`.
+  Datos: `settings.v8737.hist` (últimas 25, solo lo que cambió). Si una orden falla a medias, todo vuelve a como estaba.
+- `claude_estado.registros` (`window.v8737Registros()`): entrenos de 21 días con id y series numeradas, pesos, medidas, caminatas y agua.
+- Una orden nueva debe agregarse a `v8677Run` **antes** de este bloque para que se pueda deshacer.
