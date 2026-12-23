@@ -1,0 +1,2 @@
+- Miércoles y sábado vuelven a ser descanso.
+- Pierna A sale solo el jueves: ya no aparece también el miércoles.

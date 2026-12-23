@@ -891,3 +891,7 @@ Orden al final del index: … v8730 → v8731 → v8732 → v8733 → v8734 → 
   Los ids `agua_AaBB…` comparten el hashCode de Java a propósito, para que en el teléfono un aviso reemplace al anterior (no se tocó código nativo).
   **La de Ella sigue con la versión de antes.**
 - `fuente/v8733_reloj_arena.js`: la arena se dibuja en un `<canvas>` (granos, capas, embudo, rebotes); con «reducir movimiento» queda quieta.
+
+### 8.7.29 · Semana de respaldo = la de Jaider (solo Jaider)
+- `fuente/v8736_semana_fija.js` (después de v8735, antes de `initV7();`): `HYP_ORIG` copia a `HYP_PLAN`, así un día sin rutina propia ya no vuelve a la semana
+  vieja (pierna miércoles y jueves) cuando `settings.hypOff` está puesto. Limpieza de una vez: `settings.v8736`.
