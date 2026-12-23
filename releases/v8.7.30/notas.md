@@ -1,0 +1,2 @@
+- 🤖 Hablando con Claude ya puedes corregir, borrar o agregar comidas, series, entrenos, peso, medidas, caminatas, agua y «Lo que tengo».
+- ↩️ Cada cambio de Claude se puede deshacer.
