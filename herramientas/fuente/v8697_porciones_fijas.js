@@ -2,12 +2,12 @@
   // Solo app de Jaider. Va justo antes de `initV7();`, después de v8690. Necesita v8633, v8681 y v8688.
   // (1) Se esconde la tarjeta «🧺 Lo que tengo» y el aviso ✅/🛒 de «Por registrar» (los datos no se borran).
   // (2) Almuerzo y cena en casa (Pesar «libre», v8688): porción FIJA, ya no se mueve para cerrar las kcal.
-  //     Carne 250 g CRUDOS · arroz 90 g crudo (250 g cocido) o papa 300 g (los dos: mitad y mitad) · ensalada/verdura 150 g.
+  //     Carne 200 g CRUDOS (250 hasta 8.7.31) · arroz 90 g crudo (250 g cocido) o papa 300 g (los dos: mitad y mitad) · ensalada/verdura 150 g.
   //     Atún y sardina: 1 lata y los huevos que completen ~52 g de proteína. Carve: gramos SECOS (100 g = 50 g de proteína).
   //     Si marca varias proteínas, cada una pone su parte (1/N de su porción completa).
   // (3) Botones rápidos: 🍚 Arroz · 🥔 Papa · 🍚🥔 Los dos · 🥗 Ensalada, y chips de lo que de verdad usa.
   if(typeof v8633Open==='function'&&V8633_ON){
-    const T_P=52; // g de proteína de una comida con 250 g de carne cruda
+    const T_P=52; // meta de proteína de una comida: solo decide cuántos huevos acompañan (200 g de carne cruda dan ~40 g)
     const RAW={res:1.3,cerdo:1.3,piernacerdo:1.4,pollo:1.35,pollomolido:1.3,molida:1.3,pescado:1.2,espinazo:2.5,pollopierna:1.6,arroz:1/2.8,arrozint:1/2.8}; // arroz: 100 g crudo ≈ 280 g cocido (8.7.31)
     const LATA={atun:156,atunac:156,sardina:200}; // g escurridos de una lata (atún: 3 porciones de 52 g)
     const FRUTA=['uvas','mandarina','manzana','banano','papaya','avena','pan','panint','croissant','pina','naranja','pera','mango','fresa','sandia','melon','guayaba','arepaqueso','almojabana','bunuelo','empanada','panesito','galletas','granola','tajadas'];
@@ -44,7 +44,7 @@
       const mains=rows.filter(x=>MAIN.includes(x.c)&&free(x)),nM=Math.max(1,mains.length),fr=1/nM;
       for(const x of mains){
         const f=x.f,id=f.id;
-        if(x.c==='carne')x.r.g=Math.round(250/RAW[id]*fr);
+        if(x.c==='carne')x.r.g=Math.round(200/RAW[id]*fr);
         else if(x.c==='lata')x.r.g=nM===1?LATA[id]:r5(LATA[id]*fr);
         else if(x.c==='carve')x.r.g=r5(100*fr);
         else x.r.g=Math.min(f.mx||400,r5((T_P*fr)/(f.p/100)));
@@ -67,7 +67,7 @@
       for(const x of rows){
         const f=x.f,o=v8633Of(f,x.r.g||0),kk=Math.round(o.k),g=Math.round(x.r.g||0),pp=Math.round(o.p);
         if(x.r.manual){x.r.why=`Esta cantidad la pusiste tú: ${g} g = ${kk} kcal y ${pp} g de proteína.`;continue}
-        if(x.c==='carne')x.r.why=`Tu porción fija: 250 g de carne cruda${nM>1?`, repartida entre ${nM} proteínas`:''} → ${r5(g*RAW[f.id])} g crudos (≈ ${g} g ya cocida) = ${kk} kcal y ${pp} g de proteína.`;
+        if(x.c==='carne')x.r.why=`Tu porción fija: 200 g de carne cruda${nM>1?`, repartida entre ${nM} proteínas`:''} → ${r5(g*RAW[f.id])} g crudos (≈ ${g} g ya cocida) = ${kk} kcal y ${pp} g de proteína.`;
         else if(x.c==='lata')x.r.why=`Una lata escurrida pesa ~${LATA[f.id]} g${nM>1?` (aquí va ${g} g porque hay más proteínas)`:''}: ${kk} kcal y ${pp} g de proteína. Si te queda corta de proteína, súmale huevo.`;
         else if(x.c==='carve')x.r.why=`Pesa el Carve SECO: ${g} g = ${kk} kcal y ${pp} g de proteína. Ponlo a hidratar en agua; ya hidratado pesa unas ${HIDRATA} veces más (~${g*HIDRATA} g), pero eso es solo agua: las calorías son las mismas.`;
         else if(x.c==='huevo')x.r.why=`${Math.round(g/(f.ug||50))} huevo(s) para completar la proteína de la comida (${pp} g).`;

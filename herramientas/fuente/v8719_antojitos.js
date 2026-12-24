@@ -122,7 +122,7 @@
       const X=rows.map(r=>({r,f:v8633Food(r.id)})).filter(x=>x.f);X.forEach(x=>{x.c=cls(x.f)});
       const free=X.filter(x=>!x.r.u),of=c=>free.filter(x=>x.c===c);
       const pr=X.filter(x=>x.c==='prot').length||1,metaP=Math.min(60,Math.max(25,B.p));
-      for(const x of of('prot')){const id=x.f.id;x.r.g=RAW[id]?Math.round(250/RAW[id]/pr):LATA[id]?(pr===1?LATA[id]:r5(LATA[id]/pr)):id==='carve'?r5(100/pr):r5(Math.min(250,metaP/pr/(x.f.p/100)))}
+      for(const x of of('prot')){const id=x.f.id;x.r.g=RAW[id]?Math.round(200/RAW[id]/pr):LATA[id]?(pr===1?LATA[id]:r5(LATA[id]/pr)):id==='carve'?r5(100/pr):r5(Math.min(250,metaP/pr/(x.f.p/100)))}
       for(const x of of('poco'))x.r.g=x.f.id==='quesocrema'?20:30;
       for(const x of of('veg'))x.r.g=Math.round(150/Math.max(1,X.filter(y=>y.c==='veg').length)/10)*10;
       for(const x of of('fijo'))x.r.g=x.f.dg||x.f.ug||(x.f.r==='G'?15:60);

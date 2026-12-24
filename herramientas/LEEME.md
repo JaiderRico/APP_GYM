@@ -906,3 +906,7 @@ Orden al final del index: … v8730 → v8731 → v8732 → v8733 → v8734 → 
 - Pedido de Jaider: el arroz cocido pesa distinto según el agua. `RAW.arroz = 1/2.8` (100 g crudo ≈ 280 g cocido) en v8685, v8688, v8697, v8719 y
   v8721 (fuente e index). Porción fija: 90 g crudos. En Pesar sale «🍚 Pésalo crudo» en cualquier comida en casa; el restaurante sigue servido.
 - Los datos guardados y las órdenes de Claude (`g`) **siguen en cocido**: si él dice gramos crudos de arroz, la orden lleva crudo × 2,8.
+
+### 8.7.32 · Carne: 200 g crudos por comida (solo Jaider)
+- Pedido de Jaider: la porción fija de carne en casa baja de 250 a 200 g crudos en v8688 (`V88L_CARNE`), v8697 y v8719 (fuente e index).
+  Arroz, papa, ensalada, latas y Carve siguen igual; `T_P` sigue en 52 (solo decide los huevos que acompañan). Sin claves de datos nuevas.

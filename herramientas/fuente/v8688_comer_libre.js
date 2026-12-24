@@ -4,7 +4,7 @@
   // Base 250 g de cada cosa (la carne en CRUDO, como la compra); el carbohidrato se mueve un poco para cerrar las kcal.
   // En v8641 (fuente e index) v8641Slots ya solo devuelve el snack.
   if(typeof v8633Open==='function'&&V8633_ON){
-    const V88L_BASE=250;
+    const V88L_BASE=250,V88L_CARNE=200; // carne cruda: 200 g desde 8.7.32
     const RAW={res:1.3,cerdo:1.3,piernacerdo:1.4,pollo:1.35,pollomolido:1.3,molida:1.3,pescado:1.2,espinazo:2.5,pollopierna:1.6,arroz:1/2.8,arrozint:1/2.8}; // arroz: 100 g crudo ≈ 280 g cocido (8.7.31)
     const FRUTA=['uvas','mandarina','manzana','banano','papaya','avena','pan','panint','croissant','pina','naranja','pera','mango','fresa','sandia','melon','guayaba','arepaqueso','almojabana','bunuelo','empanada','panesito','galletas','granola','tajadas'];
     const r5=g=>Math.max(0,Math.round(g/5)*5);
@@ -18,7 +18,7 @@
       const meats=rows.filter(x=>x.f.r==='P'&&RAW[x.f.id]),carbs=rows.filter(x=>isCarb(x.f)&&!x.r.manual);
       for(const {r,f} of rows){
         if(r.manual||isCarb(f))continue;
-        if(f.r==='P'&&RAW[f.id])r.g=r5(V88L_BASE/meats.length/RAW[f.id]);
+        if(f.r==='P'&&RAW[f.id])r.g=r5(V88L_CARNE/meats.length/RAW[f.id]);
         else if(f.r==='V')r.g=V88L_BASE;
         else r.g=f.ug?(f.r==='P'&&f.id.startsWith('huevo')?150:f.r==='C'?f.ug*2:f.ug):(f.dg||(FRUTA.includes(f.id)?150:V88L_BASE));
       }
@@ -28,7 +28,7 @@
       for(const {r,f} of rows){
         const o=v8633Of(f,r.g||0),kk=Math.round(o.k),g=Math.round(r.g||0);
         if(r.manual)r.why=`Esta cantidad la pusiste tú: ${g} g = ${kk} kcal y ${Math.round(o.p)} g de proteína. Lo demás se acomoda alrededor.`;
-        else if(f.r==='P'&&RAW[f.id])r.why=`Base de ${V88L_BASE} g crudos${meats.length>1?` repartidos entre ${meats.length} carnes`:''}; al cocinarla queda en ~${g} g (${kk} kcal, ${Math.round(o.p)} g de proteína). Si tu paquete pesó otra cosa, escríbelo en «crudo».`;
+        else if(f.r==='P'&&RAW[f.id])r.why=`Base de ${V88L_CARNE} g crudos${meats.length>1?` repartidos entre ${meats.length} carnes`:''}; al cocinarla queda en ~${g} g (${kk} kcal, ${Math.round(o.p)} g de proteína). Si tu paquete pesó otra cosa, escríbelo en «crudo».`;
         else if(isCarb(f))r.why=`Parte de ${V88L_BASE} g y se mueve para cerrar las ${B.k} kcal de esta comida (entre ${lo} y ${hi} g): quedan ${g} g = ${kk} kcal, ya cocido.`;
         else if(f.r==='V')r.why=`${V88L_BASE} g: son solo ${kk} kcal y llena.`;
         else r.why=`Porción normal (${g} g = ${kk} kcal).`;

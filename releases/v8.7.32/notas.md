@@ -1,0 +1,1 @@
+- 🥩 La porción fija de carne en casa pasa de 250 g a 200 g crudos por comida (Pesar y Antojitos). Arroz, papa y ensalada siguen igual.
