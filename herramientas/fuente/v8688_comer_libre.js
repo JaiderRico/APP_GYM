@@ -5,7 +5,7 @@
   // En v8641 (fuente e index) v8641Slots ya solo devuelve el snack.
   if(typeof v8633Open==='function'&&V8633_ON){
     const V88L_BASE=250;
-    const RAW={res:1.3,cerdo:1.3,piernacerdo:1.4,pollo:1.35,pollomolido:1.3,molida:1.3,pescado:1.2,espinazo:2.5,pollopierna:1.6};
+    const RAW={res:1.3,cerdo:1.3,piernacerdo:1.4,pollo:1.35,pollomolido:1.3,molida:1.3,pescado:1.2,espinazo:2.5,pollopierna:1.6,arroz:1/2.8,arrozint:1/2.8}; // arroz: 100 g crudo ≈ 280 g cocido (8.7.31)
     const FRUTA=['uvas','mandarina','manzana','banano','papaya','avena','pan','panint','croissant','pina','naranja','pera','mango','fresa','sandia','melon','guayaba','arepaqueso','almojabana','bunuelo','empanada','panesito','galletas','granola','tajadas'];
     const r5=g=>Math.max(0,Math.round(g/5)*5);
     const nm=f=>String(f.n).replace(/\s*\(.*\)$/,'').replace(/\s+cocid[oa]s?\b/i,'');
@@ -49,13 +49,14 @@
 
     // Alimentos por grupos (primero lo que tiene) y el peso en crudo de cada carne.
     function v88Deco(){
-      const o=document.getElementById('v8633'),S=v8633St;if(!o||!libre(S))return;
+      const o=document.getElementById('v8633'),S=v8633St;if(!o||!S||v8633IsRest(S))return;
       o.querySelectorAll('.v8633-row').forEach(row=>{
         const id=row.querySelector('[data-v8633-g]')?.dataset.v8633G,r=S.rows.find(x=>x.id===id);
         if(!r||!RAW[id]||row.querySelector('.v88-raw'))return;
-        row.querySelector('.kc')?.insertAdjacentHTML('afterend',`<label class="v88-raw">🥩 Pésala cruda: <input type="number" inputmode="numeric" min="0" step="10" value="${r5((r.g||0)*RAW[id])}" data-v88-raw="${esc(id)}"> g <small>(arriba va cocida)</small></label>`);
+        const arroz=/^arroz/.test(id);if(!arroz&&!libre(S))return;
+        row.querySelector('.kc')?.insertAdjacentHTML('afterend',`<label class="v88-raw">${arroz?'🍚 Pésalo crudo':'🥩 Pésala cruda'}: <input type="number" inputmode="numeric" min="0" step="10" value="${r5((r.g||0)*RAW[id])}" data-v88-raw="${esc(id)}"> g <small>(arriba va ${arroz?'cocido':'cocida'})</small></label>`);
       });
-      const box=o.querySelector('.v8633-add .v8633-chips');if(!box||S.q)return;
+      const box=o.querySelector('.v8633-add .v8633-chips');if(!box||S.q||!libre(S))return;
       const have=new Set((data.settings.v8641?.pan?.items||[]).filter(x=>x.id&&x.g>0).map(x=>x.id));
       const free=v8633Foods().filter(f=>!S.rows.some(r=>r.id===f.id));
       const chip=f=>{const k=f.ug?`${Math.round(f.k*f.ug/100)} kcal/${f.u}`:`${f.k} kcal/100 g`;return `<button class="fchip" data-v8633-add="${esc(f.id)}">${have.has(f.id)?'🧺 ':''}${esc(nm(f))} <small class="v81-k">${esc(k)}</small></button>`};

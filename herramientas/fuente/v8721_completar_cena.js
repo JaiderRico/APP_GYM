@@ -8,7 +8,7 @@
     const r5=g=>Math.max(0,Math.round(g/5)*5);
     const nm=f=>String(f.n).replace(/\s*\(.*\)$/,'').replace(/\s+cocid[oa]s?\b/i,'').replace(/ frito o revuelto/,'');
     const of=(id,g)=>v8633Of(v8633Food(id),g);
-    const RAW={res:1.3,cerdo:1.3,pollo:1.35,molida:1.3,pescado:1.2};
+    const RAW={res:1.3,cerdo:1.3,pollo:1.35,molida:1.3,pescado:1.2,arroz:1/2.8,arrozint:1/2.8};
     const isEgg=id=>id==='huevo'||id==='huevofrito';
     const STARCH=/^(arroz|papa|platano|pataconaire|pasta|frijol|lentejas|pure|quinua|garbanzo|blanquillo|arracacha)/;
     function txt(id,g,mas){
@@ -16,6 +16,7 @@
       if(isEgg(id)){const n=Math.round(g/50);return `${n} huevo${n>1?'s':''}${mas?' más':''}`}
       if(id==='leche')return '1 vaso de leche';
       if(id==='pan'){const n=Math.round(g/27);return `${n} tajada${n>1?'s':''} de pan`}
+      if(/^arroz/.test(id))return `${r5(g*RAW[id])} g ${mas?'más ':''}de ${nm(f).toLowerCase()} (pesado crudo)`;
       if(RAW[id])return `${r5(g*RAW[id])} g de ${nm(f).toLowerCase()} (pesada cruda)`;
       return `${Math.round(g)} g ${mas?'más ':''}de ${nm(f).toLowerCase()}`;
     }

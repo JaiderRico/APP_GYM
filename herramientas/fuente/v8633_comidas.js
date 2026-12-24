@@ -366,7 +366,7 @@
       ${v8633Det('__b',`Le tocan <b>${B.k} kcal · ${B.p} g prot</b> · ¿por qué?`,v8633BudgetWhy(B),'bw')}</div>
       ${rest?v8633RestHtml(S,B):`${S.rows.length?`${v8633ChgHtml()}<div class="v8633-list">${rows}</div>
       <div class="row v8633-act"><button class="secondary" data-v8633-auto>↺ Recalcular</button><button class="primary" data-v8633-save>${S.editId?'Guardar cambios':'✓ Ya lo pesé, guardar'}</button></div>
-      <p class="small">Pesa todo como se come (arroz y carne ya cocidos, atún escurrido). Si sirves otra cantidad, escríbela: lo demás se reajusta. Toca «¿Por qué?» en cada alimento.</p>`
+      <p class="small">La carne y el arroz los puedes pesar crudos (casilla «crudo» de cada uno); lo demás, como se come (atún escurrido). Si sirves otra cantidad, escríbela: lo demás se reajusta. Toca «¿Por qué?» en cada alimento.</p>`
       :`<p class="small" style="margin:12px 0 4px">Elige lo que vas a comer y te digo cuántos gramos servir de cada cosa y por qué.</p>`}
       ${S.type==='almuerzo'&&v8633Cfg().lunchRest!==false?'<button class="secondary" data-v8633-reston style="width:100%;margin-top:8px">🍽 Volver a «es del restaurante»</button>':''}
       <div class="v8633-add"><input id="v8633Q" placeholder="Buscar alimento (arroz, pollo, huevo…)" autocomplete="off" value="${esc(S.q||'')}">

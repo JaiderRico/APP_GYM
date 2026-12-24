@@ -901,3 +901,8 @@ Orden al final del index: … v8730 → v8731 → v8732 → v8733 → v8734 → 
   Datos: `settings.v8737.hist` (últimas 25, solo lo que cambió). Si una orden falla a medias, todo vuelve a como estaba.
 - `claude_estado.registros` (`window.v8737Registros()`): entrenos de 21 días con id y series numeradas, pesos, medidas, caminatas y agua.
 - Una orden nueva debe agregarse a `v8677Run` **antes** de este bloque para que se pueda deshacer.
+
+### 8.7.31 · Arroz en peso crudo (solo Jaider)
+- Pedido de Jaider: el arroz cocido pesa distinto según el agua. `RAW.arroz = 1/2.8` (100 g crudo ≈ 280 g cocido) en v8685, v8688, v8697, v8719 y
+  v8721 (fuente e index). Porción fija: 90 g crudos. En Pesar sale «🍚 Pésalo crudo» en cualquier comida en casa; el restaurante sigue servido.
+- Los datos guardados y las órdenes de Claude (`g`) **siguen en cocido**: si él dice gramos crudos de arroz, la orden lleva crudo × 2,8.

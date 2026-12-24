@@ -1,0 +1,1 @@
+- El arroz ahora va en peso crudo: porción fija de 90 g crudos (unos 250 g cocidos), y en Pesar puedes escribir los gramos crudos

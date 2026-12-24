@@ -37,7 +37,7 @@
     if(window.v8677Run)window.v8677Run.antojo=orden;
     // ---------- Reconocer ----------
     if(!V8633_DB.some(f=>f.id==='molidamagra')){const b=V8633_DB.find(f=>f.id==='molida');if(b)V8633_DB.push({...b,id:'molidamagra',n:'Carne molida magra (90/10) cocida',k:230,p:28,c:0,f:12})}
-    const RAW={molidamagra:1.45,res:1.3,cerdo:1.3,piernacerdo:1.4,pollo:1.35,pollomolido:1.3,molida:1.3,pescado:1.2,espinazo:2.5,pollopierna:1.6};
+    const RAW={molidamagra:1.45,res:1.3,cerdo:1.3,piernacerdo:1.4,pollo:1.35,pollomolido:1.3,molida:1.3,pescado:1.2,espinazo:2.5,pollopierna:1.6,arroz:1/2.8,arrozint:1/2.8}; // arroz: 100 g crudo ≈ 280 g cocido (8.7.31)
     const LATA={atun:156,atunac:156,sardina:200};
     const KW=[['mozzarella',/mozz?arell?a|mozarela|quesillo/],['quesocrema',/queso crema/],['cuajada',/cuajada/],['arepaqueso',/arepas? (con|de) queso/],['atunac',/atun(es)? en aceite/],['atun',/atun/],['sardina',/sardina/],
       ['papacriolla',/criolla/],['pure',/pure\b/],['papasfritas',/papas? (a la )?francesas?|papas? fritas?/],['papaaire',/papas? .*(freidora|airfryer|horno)/],['papa',/papas?\b/],
@@ -48,7 +48,7 @@
     // Platos cuyos ingredientes no vienen dichos: eso lo sabe la IA
     const PLATO=/hamburguesa|pizza|perro caliente|salchipapa|lasana|empanada|burrito|taco|sandwich|sanduche|sushi|wrap|quesadilla|pancake|panqueque|crepe|ramen|nugget|ceviche|bandeja|sancocho|croqueta/;
     // Palabras que no son ingredientes
-    const FILL=new Set('a al la las lo los el un una unos unas y e o u de del con sin en por para que se me mi le te eso esa ese esto esta este ahi como asi pues tipo quiero quisiera quiera comer comerme hacer hacerme preparar antoja antojo antojaron antoje antojan antojito hoy almuerzo cena comida va hey oye ve creo entonces ademas tambien mas poco poquito poquitico pedacito pedazo trozo trozos bastante algo adentro dentro encima arriba relleno rellena rellenas rellenos torta tortas tortica torticas tortita tortitas bolita bolitas freidora aire airfryer horno asado asada asadas asados sudado frito frita fritas fritos cocido cocida cocidas cocinada plancha sarten sal limon ajo pimienta especias agua lata latas gramo gramos gr g kg libra unidad unidades medio media tajada tajadas cucharada cucharadas y/o unas junto juntos mezclado mezclada mezclar todo rico cosa cosas casero casera puedo podria vaso huevos huevo'.split(' '));
+    const FILL=new Set('a al la las lo los el un una unos unas y e o u de del con sin en por para que se me mi le te eso esa ese esto esta este ahi como asi pues tipo quiero quisiera quiera comer comerme hacer hacerme preparar antoja antojo antojaron antoje antojan antojito hoy almuerzo cena comida va hey oye ve creo entonces ademas tambien mas poco poquito poquitico pedacito pedazo trozo trozos bastante algo adentro dentro encima arriba relleno rellena rellenas rellenos torta tortas tortica torticas tortita tortitas bolita bolitas freidora aire airfryer horno asado asada asadas asados sudado frito frita fritas fritos cocido cocida cocidas cocinada plancha sarten sal limon ajo pimienta especias agua lata latas gramo gramos gr g kg libra unidad unidades medio media tajada tajadas cucharada cucharadas y/o unas junto juntos mezclado mezclada mezclar todo rico cosa cosas casero casera puedo podria vaso huevos huevo crudo cruda crudos crudas'.split(' '));
     const NUM={un:1,una:1,uno:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,media:.5,medio:.5};
     // El mismo alimento en la tabla de la app (no los que puso la IA)
     const deTabla=n=>{const Z=x=>N(x).replace(/ones\b/g,'on').replace(/s\b/g,''),q=Z(n);return q?v8633Foods().find(f=>!f.ia&&!String(f.id).startsWith('m_')&&Z(nm(f))===q)?.id||null:null};
@@ -162,6 +162,7 @@
     }
     function linea(id,g){
       const f=v8633Food(id);g=Math.round(g||0);
+      if(/^arroz/.test(id))return `${r5(g*RAW[id])} g crudo (≈ ${g} g cocido)`;
       if(RAW[id])return `${r5(g*RAW[id])} g cruda`;
       if(LATA[id]&&Math.abs(g/LATA[id]-Math.round(g/LATA[id]))<.04)return `${Math.round(g/LATA[id])} lata${g>LATA[id]*1.5?'s':''} (${g} g escurrida)`;
       if(isEgg(id))return `${Math.round(g/50)} unidad${g>74?'es':''}`;
@@ -177,7 +178,7 @@
         :all.p<metaP-14?['ov','🟡 Se puede, pero le falta proteína',`Quedaría en ${Math.round(all.p)} g y lo ideal son unos ${Math.round(metaP)} g.`]
         :['ok',`✅ Sí es viable para ${q}`,mios?(R.extra.length?'Tus cantidades te sirven; más abajo está lo que falta.':'Con esas cantidades te cuadra.'):'Usa estas cantidades:'];
       const ya=mealsOn(foodDate).some(m=>m.type===st.type);
-      const row=(r,ex)=>{const f=v8633Food(r.id),o=val(r.id,r.g);return `<div class="v8719-row"><div class="v8719-t"><b>${esc(nm(f))}</b><small>${Math.round(o.k)} kcal · ${Math.round(o.p)} g de proteína</small><small>${Math.round(RAW[r.id]?f.k/RAW[r.id]:f.k)} kcal por 100 g${RAW[r.id]?' cruda':''}${f.ia?' · estimado por la IA':''}</small></div><span class="v8719-g">${esc(linea(r.id,r.g))}</span><button type="button" class="secondary mini" data-v8719-x="${esc(r.id)}" data-ex="${ex?1:''}" aria-label="Quitar ${esc(nm(f))}">✕</button></div>`};
+      const row=(r,ex)=>{const f=v8633Food(r.id),o=val(r.id,r.g);return `<div class="v8719-row"><div class="v8719-t"><b>${esc(nm(f))}</b><small>${Math.round(o.k)} kcal · ${Math.round(o.p)} g de proteína</small><small>${Math.round(RAW[r.id]?f.k/RAW[r.id]:f.k)} kcal por 100 g${RAW[r.id]?(/^arroz/.test(r.id)?' crudo':' cruda'):''}${f.ia?' · estimado por la IA':''}</small></div><span class="v8719-g">${esc(linea(r.id,r.g))}</span><button type="button" class="secondary mini" data-v8719-x="${esc(r.id)}" data-ex="${ex?1:''}" aria-label="Quitar ${esc(nm(f))}">✕</button></div>`};
       const rest=Math.round(B.remK-all.k),peso=[...R.rows,...R.extra].reduce((n,r)=>n+(r.g||0),0),mol=R.rows.find(r=>r.id==='molida'&&!r.u);
       return `<div class="v8719-res"><div class="v8719-v ${v[0]}"><b>${v[1]}</b><span>${v[2]}</span></div>
         ${mios?'':`<div class="seg2 v8719-s">${[['cant','🍚 Más comida'],['prot','🥩 Más proteína']].map(([k,l])=>`<button type="button" class="${modo()===k?'on':''}" data-v8719-modo="${k}">${l}</button>`).join('')}</div>`}

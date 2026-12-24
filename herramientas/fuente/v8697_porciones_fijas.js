@@ -2,13 +2,13 @@
   // Solo app de Jaider. Va justo antes de `initV7();`, después de v8690. Necesita v8633, v8681 y v8688.
   // (1) Se esconde la tarjeta «🧺 Lo que tengo» y el aviso ✅/🛒 de «Por registrar» (los datos no se borran).
   // (2) Almuerzo y cena en casa (Pesar «libre», v8688): porción FIJA, ya no se mueve para cerrar las kcal.
-  //     Carne 250 g CRUDOS · arroz 250 g cocido o papa 300 g (los dos: mitad y mitad) · ensalada/verdura 150 g.
+  //     Carne 250 g CRUDOS · arroz 90 g crudo (250 g cocido) o papa 300 g (los dos: mitad y mitad) · ensalada/verdura 150 g.
   //     Atún y sardina: 1 lata y los huevos que completen ~52 g de proteína. Carve: gramos SECOS (100 g = 50 g de proteína).
   //     Si marca varias proteínas, cada una pone su parte (1/N de su porción completa).
   // (3) Botones rápidos: 🍚 Arroz · 🥔 Papa · 🍚🥔 Los dos · 🥗 Ensalada, y chips de lo que de verdad usa.
   if(typeof v8633Open==='function'&&V8633_ON){
     const T_P=52; // g de proteína de una comida con 250 g de carne cruda
-    const RAW={res:1.3,cerdo:1.3,piernacerdo:1.4,pollo:1.35,pollomolido:1.3,molida:1.3,pescado:1.2,espinazo:2.5,pollopierna:1.6};
+    const RAW={res:1.3,cerdo:1.3,piernacerdo:1.4,pollo:1.35,pollomolido:1.3,molida:1.3,pescado:1.2,espinazo:2.5,pollopierna:1.6,arroz:1/2.8,arrozint:1/2.8}; // arroz: 100 g crudo ≈ 280 g cocido (8.7.31)
     const LATA={atun:156,atunac:156,sardina:200}; // g escurridos de una lata (atún: 3 porciones de 52 g)
     const FRUTA=['uvas','mandarina','manzana','banano','papaya','avena','pan','panint','croissant','pina','naranja','pera','mango','fresa','sandia','melon','guayaba','arepaqueso','almojabana','bunuelo','empanada','panesito','galletas','granola','tajadas'];
     const r5=g=>Math.max(0,Math.round(g/5)*5);
@@ -71,7 +71,7 @@
         else if(x.c==='lata')x.r.why=`Una lata escurrida pesa ~${LATA[f.id]} g${nM>1?` (aquí va ${g} g porque hay más proteínas)`:''}: ${kk} kcal y ${pp} g de proteína. Si te queda corta de proteína, súmale huevo.`;
         else if(x.c==='carve')x.r.why=`Pesa el Carve SECO: ${g} g = ${kk} kcal y ${pp} g de proteína. Ponlo a hidratar en agua; ya hidratado pesa unas ${HIDRATA} veces más (~${g*HIDRATA} g), pero eso es solo agua: las calorías son las mismas.`;
         else if(x.c==='huevo')x.r.why=`${Math.round(g/(f.ug||50))} huevo(s) para completar la proteína de la comida (${pp} g).`;
-        else if(x.c==='carb')x.r.why=`Tu porción fija: ${isTuber(f)?'300 g de papa':'250 g de arroz'}${carbs.length>1?', partida entre los dos acompañantes':''} → ${g} g ya cocido = ${kk} kcal.`;
+        else if(x.c==='carb')x.r.why=`Tu porción fija: ${isTuber(f)?'300 g de papa':RAW[f.id]?'90 g de arroz crudo':'250 g'}${carbs.length>1?', partida entre los dos acompañantes':''} → ${RAW[f.id]?`${r5(g*RAW[f.id])} g crudos (≈ ${g} g ya cocido, según el agua que absorba)`:`${g} g ya cocido`} = ${kk} kcal.`;
         else if(x.c==='veg')x.r.why=`Tu ensalada de siempre: 150 g (son solo ${kk} kcal y llena sin dar tanto volumen).`;
         else x.r.why=`Porción normal (${g} g = ${kk} kcal).`;
       }
@@ -83,7 +83,7 @@
     // Cómo servir cada cosa, en palabras
     function v97Line(r,f){
       const c=cls(f),g=Math.round(r.g||0);
-      if(c==='carne')return `<b>${esc(nm(f))}</b> ${r5(g*RAW[f.id])} g crudos`;
+      if(c==='carne'||RAW[f.id])return `<b>${esc(nm(f))}</b> ${r5(g*RAW[f.id])} g crudos`;
       if(c==='lata')return `<b>${esc(nm(f))}</b> ${g>=LATA[f.id]-5?'1 lata':g+' g'} (${g} g escurridos)`;
       if(c==='carve')return `<b>Carve</b> ${g} g SECOS → a hidratar en agua (≈ ${g*HIDRATA} g ya hidratado)`;
       if(c==='huevo'){const n=Math.round(g/(f.ug||50));return `<b>Huevo</b> ${n} (${g} g)`}
@@ -110,7 +110,7 @@
       const on=k=>({arroz:'arroz',papa:'papaaire',ambos:'arroz,papaaire'}[k]===carbRows?' on':'');
       const ens=S.rows.some(r=>r.id==='ensalada');
       const combo=`<div class="v97-combo"><div class="v88-g" style="margin-top:0">🍚 Acompañante (porción fija)</div>
-        <div class="v97-b"><button type="button" data-v97-carb="arroz" class="${on('arroz').trim()}">🍚 Arroz <small>250 g</small></button><button type="button" data-v97-carb="papa" class="${on('papa').trim()}">🥔 Papa <small>300 g</small></button><button type="button" data-v97-carb="ambos" class="${on('ambos').trim()}">🍚🥔 Los dos <small>125 + 150 g</small></button><button type="button" data-v97-ens="1" class="${ens?'on':''}">🥗 Ensalada <small>150 g</small></button></div></div>`;
+        <div class="v97-b"><button type="button" data-v97-carb="arroz" class="${on('arroz').trim()}">🍚 Arroz <small>90 g crudo</small></button><button type="button" data-v97-carb="papa" class="${on('papa').trim()}">🥔 Papa <small>300 g</small></button><button type="button" data-v97-carb="ambos" class="${on('ambos').trim()}">🍚🥔 Los dos <small>45 g crudo + 150 g</small></button><button type="button" data-v97-ens="1" class="${ens?'on':''}">🥗 Ensalada <small>150 g</small></button></div></div>`;
       const old=add.querySelector('.v97-combo');if(old)old.remove();
       add.insertAdjacentHTML('afterbegin',combo);
       const box=add.querySelector('.v8633-chips');if(!box||S.q)return;
