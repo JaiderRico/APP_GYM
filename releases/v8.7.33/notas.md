@@ -1,0 +1,1 @@
+- En Comida puedes marcar «Hoy no hubo desayuno» y sus calorías se reparten en las otras comidas

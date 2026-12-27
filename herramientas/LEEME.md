@@ -910,3 +910,7 @@ Orden al final del index: … v8730 → v8731 → v8732 → v8733 → v8734 → 
 ### 8.7.32 · Carne: 200 g crudos por comida (solo Jaider)
 - Pedido de Jaider: la porción fija de carne en casa baja de 250 a 200 g crudos en v8688 (`V88L_CARNE`), v8697 y v8719 (fuente e index).
   Arroz, papa, ensalada, latas y Carve siguen igual; `T_P` sigue en 52 (solo decide los huevos que acompañan). Sin claves de datos nuevas.
+
+### 8.7.33 · Hoy no hubo desayuno (solo Jaider)
+- `fuente/v8738_sin_desayuno.js` (después de v8737, antes de `initV7();`): botón en la fila Desayuno de Comida. Usa `data.mealSkips[fecha]` (`'desayuno'`).
+  Ese día `v8633Budget` reparte sin desayuno. `v8721_completar_cena.js` también muestra la tarjeta de «qué sumar» al pesar el almuerzo (`window.v8738Sin`).

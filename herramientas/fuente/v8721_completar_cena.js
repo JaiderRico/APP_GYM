@@ -51,24 +51,24 @@
     let sug=[],alts=[];
     function card(){
       const o=document.getElementById('v8633'),S=v8633St;o?.querySelector('.v8721-c')?.remove();
-      if(!o||!S||S.type!=='cena'||!S.rows.some(r=>(r.g||0)>0))return;
+      if(!o||!S||!(S.type==='cena'||(S.type==='almuerzo'&&window.v8738Sin?.(S.date)))||!S.rows.some(r=>(r.g||0)>0))return;
       const act=o.querySelector('.v8633-act');if(!act)return;
-      const B=v8633Budget('cena',S.date,S.editId),T=v8633Tot(),k=B.k-T.k,p=B.p-T.p;
+      const B=v8633Budget(S.type,S.date,S.editId),T=v8633Tot(),k=B.k-T.k,p=B.p-T.p;
       const st=o.querySelector('.v81-st');
       if(!S.fix&&st)st.innerHTML=`Tus porciones de siempre: <b>${T.k} de ${B.k} kcal</b>. Si mueves algo, la diferencia queda aquí.`;
-      const falta=B.pend.filter(t=>t==='desayuno'||t==='almuerzo');
+      const falta=B.pend.filter(t=>t!==S.type&&(t==='desayuno'||(t==='almuerzo'&&S.type==='cena')));
       const nota=falta.length?`<p class="small">Ojo: no has registrado ${falta.map(t=>MEAL_TYPES[t].toLowerCase()).join(' ni ')}. Regístralo primero para que esta cuenta sea la real.</p>`:'';
       let h;
       if(k<MIN){
         if(k<-MIN)return;
-        h=`<div class="v8721-c ok">✅ Con esta cena llegas a tus calorías del día.${nota}</div>`;
+        h=`<div class="v8721-c ok">✅ ${S.type==='cena'?'Con esta cena llegas a tus calorías del día.':'Con este almuerzo cubres tu parte.'}${nota}</div>`;
       }else{
         sug=extra(S.rows,k,p);alts=solo(S.rows,k);
         const s=sum(sug),has=id=>S.rows.some(r=>r.id===id);
         h=`<div class="v8721-c"><strong>🍽 Te faltan ${k} kcal${p>=8?` y ${Math.round(p)} g de proteína`:''}</strong>
           <p>Además de lo de arriba, come:</p>
           <ul>${sug.map(x=>`<li><b>${esc(txt(x.id,x.g,has(x.id)))}</b> <small>${Math.round(of(x.id,x.g).k)} kcal</small></li>`).join('')}</ul>
-          <button type="button" class="primary" data-v8721-add="todo">＋ Sumarlo a la cena (+${Math.round(s.k)} kcal)</button>
+          <button type="button" class="primary" data-v8721-add="todo">＋ Sumarlo ${S.type==='cena'?'a la cena':'al almuerzo'} (+${Math.round(s.k)} kcal)</button>
           ${alts.length?`<p class="small">O solo una de estas:</p><div class="v8721-a">${alts.map((x,i)=>`<button type="button" class="secondary" data-v8721-add="${i}">${esc(txt(x.id,x.g,has(x.id)))}</button>`).join('')}</div>`:''}${nota}</div>`;
       }
       act.insertAdjacentHTML('beforebegin',h);
@@ -81,7 +81,7 @@
     function dayCard(){
       $('#v8721Day')?.remove();
       const host=$('#foodBody');if(!host||foodDate!==today()||$('#v8639Tabs [data-v8639-tab="hoy"]')?.classList.contains('on')===false)return;
-      const ms=mealsOn(foodDate);if(!['desayuno','almuerzo','cena'].every(t=>ms.some(m=>m.type===t)))return;
+      const ms=mealsOn(foodDate);if(!['desayuno','almuerzo','cena'].every(t=>ms.some(m=>m.type===t)||(t==='desayuno'&&window.v8738Sin?.(foodDate))))return;
       const B=v8633Budget('snack',foodDate),k=Math.round(B.remK),p=Math.round(B.remP);if(k<MIN)return;
       daySug=extra([],k,p);const s=sum(daySug);
       const h=`<div class="card v8721-c" id="v8721Day" data-v8639="hoy"><strong>🍽 Hoy te faltan ${k} kcal${p>=8?` y ${p} g de proteína`:''}</strong><p>Para llegar a tu meta, come:</p>
@@ -104,7 +104,7 @@
       const L=t.dataset.v8721Add==='todo'?sug:[alts[Number(t.dataset.v8721Add)]].filter(Boolean);
       for(const x of L){const r=S.rows.find(y=>y.id===x.id);if(r)r.g=Math.round((r.g||0)+x.g);else S.rows.push({id:x.id,g:Math.round(x.g)})}
       S.rows.forEach(r=>{r.manual=true});S.fix=true;S.recv=null;S.chg=null;S.msg='';
-      v8633Recalc();toast('Sumado a la cena ✓');
+      v8633Recalc();toast(S.type==='cena'?'Sumado a la cena ✓':'Sumado al almuerzo ✓');
     },true);
     document.head.insertAdjacentHTML('beforeend',`<style id="v8721css">
       .v8721-c{margin:12px 0;padding:12px 14px;border:1px solid var(--green);border-radius:14px;background:var(--panel2);font-size:14px;line-height:1.45}
